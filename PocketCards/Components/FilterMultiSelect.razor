@@ -1,0 +1,81 @@
+@* 체크박스 목록이 펼쳐지는 콤보박스. 아무것도 고르지 않으면 이 항목으로는 거르지 않습니다. *@
+<div class="field" role="group" aria-label="@Label">
+    <span>@Label</span>
+    <button type="button" class="combo @(Selected.Count > 0 ? "active" : "")" popovertarget="@_listId">
+        <span class="combo-text">@Summary</span>
+        @if (Selected.Count > 1) { <b>@Selected.Count</b> }
+    </button>
+    @* 위치는 app.js가 버튼에 맞춥니다. 닫았다 열면 검색어 없이 전체 목록부터 보여 줍니다. *@
+    <div id="@_listId" class="combo-list" popover @ontoggle="() => _query = string.Empty">
+        @if (SearchText is not null)
+        {
+            <div class="combo-search">
+                <input type="search" placeholder="@SearchText" aria-label="@SearchText" autocomplete="off" @bind="_query" @bind:event="oninput" />
+                @if (Hint is not null) { <small>@Hint</small> }
+            </div>
+        }
+        @foreach (var (title, options) in Sections())
+        {
+            if (title is not null) { <p @key="title" class="combo-group">@title</p> }
+            foreach (var (value, name) in options)
+            {
+                <label @key="value">
+                    <input type="checkbox" value="@value" checked="@Selected.Contains(value)" @onchange="() => Toggle(value)" />
+                    @if (ShowElementIcon) { <ElementIcon Element="@value" /> }
+                    @name
+                </label>
+            }
+        }
+        @if (Selected.Count > 0)
+        {
+            <button type="button" class="link" @onclick="() => Change([])">선택 해제</button>
+        }
+    </div>
+</div>
+
+@code {
+    private readonly string _listId = $"list-{Guid.NewGuid():N}";
+    private string _query = "";
+
+    [Parameter, EditorRequired] public required string Label { get; set; }
+    [Parameter, EditorRequired] public required IReadOnlyList<(string Code, string Name)> Options { get; set; }
+    [Parameter, EditorRequired] public required IReadOnlySet<string> Selected { get; set; }
+    [Parameter] public EventCallback<IReadOnlySet<string>> SelectedChanged { get; set; }
+    [Parameter] public bool ShowElementIcon { get; set; }
+
+    /// <summary>값의 분류. 지정하면 분류마다 제목을 붙입니다.</summary>
+    [Parameter] public Func<string, string>? Group { get; set; }
+
+    /// <summary>지정하면 목록 위에 이 안내 글이 적힌 검색창이 생깁니다.</summary>
+    [Parameter] public string? SearchText { get; set; }
+    [Parameter] public string? Hint { get; set; }
+
+    private string Summary => Selected.Count == 0
+        ? "전체"
+        : string.Join(", ", Options.Where(o => Selected.Contains(o.Code)).Select(o => o.Name));
+
+    private IEnumerable<(string? Title, IEnumerable<(string Code, string Name)> Options)> Sections()
+    {
+        var query = CardFilter.Normalize(_query);
+        var found = query.Length == 0 ? Options : Options.Where(o => Matches(o.Name) || (Group is not null && Matches(Group(o.Code)))).ToList();
+        if (found.Count == 0) yield return ("검색 결과가 없습니다", []);
+
+        if (Group is null) yield return (null, found);
+        else foreach (var group in found.GroupBy(o => Group(o.Code))) yield return (group.Key, group);
+
+        // 이미 고른 것은 검색어와 맞지 않아도 남겨 두어 바로 해제할 수 있게 합니다.
+        var others = Options.Where(o => Selected.Contains(o.Code)).Except(found).ToList();
+        if (others.Count > 0) yield return ("이미 고른 항목", others);
+
+        bool Matches(string text) => CardFilter.Normalize(text).Contains(query, StringComparison.Ordinal);
+    }
+
+    private Task Toggle(string value)
+    {
+        var next = Selected.ToHashSet();
+        if (!next.Remove(value)) next.Add(value);
+        return Change(next);
+    }
+
+    private Task Change(HashSet<string> next) => SelectedChanged.InvokeAsync(next);
+}

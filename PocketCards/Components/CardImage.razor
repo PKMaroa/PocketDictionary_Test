@@ -1,0 +1,30 @@
+@inject CardImages Images
+
+@if (_index < _sources.Count)
+{
+    @* 구글 드라이브는 localhost에서 온 요청을 거절하므로 요청에 출처를 넣지 않습니다. *@
+    <img @key="_sources[_index]" src="@_sources[_index]" alt="@Card.Name" width="367" height="512" referrerpolicy="no-referrer"
+         loading="@(Large ? "eager" : "lazy")" decoding="async" @onerror="() => _index++" />
+}
+else
+{
+    <span class="no-image">@Card.Name<small>이미지 없음</small></span>
+}
+
+@code {
+    [Parameter, EditorRequired] public required Card Card { get; set; }
+    [Parameter] public bool Large { get; set; }
+
+    private IReadOnlyList<string> _sources = [];
+    private (string, string)? _shown;
+    private int _index;
+
+    protected override void OnParametersSet()
+    {
+        var current = (Card.Id, Images.Language);
+        if (_shown == current) return;
+        _shown = current;
+        _index = 0;
+        _sources = Images.Urls(Card, Large);
+    }
+}

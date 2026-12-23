@@ -1,0 +1,18 @@
+<label class="field">
+    <span>@Label</span>
+    <select value="@Value" @onchange="e => ValueChanged.InvokeAsync(e.Value?.ToString() ?? string.Empty)">
+        <option value="">@EmptyText</option>
+        @foreach (var (value, name) in Options)
+        {
+            <option value="@value">@name</option>
+        }
+    </select>
+</label>
+
+@code {
+    [Parameter, EditorRequired] public required string Label { get; set; }
+    [Parameter, EditorRequired] public required IEnumerable<(string Code, string Name)> Options { get; set; }
+    [Parameter] public string EmptyText { get; set; } = "전체";
+    [Parameter] public string Value { get; set; } = "";
+    [Parameter] public EventCallback<string> ValueChanged { get; set; }
+}

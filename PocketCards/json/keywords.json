@@ -1,0 +1,906 @@
+[
+  {
+    "id": "K001",
+    "category": "공격",
+    "name": "추가 데미지",
+    "pattern": "does \\d+ +more damage|do(es)? \\+\\d+ damage|more damage for each",
+    "count": 346
+  },
+  {
+    "id": "K002",
+    "category": "공격",
+    "name": "비례 데미지",
+    "pattern": "(damage|more damage) for each|damage equal to",
+    "count": 201
+  },
+  {
+    "id": "K003",
+    "category": "공격",
+    "name": "반동 데미지",
+    "pattern": "also does \\d+ damage to itself|do \\d+ damage to this Pokémon|also does \\d+ damage to (\\d+|each) of your",
+    "count": 111
+  },
+  {
+    "id": "K004",
+    "category": "공격",
+    "name": "벤치 공격",
+    "pattern": "damage to (\\d+|each) of your opponent's (Benched )?Pokémon|damage to all Benched|choose a spot",
+    "count": 99
+  },
+  {
+    "id": "K005",
+    "category": "공격",
+    "name": "지정 공격",
+    "pattern": "damage to \\d+ of your opponent's (Benched )?Pokémon",
+    "count": 73
+  },
+  {
+    "id": "K006",
+    "category": "공격",
+    "name": "전체 공격",
+    "pattern": "damage to each of your opponent's (Benched )?Pokémon",
+    "count": 25
+  },
+  {
+    "id": "K007",
+    "category": "공격",
+    "name": "반격 데미지",
+    "pattern": "do(es)? \\d+ damage to the Attacking|Attacking Pokémon is (now|Knocked)",
+    "count": 20
+  },
+  {
+    "id": "K008",
+    "category": "공격",
+    "name": "기술 강화",
+    "pattern": "During your next turn, this Pokémon's .* attack does \\+|This effect stacks|During your next turn, attacks used by your",
+    "count": 17
+  },
+  {
+    "id": "K009",
+    "category": "공격",
+    "name": "무작위 공격",
+    "pattern": "Pokémon is chosen at random",
+    "count": 13
+  },
+  {
+    "id": "K010",
+    "category": "공격",
+    "name": "즉시 기절",
+    "pattern": "is Knocked Out\\.|Knock Out (your|the)|discard your opponent's Active|remaining HP is now|Halve",
+    "count": 9
+  },
+  {
+    "id": "K011",
+    "category": "공격",
+    "name": "기술 복사",
+    "pattern": "use it as this attack|use the chosen attack as|any attack from its previous",
+    "count": 9
+  },
+  {
+    "id": "K012",
+    "category": "공격",
+    "name": "약점·효과 무시",
+    "pattern": "damage isn't affected",
+    "count": 7
+  },
+  {
+    "id": "K013",
+    "category": "공격",
+    "name": "지연 효과",
+    "pattern": "At the end of your opponent's next turn",
+    "count": 4
+  },
+  {
+    "id": "K014",
+    "category": "공격",
+    "name": "연속 공격",
+    "pattern": "used twice in a row",
+    "count": 1
+  },
+  {
+    "id": "K015",
+    "category": "발동 조건",
+    "name": "벤치 수 비례",
+    "pattern": "for each of (your|your opponent's) Benched|for each Benched|for each Evolution Pokémon on your Bench|for each of your Benched",
+    "count": 23
+  },
+  {
+    "id": "K016",
+    "category": "발동 조건",
+    "name": "특정 포켓몬 연계",
+    "pattern": "If [^.]*(is|are) on your Bench|If you have [A-Z][^.]* in play|if you have [A-Z][^.]* in play|have any .* in play with an Ability",
+    "count": 21
+  },
+  {
+    "id": "K017",
+    "category": "발동 조건",
+    "name": "상대 피격 상태",
+    "pattern": "opponent's Active Pokémon has damage on it|that have damage on them|that has damage on it",
+    "count": 19
+  },
+  {
+    "id": "K018",
+    "category": "발동 조건",
+    "name": "자신 피격 상태",
+    "pattern": "this Pokémon has damage on it|damage this Pokémon has on it|this Pokémon's remaining HP is",
+    "count": 18
+  },
+  {
+    "id": "K019",
+    "category": "발동 조건",
+    "name": "상대 특수 상태",
+    "pattern": "If your opponent's Active Pokémon is (Poisoned|Burned|Asleep|Confused|affected)|for each Special Condition",
+    "count": 15
+  },
+  {
+    "id": "K020",
+    "category": "발동 조건",
+    "name": "추가 에너지 조건",
+    "pattern": "extra .* Energy attached",
+    "count": 14
+  },
+  {
+    "id": "K021",
+    "category": "발동 조건",
+    "name": "도구 장착 조건",
+    "pattern": "(this Pokémon|Active Pokémon) has (a Pokémon Tool|Lucky)",
+    "count": 13
+  },
+  {
+    "id": "K022",
+    "category": "발동 조건",
+    "name": "ex 대상 강화",
+    "pattern": "Active Pokémon is a Pokémon ex|Active Pokémon ex",
+    "count": 12
+  },
+  {
+    "id": "K023",
+    "category": "발동 조건",
+    "name": "아군 기절 조건",
+    "pattern": "Knocked Out by damage from an attack during your opponent's last turn",
+    "count": 11
+  },
+  {
+    "id": "K024",
+    "category": "발동 조건",
+    "name": "포인트 조건",
+    "pattern": "points? (you have|your opponent)|gotten (any|exactly|at least)",
+    "count": 9
+  },
+  {
+    "id": "K025",
+    "category": "발동 조건",
+    "name": "스타디움 조건",
+    "pattern": "If a Stadium is in play",
+    "count": 8
+  },
+  {
+    "id": "K026",
+    "category": "발동 조건",
+    "name": "잔여 HP 조건",
+    "pattern": "more remaining HP|less remaining HP|remaining HP is",
+    "count": 8
+  },
+  {
+    "id": "K027",
+    "category": "발동 조건",
+    "name": "배틀장 등장 조건",
+    "pattern": "moved from your Bench to the Active|move from the Bench to the Active",
+    "count": 7
+  },
+  {
+    "id": "K028",
+    "category": "발동 조건",
+    "name": "트래시 조건",
+    "pattern": "in your discard pile, this attack|for each [^.]* in your discard pile",
+    "count": 7
+  },
+  {
+    "id": "K029",
+    "category": "발동 조건",
+    "name": "패 카드 수 조건",
+    "pattern": "cards in (your|their) hand, this attack|for each card in your hand",
+    "count": 4
+  },
+  {
+    "id": "K030",
+    "category": "발동 조건",
+    "name": "서포트 사용 조건",
+    "pattern": "If you played a Supporter",
+    "count": 3
+  },
+  {
+    "id": "K031",
+    "category": "코인",
+    "name": "코인 토스",
+    "pattern": "[Ff]lips? (a coin|\\d+ coins|\\d+ more coins|any)",
+    "count": 378
+  },
+  {
+    "id": "K032",
+    "category": "코인",
+    "name": "뒷면 시 실패",
+    "pattern": "If (tails|both of them are tails|all of them are tails), this attack does nothing",
+    "count": 41
+  },
+  {
+    "id": "K033",
+    "category": "코인",
+    "name": "연속 코인 토스",
+    "pattern": "until you get tails",
+    "count": 27
+  },
+  {
+    "id": "K034",
+    "category": "코인",
+    "name": "코인 결과 조작",
+    "pattern": "ignore all results|definitely be heads",
+    "count": 3
+  },
+  {
+    "id": "K035",
+    "category": "특수 상태",
+    "name": "독",
+    "pattern": "(is|now|are now|Pokémon) Poisoned|being Poisoned|make your .* Poisoned|Burned, Confused, and Poisoned|, and Poisoned|either Poisoned",
+    "count": 65
+  },
+  {
+    "id": "K036",
+    "category": "특수 상태",
+    "name": "혼란",
+    "pattern": "Confused",
+    "count": 45
+  },
+  {
+    "id": "K037",
+    "category": "특수 상태",
+    "name": "잠듦",
+    "pattern": "Asleep",
+    "count": 42
+  },
+  {
+    "id": "K038",
+    "category": "특수 상태",
+    "name": "마비",
+    "pattern": "Paralyzed",
+    "count": 40
+  },
+  {
+    "id": "K039",
+    "category": "특수 상태",
+    "name": "화상",
+    "pattern": "Burned",
+    "count": 27
+  },
+  {
+    "id": "K040",
+    "category": "특수 상태",
+    "name": "자신 특수 상태",
+    "pattern": "This Pokémon is now|this Pokémon is now|Both Active Pokémon are now|it is now Asleep",
+    "count": 14
+  },
+  {
+    "id": "K041",
+    "category": "특수 상태",
+    "name": "특수 상태 회복·면역",
+    "pattern": "recovers? from|can't be affected by any Special|remove a random Special|can't be Asleep",
+    "count": 13
+  },
+  {
+    "id": "K042",
+    "category": "에너지",
+    "name": "자신 에너지 트래시",
+    "pattern": "[Dd]iscard [^.]*Energy from (this|that) Pokémon|Discard all Energy attached to this",
+    "count": 84
+  },
+  {
+    "id": "K043",
+    "category": "에너지",
+    "name": "에너지 가속",
+    "pattern": "from your Energy Zone and attach|attach (an?|\\d+)[^.]* Energy from your discard|Attach (an?|\\d+)[^.]*Energy from your discard|different types of Energy from your discard|Energy Zone,? and attach|from your Energy Zone equal",
+    "count": 68
+  },
+  {
+    "id": "K044",
+    "category": "에너지",
+    "name": "에너지 수 비례",
+    "pattern": "for each [^.]*Energy (attached|in)|for each Energy|for each type of Energy",
+    "count": 43
+  },
+  {
+    "id": "K045",
+    "category": "에너지",
+    "name": "상대 에너지 트래시",
+    "pattern": "discard [^.]*Energy from (your opponent's|both)|attached to all of your opponent's Pokémon that have|Discard [^.]*Energy from (your opponent's|both|among the Energy attached to all Pokémon)",
+    "count": 38
+  },
+  {
+    "id": "K046",
+    "category": "에너지",
+    "name": "벤치 에너지 가속",
+    "pattern": "Energy Zone[^.]*attach (it|them) to [^.]*Benched",
+    "count": 22
+  },
+  {
+    "id": "K047",
+    "category": "에너지",
+    "name": "자신 에너지 가속",
+    "pattern": "attach it to this Pokémon",
+    "count": 22
+  },
+  {
+    "id": "K048",
+    "category": "에너지",
+    "name": "에너지 이동",
+    "pattern": "[Mm]ove (all|an?|\\d+|any amount)[^.]*Energy",
+    "count": 20
+  },
+  {
+    "id": "K049",
+    "category": "에너지",
+    "name": "상대 기술 비용 증가",
+    "pattern": "cost \\d+ [^.]*more",
+    "count": 9
+  },
+  {
+    "id": "K050",
+    "category": "에너지",
+    "name": "기술 비용 감소",
+    "pattern": "cost \\d+ less|can be used for",
+    "count": 7
+  },
+  {
+    "id": "K051",
+    "category": "에너지",
+    "name": "에너지 회수",
+    "pattern": "Energy from your discard pile",
+    "count": 7
+  },
+  {
+    "id": "K052",
+    "category": "에너지",
+    "name": "에너지 부착 방해",
+    "pattern": "can't take any Energy|Change the type|if they attach Energy|attaches an Energy",
+    "count": 6
+  },
+  {
+    "id": "K053",
+    "category": "에너지",
+    "name": "에너지 2배",
+    "pattern": "provides 2",
+    "count": 1
+  },
+  {
+    "id": "K054",
+    "category": "회복",
+    "name": "자신 회복",
+    "pattern": "[Hh]eals? [^.]*from (this Pokémon|it)\\b|Heal from this",
+    "count": 44
+  },
+  {
+    "id": "K055",
+    "category": "회복",
+    "name": "지정 회복",
+    "pattern": "[Hh]eals? (\\d+|all) damage (and [^.]*)?from (up to )?(\\d+ of your|your Active|that Pokémon)",
+    "count": 26
+  },
+  {
+    "id": "K056",
+    "category": "회복",
+    "name": "전체 회복",
+    "pattern": "[Hh]eals? \\d+ damage from (each|all)",
+    "count": 14
+  },
+  {
+    "id": "K057",
+    "category": "회복",
+    "name": "데미지 흡수",
+    "pattern": "Heal from this Pokémon the same",
+    "count": 1
+  },
+  {
+    "id": "K058",
+    "category": "회복",
+    "name": "회복 불가",
+    "pattern": "can't be healed",
+    "count": 1
+  },
+  {
+    "id": "K059",
+    "category": "방어",
+    "name": "받는 데미지 감소",
+    "pattern": "takes? -\\d+ damage|do -\\d+ damage",
+    "count": 76
+  },
+  {
+    "id": "K060",
+    "category": "방어",
+    "name": "데미지 무효",
+    "pattern": "prevent (all|that) damage|Prevent all damage",
+    "count": 40
+  },
+  {
+    "id": "K061",
+    "category": "방어",
+    "name": "효과 무효",
+    "pattern": "effects of[^.]*attacks|Prevent all effects",
+    "count": 30
+  },
+  {
+    "id": "K062",
+    "category": "방어",
+    "name": "최대 HP 증가",
+    "pattern": "gets \\+\\d+ HP",
+    "count": 8
+  },
+  {
+    "id": "K063",
+    "category": "방어",
+    "name": "받는 데미지 증가",
+    "pattern": "takes \\+\\d+ damage|Defending Pokémon takes \\+",
+    "count": 5
+  },
+  {
+    "id": "K064",
+    "category": "방어",
+    "name": "기절 방지",
+    "pattern": "is not Knocked Out",
+    "count": 3
+  },
+  {
+    "id": "K065",
+    "category": "방어",
+    "name": "약점 변경",
+    "pattern": "has no Weakness|apply Weakness",
+    "count": 3
+  },
+  {
+    "id": "K066",
+    "category": "방어",
+    "name": "벤치 보호",
+    "pattern": "on your Bench, prevent all damage",
+    "count": 2
+  },
+  {
+    "id": "K067",
+    "category": "교체·이동",
+    "name": "자신 교체",
+    "pattern": "[Ss]witch (this Pokémon|your Active|it with your)",
+    "count": 30
+  },
+  {
+    "id": "K068",
+    "category": "교체·이동",
+    "name": "상대 후퇴 불가",
+    "pattern": "(Defending Pokémon|that Pokémon) can't retreat",
+    "count": 18
+  },
+  {
+    "id": "K069",
+    "category": "교체·이동",
+    "name": "후퇴 비용 감소",
+    "pattern": "no Retreat Cost|Retreat Cost[^.]* is \\d+ less",
+    "count": 17
+  },
+  {
+    "id": "K070",
+    "category": "교체·이동",
+    "name": "상대 교체(상대가 선택)",
+    "pattern": "[Ss]witch out your opponent's",
+    "count": 13
+  },
+  {
+    "id": "K071",
+    "category": "교체·이동",
+    "name": "상대 교체(자신이 선택)",
+    "pattern": "[Ss]witch in \\d+ of your opponent's",
+    "count": 10
+  },
+  {
+    "id": "K072",
+    "category": "교체·이동",
+    "name": "패로 되돌리기",
+    "pattern": "(Active Pokémon|Active Spot|damage on it|Pokémon ex,) into (your|their) hand|put it into your hand instead of",
+    "count": 6
+  },
+  {
+    "id": "K073",
+    "category": "교체·이동",
+    "name": "덱으로 되돌리기",
+    "pattern": "[Ss]huffles? (this Pokémon|their Active|\\d+ of your)[^.]*into (your|their) deck",
+    "count": 6
+  },
+  {
+    "id": "K074",
+    "category": "교체·이동",
+    "name": "상대 후퇴 비용 증가",
+    "pattern": "Retreat Cost is \\d+ (\\[C\\] )?more",
+    "count": 4
+  },
+  {
+    "id": "K075",
+    "category": "교체·이동",
+    "name": "데미지 이동",
+    "pattern": "move (all of its|\\d+)[^.]*damage",
+    "count": 3
+  },
+  {
+    "id": "K076",
+    "category": "제한",
+    "name": "자신 기술 제한",
+    "pattern": "this Pokémon can't (attack|use)",
+    "count": 25
+  },
+  {
+    "id": "K077",
+    "category": "제한",
+    "name": "상대 기술 방해",
+    "pattern": "that attack doesn't happen",
+    "count": 9
+  },
+  {
+    "id": "K078",
+    "category": "제한",
+    "name": "상대 기술 불가",
+    "pattern": "Defending Pokémon can't attack|it can't attack during|can't use the chosen",
+    "count": 6
+  },
+  {
+    "id": "K079",
+    "category": "제한",
+    "name": "포인트 획득 불가",
+    "pattern": "can't get any points",
+    "count": 3
+  },
+  {
+    "id": "K080",
+    "category": "제한",
+    "name": "진화 불가",
+    "pattern": "can't play any Pokémon",
+    "count": 2
+  },
+  {
+    "id": "K081",
+    "category": "제한",
+    "name": "특성 무효",
+    "pattern": "loses all Abilities|have no Abilities",
+    "count": 2
+  },
+  {
+    "id": "K082",
+    "category": "트레이너스 방해",
+    "name": "트레이너스 방해",
+    "childrenOnly": true,
+    "count": 30
+  },
+  {
+    "id": "K083",
+    "category": "트레이너스 방해",
+    "name": "서포트 사용 불가",
+    "parent": "트레이너스 방해",
+    "pattern": "can't (use|play) any (Supporter|Trainer)",
+    "count": 6
+  },
+  {
+    "id": "K084",
+    "category": "트레이너스 방해",
+    "name": "아이템 사용 불가",
+    "parent": "트레이너스 방해",
+    "pattern": "can't (use|play) any (Item|Trainer)",
+    "count": 6
+  },
+  {
+    "id": "K085",
+    "category": "트레이너스 방해",
+    "name": "도구 사용 불가",
+    "parent": "트레이너스 방해",
+    "pattern": "can't attach any Pokémon Tools|can't (use|play) any Trainer",
+    "count": 3
+  },
+  {
+    "id": "K086",
+    "category": "트레이너스 방해",
+    "name": "스타디움 사용 불가",
+    "parent": "트레이너스 방해",
+    "pattern": "can't (use|play) any (Stadium|Trainer)",
+    "count": 3
+  },
+  {
+    "id": "K087",
+    "category": "트레이너스 방해",
+    "name": "상대 패의 트레이너스 제거",
+    "parent": "트레이너스 방해",
+    "pattern": "Discard a random (Item|Pokémon Tool) card from your opponent's hand|Choose a Supporter card you find there and",
+    "count": 5
+  },
+  {
+    "id": "K088",
+    "category": "트레이너스 방해",
+    "name": "도구 제거",
+    "parent": "트레이너스 방해",
+    "pattern": "[Dd]iscard (all|a) Pokémon Tools?\\b(?! card from your)|shuffle all Pokémon Tools|Return all Pokémon Tools",
+    "count": 10
+  },
+  {
+    "id": "K089",
+    "category": "트레이너스 방해",
+    "name": "스타디움 제거",
+    "parent": "트레이너스 방해",
+    "pattern": "[Dd]iscard a Stadium|has a Stadium in play, discard|or discard a Stadium",
+    "count": 4
+  },
+  {
+    "id": "K090",
+    "category": "패·덱",
+    "name": "드로우",
+    "pattern": "[Dd]raws? (a|\\d+|cards|that many)",
+    "count": 38
+  },
+  {
+    "id": "K091",
+    "category": "패·덱",
+    "name": "덱 서치",
+    "pattern": "from your deck into your hand|from their deck into their hand|you find there[^.]* into your hand|put it into your hand\\. If it is not|of them into your hand",
+    "count": 38
+  },
+  {
+    "id": "K092",
+    "category": "패·덱",
+    "name": "포켓몬 서치",
+    "pattern": "(Pokémon( ex)?|evolves from [^.]*|with \\d+ HP or less|Pokémon that [^.]*|in its name) from (your|their) deck into|put all [^.]*Pokémon you find there|If that card is a [^.]*Pokémon, put it",
+    "count": 23
+  },
+  {
+    "id": "K093",
+    "category": "패·덱",
+    "name": "상대 패 확인",
+    "pattern": "reveals? (their hand|a random card from their)|look at a random (card|Supporter card) from your opponent's hand|[Ll]ook at your opponent's hand",
+    "count": 18
+  },
+  {
+    "id": "K094",
+    "category": "패·덱",
+    "name": "상대 패 방해",
+    "pattern": "(from|in) your opponent's hand[^.]*(shuffle|discard)|[Dd]iscard a random[^.]*from your opponent's hand|opponent (shuffles|reveals a random)[^.]*(hand)|discards cards from their hand|Supporter card you find there and|from your opponent's hand\\. Your opponent reveals|Choose a card you find there",
+    "exclude": "Discard a random (Item|Pokémon Tool) card from your opponent's hand|Choose a Supporter card you find there and",
+    "count": 15
+  },
+  {
+    "id": "K095",
+    "category": "패·덱",
+    "name": "벤치 전개",
+    "pattern": "from your deck onto your Bench",
+    "count": 13
+  },
+  {
+    "id": "K096",
+    "category": "패·덱",
+    "name": "덱 확인·조작",
+    "pattern": "[Ll]ook at the top|cards from the top of",
+    "count": 12
+  },
+  {
+    "id": "K097",
+    "category": "패·덱",
+    "name": "상대 덱 트래시",
+    "pattern": "[Dd]iscard the top (card|\\d+ cards) of (your opponent's|each)",
+    "count": 10
+  },
+  {
+    "id": "K098",
+    "category": "패·덱",
+    "name": "패 교체",
+    "pattern": "[Ss]huffles? (your|their) hand|shuffles the cards in their hand|switch it with a random",
+    "count": 9
+  },
+  {
+    "id": "K099",
+    "category": "패·덱",
+    "name": "패 트래시",
+    "pattern": "[Dd]iscard (a card|\\d+ cards|up to \\d+)[^.]*from your hand",
+    "count": 8
+  },
+  {
+    "id": "K100",
+    "category": "패·덱",
+    "name": "트래시 회수",
+    "pattern": "discard pile[^.]*into your hand",
+    "count": 8
+  },
+  {
+    "id": "K101",
+    "category": "패·덱",
+    "name": "자신 덱 트래시",
+    "pattern": "[Dd]iscard the top (card|\\d+ cards) of (your deck|each)",
+    "count": 7
+  },
+  {
+    "id": "K102",
+    "category": "패·덱",
+    "name": "아이템·도구 서치",
+    "pattern": "(Item|Tool) cards? (from your deck into|you find there into)|Pokémon Tool card in their deck",
+    "count": 6
+  },
+  {
+    "id": "K103",
+    "category": "패·덱",
+    "name": "서포트·스타디움 서치",
+    "pattern": "(Supporter|Stadium) card from your deck into",
+    "count": 3
+  },
+  {
+    "id": "K104",
+    "category": "패·덱",
+    "name": "상대 덱·벤치 조작",
+    "pattern": "onto (their|your opponent's) Bench|top of your opponent's deck and put",
+    "count": 3
+  },
+  {
+    "id": "K105",
+    "category": "진화",
+    "name": "즉시 진화",
+    "pattern": "onto (this|that|the Basic) Pokémon to evolve",
+    "count": 7
+  },
+  {
+    "id": "K106",
+    "category": "진화",
+    "name": "진화 제한 완화",
+    "pattern": "can evolve during your first|skipping the Stage",
+    "count": 2
+  },
+  {
+    "id": "K107",
+    "category": "진화",
+    "name": "이전 진화 기술 사용",
+    "pattern": "previous Evolutions",
+    "count": 2
+  },
+  {
+    "id": "K108",
+    "category": "진화",
+    "name": "퇴화",
+    "pattern": "devolve",
+    "count": 1
+  },
+  {
+    "id": "K109",
+    "category": "발동 시점",
+    "name": "턴당 1회",
+    "pattern": "Once during your turn",
+    "count": 78
+  },
+  {
+    "id": "K110",
+    "category": "발동 시점",
+    "name": "배틀장 효과",
+    "pattern": "(As long as|if) this Pokémon is in the Active Spot",
+    "count": 26
+  },
+  {
+    "id": "K111",
+    "category": "발동 시점",
+    "name": "턴 종료 시",
+    "pattern": "[Aa]t the end of (your|each|every)",
+    "count": 19
+  },
+  {
+    "id": "K112",
+    "category": "발동 시점",
+    "name": "진화 시",
+    "pattern": "when you play this (Pokémon|card) from your hand to evolve",
+    "count": 16
+  },
+  {
+    "id": "K113",
+    "category": "발동 시점",
+    "name": "기절 시",
+    "pattern": "(is|and is) Knocked Out by damage from an attack from|When this Pokémon is Knocked Out",
+    "count": 10
+  },
+  {
+    "id": "K114",
+    "category": "발동 시점",
+    "name": "벤치 효과",
+    "pattern": "on your Bench, (prevent|attacks|your|you may)",
+    "count": 9
+  },
+  {
+    "id": "K115",
+    "category": "발동 시점",
+    "name": "에너지 부착 시",
+    "pattern": "[Ww]henever you attach",
+    "count": 6
+  },
+  {
+    "id": "K116",
+    "category": "발동 시점",
+    "name": "벤치 등장 시",
+    "pattern": "when you put this Pokémon from your hand onto your Bench",
+    "count": 5
+  },
+  {
+    "id": "K117",
+    "category": "발동 시점",
+    "name": "포켓몬 체크 시",
+    "pattern": "Pokémon Checkup",
+    "count": 3
+  },
+  {
+    "id": "K118",
+    "category": "발동 시점",
+    "name": "횟수 제한 없음",
+    "pattern": "As often as you like",
+    "count": 2
+  },
+  {
+    "id": "K119",
+    "category": "발동 시점",
+    "name": "첫 공격 시",
+    "pattern": "first time this Pokémon has used",
+    "count": 2
+  },
+  {
+    "id": "K120",
+    "category": "포인트·그룹",
+    "name": "아르세우스 연계",
+    "pattern": "have Arceus",
+    "count": 8
+  },
+  {
+    "id": "K121",
+    "category": "포인트·그룹",
+    "name": "포인트 수 비례",
+    "pattern": "for each point",
+    "count": 5
+  },
+  {
+    "id": "K122",
+    "category": "포인트·그룹",
+    "name": "고대·미래",
+    "pattern": "Ancient Pokémon|Future Pokémon",
+    "count": 5
+  },
+  {
+    "id": "K123",
+    "category": "포인트·그룹",
+    "name": "울트라비스트",
+    "pattern": "Ultra Beast",
+    "count": 4
+  },
+  {
+    "id": "K124",
+    "category": "포인트·그룹",
+    "name": "로켓단",
+    "pattern": "Team Rocket",
+    "count": 4
+  },
+  {
+    "id": "K125",
+    "category": "포인트·그룹",
+    "name": "이브이 연계",
+    "pattern": "Eevee",
+    "count": 3
+  },
+  {
+    "id": "K126",
+    "category": "포인트·그룹",
+    "name": "메가진화 연계",
+    "pattern": "Mega Evolution",
+    "count": 3
+  },
+  {
+    "id": "K127",
+    "category": "포인트·그룹",
+    "name": "타입 강화",
+    "pattern": "attacks used by (your|each) \\[[A-Z]\\] Pokémon",
+    "count": 3
+  },
+  {
+    "id": "K128",
+    "category": "포인트·그룹",
+    "name": "포인트 추가 획득",
+    "pattern": "get \\d+ more point",
+    "count": 1
+  }
+]

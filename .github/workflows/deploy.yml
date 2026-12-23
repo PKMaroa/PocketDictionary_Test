@@ -1,0 +1,54 @@
+name: GitHub Pages 배포
+
+on:
+  push:
+    branches: [main, master]
+  schedule:
+    - cron: "0 20 * * *" # 매일 한국 시간 오전 5시에 새 카드 데이터를 받아 다시 배포
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 9.0.x
+
+      - id: pages
+        uses: actions/configure-pages@v6
+
+      - name: 최신 카드 데이터로 사이트용 JSON 만들기
+        run: |
+          # 받기나 검사에 실패하면 기존 파일이 그대로 남으므로 저장소의 데이터로 배포합니다.
+          dotnet run --project DataBuilder || echo "::warning::최신 카드 데이터를 만들지 못해 저장소에 있는 데이터로 배포합니다."
+          [ -f PocketCards/wwwroot/data/images/ko_KR.json ] || echo "::warning::드라이브 이미지 목록이 없어 구글 드라이브 이미지 대신 GitHub의 영문 이미지로 표시됩니다."
+
+      - run: dotnet publish PocketCards -c Release -o publish
+
+      - name: GitHub Pages 주소에 맞추기
+        run: |
+          sed -i 's|<base href="/" />|<base href="${{ steps.pages.outputs.base_path }}/" />|' publish/wwwroot/index.html
+          grep '<base href=' publish/wwwroot/index.html
+          cp publish/wwwroot/index.html publish/wwwroot/404.html
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: publish/wwwroot
+
+      - id: deployment
+        uses: actions/deploy-pages@v5

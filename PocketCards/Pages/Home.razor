@@ -1,0 +1,310 @@
+@page "/"
+@implements IDisposable
+@inject CardCatalog Catalog
+@inject CardImages Images
+@inject CardTexts Texts
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
+@inject ILogger<Home> Logger
+
+<PageTitle>@(_selected is null ? "포켓 카드 사전" : $"{Texts.Name(_selected)} - 포켓 카드 사전")</PageTitle>
+
+<header class="topbar">
+    <h1>포켓 카드 사전</h1>
+    @if (_loaded && Images.CanChangeLanguage)
+    {
+        <label class="language">
+            <span class="sr-only">카드 국가</span>
+            <select @bind="Language" @bind:after="ChangeLanguage" disabled="@_changingLanguage">
+                @foreach (var (value, name) in CardImages.Languages)
+                {
+                    <option value="@value">@name</option>
+                }
+            </select>
+            @if (_languageFailed)
+            {
+                <small role="alert">카드 자료를 불러오지 못했습니다. 다시 선택해 주세요.</small>
+            }
+        </label>
+    }
+</header>
+
+@if (_loadFailed)
+{
+    <div class="message" role="alert">
+        <p>카드 정보를 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 시도해 주세요.</p>
+        <button type="button" class="btn primary" @onclick="LoadAsync">다시 시도</button>
+    </div>
+}
+else if (!_loaded)
+{
+    <div class="message" role="status"><div class="loader" aria-hidden="true"></div><p>카드 정보를 불러오는 중입니다</p></div>
+}
+else
+{
+    <div class="layout">
+        <search class="sidebar">
+            <div class="search-row">
+                <label class="search">
+                    <span class="sr-only">카드 이름</span>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.500" /><path d="m15.500 15.500 5 5" /></svg>
+                    <input type="search" placeholder="카드 이름 검색" autocomplete="off"
+                           @bind="_filter.Query" @bind:event="oninput" @bind:after="OnQueryChanged" />
+                </label>
+                <button type="button" class="btn filter-toggle" aria-expanded="@(_filtersOpen ? "true" : "false")" aria-controls="filters" @onclick="() => _filtersOpen = !_filtersOpen">
+                    필터 @if (_filter.ActiveCount > 0) { <b>@_filter.ActiveCount</b> }
+                </button>
+            </div>
+            <div id="filters" class="filters @(_filtersOpen ? "open" : "")">
+                <FilterMultiSelect Label="키워드" Options="_keywordOptions" Group="k => _keywordGroups[k]" SearchText="키워드 검색"
+                                   Hint="여러 개를 고르면 모두 가진 카드만 보여 줍니다." Selected="_filter.Keywords" SelectedChanged="v => { _filter.Keywords = v; Changed(); }" />
+                <FilterMultiSelect Label="타입" Options="Labels.Elements" ShowElementIcon="true" Selected="_filter.Elements" SelectedChanged="v => { _filter.Elements = v; Changed(); }" />
+                <FilterMultiSelect Label="시리즈" Options="_setOptions" Selected="_filter.Sets" SelectedChanged="ChangeSets" />
+                @if (_packOptions.Length > 0)
+                {
+                    <FilterMultiSelect Label="팩" Options="_packOptions" Selected="_filter.Packs" SelectedChanged="v => { _filter.Packs = v; Changed(); }" />
+                }
+                <FilterMultiSelect Label="레어도" Options="Labels.Rarities" Selected="_filter.Rarities" SelectedChanged="v => { _filter.Rarities = v; Changed(); }" />
+                <FilterMultiSelect Label="종류" Options="_typeOptions" Selected="_filter.Types" SelectedChanged="v => { _filter.Types = v; Changed(); }" />
+                <FilterMultiSelect Label="진화 단계" Options="Labels.Stages" Selected="_filter.Stages" SelectedChanged="v => { _filter.Stages = v; Changed(); }" />
+            </div>
+        </search>
+
+        <section class="results" aria-label="조회 결과">
+            <div class="summary">
+                <p role="status"><strong>@_results.Count.ToString("N0")</strong>장</p>
+                @if (!_filter.IsEmpty)
+                {
+                    <button type="button" class="link" @onclick="Reset">조건 초기화</button>
+                }
+                <FilterSelect Label="정렬" EmptyText="최신 시리즈순" Options="_sortOptions" Value="@_filter.Sort" ValueChanged="v => { _filter.Sort = v; Changed(); }" />
+            </div>
+            @if (_missingDetails > 0)
+            {
+                <p class="note">상세 정보가 아직 없는 새 카드 @(_missingDetails)장은 이 조건으로 찾을 수 없어 제외했습니다.</p>
+            }
+
+            @if (_results.Count == 0)
+            {
+                <p class="message">조건에 맞는 카드가 없습니다. 이름을 짧게 줄이거나 조건을 초기화해 보세요.</p>
+            }
+            else
+            {
+                <ul class="grid">
+                    @foreach (var card in _results.Take(_visible))
+                    {
+                        <li @key="card.Id">
+                            <button type="button" class="tile" @onclick="() => Open(card)">
+                                <CardImage Card="card" />
+                                <span class="tile-name">@Texts.Name(card)</span>
+                                <span class="tile-meta"><span class="set-name">@card.Set.Name</span><span>@Labels.RaritySymbol(card.Rarity)</span></span>
+                            </button>
+                        </li>
+                    }
+                </ul>
+                @if (_visible < _results.Count)
+                {
+                    <button type="button" class="btn more" @onclick="() => _visible += PageSize">
+                        더 보기 <small>@((_results.Count - _visible).ToString("N0"))장 남음</small>
+                    </button>
+                }
+            }
+        </section>
+    </div>
+
+    @if (_selected is not null)
+    {
+        <CardDialog Card="_selected" Previous="Neighbor(-1)" Next="Neighbor(1)"
+                    OnNavigate="card => Navigate(card, replace: true)" OnClose="CloseCard" />
+    }
+}
+
+@code {
+    private const int PageSize = 30;
+    private static readonly (string, string)[] _sortOptions = [("old", "오래된 시리즈순"), ("name", "이름순"), ("hp", "HP 높은순")];
+    private static readonly (string, string)[] _typeOptions = [.. Labels.Types, ("ex", "포켓몬 ex")];
+
+    private (string, string)[] _setOptions = [], _packOptions = [], _keywordOptions = [];
+    private Dictionary<string, string> _keywordGroups = [];
+    private CardFilter _filter = new();
+    private List<Card> _results = [];
+    private Card? _selected;
+    private int _visible = PageSize;
+    private int _missingDetails;
+    private bool _loaded, _loadFailed, _changingLanguage, _languageFailed, _filtersOpen;
+
+    private string Language { get; set; } = CardImages.DefaultLanguage;
+
+    private string? _ownUri;
+    private CancellationTokenSource? _debounce;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Navigation.LocationChanged += OnLocationChanged;
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        _loadFailed = false;
+        try
+        {
+            await Task.WhenAll(Catalog.LoadAsync(), LoadLanguageAsync());
+            // 발매 순서대로 보여 주고 프로모는 맨 뒤에 모읍니다.
+            _setOptions = Catalog.Sets.OrderBy(s => s.IsPromo).ThenBy(s => s.ReleaseDate).ThenBy(s => s.Code, StringComparer.Ordinal)
+                .Select(s => (s.Code, s.Name)).ToArray();
+            _keywordOptions = Catalog.Keywords.Select(k => (k.Id, k.Name)).ToArray();
+            _keywordGroups = Catalog.Keywords.ToDictionary(k => k.Id, k => k.Category);
+            ReadUri();
+            _loaded = true;
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "카드 데이터를 불러오지 못했습니다.");
+            _loadFailed = true;
+        }
+    }
+
+    private async Task LoadLanguageAsync()
+    {
+        await Images.InitializeAsync();
+        await Texts.ChangeLanguageAsync(Images.Language);
+        Language = Images.Language;
+    }
+
+    private async Task ChangeLanguage()
+    {
+        _changingLanguage = true;
+        _languageFailed = false;
+        try
+        {
+            // 글을 먼저 받아야 실패했을 때 이미지와 글의 언어가 어긋나지 않습니다.
+            await Images.LoadAsync(Language);
+            await Texts.ChangeLanguageAsync(Language);
+            await Images.ChangeLanguageAsync(Language);
+            Search();
+        }
+        catch (HttpRequestException ex)
+        {
+            Logger.LogError(ex, "카드 자료를 불러오지 못했습니다.");
+            _languageFailed = true;
+        }
+        Language = Images.Language;
+        _changingLanguage = false;
+    }
+
+    // 검색 조건과 선택한 카드는 주소에 담아 공유, 새로고침, 뒤로 가기가 되게 합니다.
+    private void ReadUri()
+    {
+        var query = System.Web.HttpUtility.ParseQueryString(new Uri(Navigation.Uri).Query);
+        _filter = new CardFilter
+        {
+            Query = query["q"] ?? "", Sets = Values("set"), Packs = Values("pack"), Types = Values("type"),
+            Elements = Values("element"), Stages = Values("stage"), Rarities = Values("rarity"),
+            Keywords = Values("keyword"), Sort = query["sort"] ?? "",
+        };
+        _selected = Catalog.Find(query["card"]);
+        UpdatePackOptions();
+        Search();
+
+        HashSet<string> Values(string key) => (query[key] ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries).ToHashSet();
+    }
+
+    private void ChangeSets(IReadOnlySet<string> sets)
+    {
+        _filter.Sets = sets;
+        UpdatePackOptions();
+        Changed();
+    }
+
+    // 팩이 하나뿐인 시리즈와 프로모는 시리즈로 거르면 되므로 팩이 여러 개인 시리즈만 보여 줍니다.
+    private void UpdatePackOptions()
+    {
+        _packOptions = Catalog.Sets
+            .Where(s => !s.IsPromo && s.Packs.Count > 1 && (_filter.Sets.Count == 0 || _filter.Sets.Contains(s.Code)))
+            .SelectMany(s => s.Packs.Select(p => (p.Id, _filter.Sets.Count == 1 ? p.Name : $"{p.Name} · {s.Name}"))).ToArray();
+        // 목록에 없는 팩은 화면에서 해제할 수 없으므로 함께 뺍니다.
+        _filter.Packs = _filter.Packs.Where(p => _packOptions.Any(o => o.Item1 == p)).ToHashSet();
+    }
+
+    private void Search()
+    {
+        var before = _results;
+        _results = _filter.Apply(Catalog.Cards, Texts.Name, out _missingDetails);
+        // 카드를 열고 닫을 때처럼 결과가 그대로면 "더 보기"로 펼친 상태를 유지합니다.
+        if (!before.SequenceEqual(_results)) _visible = PageSize;
+    }
+
+    private void Changed()
+    {
+        _debounce?.Cancel();
+        var before = _results;
+        Search();
+        Navigate(_selected, replace: true);
+        // 아래로 내려간 채 조건을 바꾸면 새 결과의 처음부터 보여 줍니다.
+        if (!before.SequenceEqual(_results)) _ = JS.InvokeVoidAsync("pocketCards.showResultsTop").AsTask();
+    }
+
+    private async Task OnQueryChanged()
+    {
+        _debounce?.Cancel();
+        var current = _debounce = new CancellationTokenSource();
+        try { await Task.Delay(200, current.Token); }
+        catch (TaskCanceledException) { return; }
+        Changed();
+    }
+
+    private void Reset()
+    {
+        _filter = new CardFilter { Sort = _filter.Sort };
+        UpdatePackOptions();
+        Changed();
+    }
+
+    private void Open(Card card) => Navigate(card, replace: false);
+
+    private void CloseCard()
+    {
+        if (_selected is not null) Navigate(null, replace: true);
+    }
+
+    private void Navigate(Card? card, bool replace)
+    {
+        _selected = card;
+        static string? Value(string text) => string.IsNullOrWhiteSpace(text) ? null : text;
+        static string? Joined(IReadOnlySet<string> values) => values.Count == 0 ? null : string.Join(',', values);
+        var uri = Navigation.GetUriWithQueryParameters(Navigation.BaseUri, new Dictionary<string, object?>
+        {
+            ["q"] = Value(_filter.Query), ["set"] = Joined(_filter.Sets), ["pack"] = Joined(_filter.Packs),
+            ["type"] = Joined(_filter.Types), ["element"] = Joined(_filter.Elements), ["stage"] = Joined(_filter.Stages),
+            ["rarity"] = Joined(_filter.Rarities), ["keyword"] = Joined(_filter.Keywords),
+            ["sort"] = Value(_filter.Sort), ["card"] = card?.Id,
+        });
+        if (uri == Navigation.Uri) return;
+        _ownUri = uri;
+        Navigation.NavigateTo(uri, replace: replace);
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
+    {
+        // 직접 바꾼 주소를 다시 읽으면 입력 중인 검색어가 되돌아갈 수 있으므로 뒤로/앞으로 가기만 처리합니다.
+        var own = e.Location == _ownUri;
+        _ownUri = null;
+        if (own || !_loaded) return;
+        _debounce?.Cancel();
+        ReadUri();
+        InvokeAsync(StateHasChanged);
+    }
+
+    private Card? Neighbor(int offset)
+    {
+        var index = _selected is null ? -1 : _results.IndexOf(_selected);
+        return index < 0 ? null : _results.ElementAtOrDefault(index + offset);
+    }
+
+    public void Dispose()
+    {
+        Navigation.LocationChanged -= OnLocationChanged;
+        _debounce?.Cancel();
+    }
+}

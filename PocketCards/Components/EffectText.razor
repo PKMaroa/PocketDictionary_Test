@@ -1,0 +1,25 @@
+@using System.Text.RegularExpressions
+@* "[R]" 같은 에너지 표기를 아이콘으로 바꿔 보여 줍니다. *@
+@foreach (var part in Symbol.Split(Text))
+{
+    if (part.Length == 1 && Elements.TryGetValue(part[0], out var element))
+    {
+        <ElementIcon Element="@element" /><span class="sr-only">@Labels.Find(Labels.Elements, element)</span>
+    }
+    else
+    {
+        @part
+    }
+}
+
+@code {
+    private static readonly Dictionary<char, string> Elements = new()
+    {
+        ['G'] = "grass", ['R'] = "fire", ['W'] = "water", ['L'] = "lightning", ['P'] = "psychic",
+        ['F'] = "fighting", ['D'] = "darkness", ['M'] = "metal", ['N'] = "dragon", ['C'] = "colorless",
+    };
+
+    [Parameter, EditorRequired] public required string Text { get; set; }
+
+    private static readonly Regex Symbol = new(@"\[([GRWLPFDMNC])\]");
+}

@@ -1,0 +1,153 @@
+@inject IJSRuntime JS
+@inject CardCatalog Catalog
+@inject CardTexts Texts
+
+<dialog @ref="_dialog" class="card-dialog @(Card.Info.Elements?.FirstOrDefault())" aria-labelledby="card-title" @onclose="OnClose" @onclick="Dismiss" @onkeydown="OnKeyDown">
+    <div class="card-panel" @onclick:stopPropagation="true">
+        @* 창을 열 때 아래쪽 버튼으로 스크롤되지 않게 그림 쪽에 초점을 둡니다. *@
+        <div class="card-stage" tabindex="-1" autofocus>
+            <div class="card-large" @key="Card.Id"><CardImage Card="Card" Large="true" /></div>
+        </div>
+        <div class="card-info">
+            <p class="card-number">@Card.Set.Name</p>
+            <div class="card-heading">
+                <h2 id="card-title">@Texts.Name(Card)</h2>
+                @if (Card.Info.Hp is not null) { <p class="hp"><small>HP</small> @Card.Info.Hp</p> }
+            </div>
+            @if (Texts.Name(Card) != Card.Name)
+            {
+                <p class="korean">@Card.Name</p>
+            }
+            <div class="effects">
+            @if (Card.Info.Ability is not null)
+            {
+                <section class="effect">
+                    <h3><span class="tag">특성</span> @_text?.Ability?.Name</h3>
+                    @if (_text?.Ability?.Effect is { } effect) { <p><EffectText Text="@effect" /></p> }
+                </section>
+            }
+            @for (var i = 0; i < (Card.Info.Attacks?.Length ?? 0); i++)
+            {
+                var attack = Card.Info.Attacks![i];
+                var text = _text?.Attacks?.ElementAtOrDefault(i);
+                <section class="effect">
+                    <h3>
+                        <span class="cost" role="img" aria-label="@CostLabel(attack)">@foreach (var element in attack.Cost) { <ElementIcon Element="@element" /> }</span>
+                        @text?.Name
+                        <strong>@attack.Damage</strong>
+                    </h3>
+                    @if (text?.Effect is { } effect) { <p><EffectText Text="@effect" /></p> }
+                </section>
+            }
+            @if (_text?.TrainerEffect is { } trainerEffect)
+            {
+                <section class="effect"><p><EffectText Text="@trainerEffect" /></p></section>
+            }
+            </div>
+            @if (TextIsMissing)
+            {
+                <p class="note">이 언어의 설명 글이 아직 없습니다. 카드 그림에서 확인해 주세요.</p>
+            }
+            <dl>
+                <dt>레어도</dt><dd>@Labels.Find(Labels.Rarities, Card.Rarity)</dd>
+                @if (Card.HasDetails)
+                {
+                    <dt>종류</dt><dd>@Labels.Find(Labels.Types, Card.Info.Type)</dd>
+                    @if (Card.Info.Type == "pokemon")
+                    {
+                        <dt>타입</dt>
+                        <dd>@foreach (var element in Card.Info.Elements ?? []) { <span class="element"><ElementIcon Element="@element" />@Labels.Find(Labels.Elements, element)</span> }</dd>
+                        <dt>진화</dt>
+                        <dd>@Labels.Find(Labels.Stages, Card.Info.Stage)@(Card.Info.EvolvesFrom is null ? "" : $" ({Card.Info.EvolvesFrom}에서 진화)")</dd>
+                        <dt>약점</dt>
+                        <dd>
+                            @if (Card.Info.Weakness is null) { <text>없음</text> }
+                            else { <span class="element"><ElementIcon Element="@Card.Info.Weakness" />@Labels.Find(Labels.Elements, Card.Info.Weakness)</span> }
+                        </dd>
+                        <dt>후퇴 에너지</dt><dd>@(Card.Info.RetreatCost ?? 0)</dd>
+                    }
+                }
+                @if (PackNames.Length > 0)
+                {
+                    <dt>등장 팩</dt><dd>@PackNames</dd>
+                }
+                <dt>출시일</dt><dd>@(Card.Set.ReleaseDate == DateOnly.MaxValue ? "미정" : Card.Set.ReleaseDate.ToString("yyyy-MM-dd"))</dd>
+            </dl>
+            @if (!Card.HasDetails)
+            {
+                <p class="note">새로 나온 카드라 HP, 타입 같은 상세 정보가 아직 등록되지 않았습니다.</p>
+            }
+            @if (_others.Count > 0)
+            {
+                <section class="others">
+                    <h3>다른 일러스트 / 재수록</h3>
+                    <div class="prints">
+                    @foreach (var other in _others)
+                    {
+                        <button type="button" @key="other.Id" @onclick="() => Go(other)">
+                            <CardImage Card="other" />
+                            <span>@other.Set.Name</span>
+                            <span>@Labels.RaritySymbol(other.Rarity)</span>
+                        </button>
+                    }
+                    </div>
+                </section>
+            }
+        </div>
+        <div class="card-actions">
+            <button type="button" class="btn" disabled="@(Previous is null)" @onclick="() => Go(Previous)">이전</button>
+            <button type="button" class="btn" disabled="@(Next is null)" @onclick="() => Go(Next)">다음</button>
+            <button type="button" class="btn primary" @onclick="Dismiss">닫기</button>
+        </div>
+    </div>
+</dialog>
+
+@code {
+    [Parameter, EditorRequired] public required Card Card { get; set; }
+    [Parameter] public Card? Previous { get; set; }
+    [Parameter] public Card? Next { get; set; }
+    [Parameter] public EventCallback<Card> OnNavigate { get; set; }
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    private ElementReference _dialog;
+    private IReadOnlyList<Card> _others = [];
+
+    private CardTextDto? _text;
+
+    protected override void OnParametersSet()
+    {
+        _others = Catalog.OtherPrints(Card).ToList();
+        _text = Texts.Find(Card);
+    }
+
+    private bool TextIsMissing =>
+        (Card.Info.Ability is not null && _text?.Ability?.Effect is null)
+        || (Card.Info.TrainerEffect is not null && _text?.TrainerEffect is null)
+        || (Card.Info.Attacks ?? []).Where((a, i) => _text?.Attacks?.ElementAtOrDefault(i) is not { Name: not null } t || (a.Effect is not null && t.Effect is null)).Any();
+
+    private static string CostLabel(AttackDto attack) => attack.Cost.Length == 0
+        ? "필요 에너지 없음"
+        : "필요 에너지: " + string.Join(", ", attack.Cost.Select(c => Labels.Find(Labels.Elements, c)));
+
+
+    // 프로모의 팩은 배포 회차(Vol.)라서 보여 주지 않습니다.
+    private string PackNames => Card.Set.IsPromo ? "" : string.Join(", ",
+        Card.PackIds.Select(id => Card.Set.Packs.FirstOrDefault(p => p.Id == id)?.Name ?? id));
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender) await JS.InvokeVoidAsync("pocketCards.showDialog", _dialog);
+    }
+
+    // 닫힘 처리는 Esc 키와 똑같이 dialog의 close 이벤트 한 곳에서 합니다.
+    private async Task Dismiss() => await JS.InvokeVoidAsync("pocketCards.closeDialog", _dialog);
+
+    private Task OnKeyDown(KeyboardEventArgs e) => e.Key switch
+    {
+        "ArrowLeft" => Go(Previous),
+        "ArrowRight" => Go(Next),
+        _ => Task.CompletedTask,
+    };
+
+    private Task Go(Card? card) => card is null ? Task.CompletedTask : OnNavigate.InvokeAsync(card);
+}

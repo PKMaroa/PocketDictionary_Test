@@ -1,0 +1,52 @@
+# 포켓 카드 사전
+
+포켓몬 카드 게임 포켓의 카드를 검색하는 Blazor WebAssembly 웹사이트입니다. 서버 없이 GitHub Pages에서 동작합니다.
+
+- 한국어와 영문 이름, 카드 번호(`A1-36`)로 검색
+- 시리즈, 팩, 종류, 타입, 진화 단계, 레어도를 여러 개씩 골라 거르기
+- 효과 키워드 128개를 검색해 고르기 (여러 개를 고르면 모두 가진 카드만)
+- 9개 언어의 카드 그림과 이름. 기술과 효과 글은 자료가 있는 언어만 표시
+- 검색 조건과 선택한 카드가 주소에 담겨 링크로 공유 가능
+
+## 배포
+
+1. GitHub에 새 **Public** 저장소를 만듭니다.
+2. 저장소의 **Settings → Pages → Build and deployment → Source**를 **GitHub Actions**로 바꿉니다.
+3. 이 폴더 전체를 `main` 또는 `master` 브랜치에 푸시합니다.
+
+푸시하면 `.github/workflows/deploy.yml`이 빌드와 배포를 합니다. 주소는 `https://<사용자명>.github.io/<저장소명>/`이고, 진행 상황은 저장소의 **Actions** 탭에서 볼 수 있습니다. 2번보다 먼저 푸시해서 실패했다면, 설정을 바꾼 뒤 Actions 탭에서 다시 실행하면 됩니다.
+
+## 개발
+
+Visual Studio 2022에서 `PocketCards.sln`을 열고 F5를 누릅니다. 명령줄에서는 `dotnet run --project PocketCards`를 씁니다.
+
+## 데이터 구성
+
+| 내용 | 출처 |
+|---|---|
+| 카드 이름, 세트, 번호, 레어도, 팩 | [pokemon-tcg-pocket-database](https://github.com/flibustier/pokemon-tcg-pocket-database) (MIT) |
+| HP, 타입, 기술, 특성, 효과(영어) | [ptcgp-data](https://github.com/Vociferix/ptcgp-data) (MIT) |
+| 기술, 특성, 효과(그 밖의 언어) | [TCGdex](https://github.com/tcgdex/cards-database) (MIT) |
+| TCGdex에 없는 한국어 글 | 카드 그림을 읽어 옮긴 `PocketCards/json/card-texts.ko_KR.json` |
+| 9개 언어 카드 이미지 | 구글 드라이브. `PocketCards/json/image-map.json`으로 카드와 연결 |
+| 예비 이미지(영문) | [pokemon-tcg-exchange](https://github.com/flibustier/pokemon-tcg-exchange) |
+
+`DataBuilder`가 이 자료를 합쳐 `PocketCards/wwwroot/data`의 JSON을 만듭니다. 직접 고치지 말고 다시 만드세요.
+
+```
+dotnet run --project DataBuilder
+```
+
+- `cards.json` 카드 정보, `prints.json` 세트별 수록, `sets.json` 세트, `keywords.json` 효과 키워드, `texts/{언어}.json` 언어별 이름과 설명, `images/{언어}.json` 드라이브 파일 ID
+- 필수 값이 비었거나 카드 수가 2% 넘게 줄면 기존 파일을 바꾸지 않습니다.
+- 배포할 때와 매일 오전 5시쯤 GitHub Actions가 카드 데이터를 새로 받아 배포합니다. 60일 동안 저장소에 활동이 없으면 GitHub가 예약 실행을 끕니다.
+- `dotnet run --project DataBuilder -- --images`는 드라이브 폴더를 조회해 한국어 외 8개 언어의 이미지 목록도 새로 만듭니다. `image-map.json`을 바꿨을 때 실행하세요.
+- 새 팩의 한국어 설명은 `PocketCards/json/card-texts.ko_KR.json`에 추가하기 전까지 비어 있을 수 있습니다. 다른 언어로 대신 보여 주지 않습니다. 빠진 카드는 `DataBuilder`가 실행될 때 알려 줍니다.
+- 효과 키워드는 `PocketCards/json/card-keywords.json`을 쓰고, 거기에 없는 새 카드는 `keywords.json`의 규칙으로 붙입니다. 규칙에 없는 새 문구가 나오면 규칙을 추가해야 합니다.
+- 새 팩이 나오면 `image-map.json`에 추가하기 전까지 새 카드는 예비 이미지로 표시됩니다.
+
+`image-map.json`은 `.gitignore`로 저장소에서 제외되어 있습니다. 배포에는 저장소에 포함된 `wwwroot/data/images`의 언어별 목록을 쓰므로, `image-map.json`을 바꿨다면 위 명령으로 목록을 다시 만들어 함께 커밋하세요.
+
+## 권리
+
+비공식 팬 프로젝트입니다. 포켓몬 관련 이름과 카드 이미지의 권리는 각 권리자에게 있습니다.
