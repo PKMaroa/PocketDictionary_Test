@@ -21,17 +21,23 @@ public sealed class CardFilter
     public IReadOnlyList<string> Costs { get; set; } = [];
     public int? HpMin { get; set; }
     public int? HpMax { get; set; }
+    /// <summary>카드의 가장 작은 기술 데미지가 이 값 이상이어야 합니다.</summary>
+    public int? DamageMin { get; set; }
+    /// <summary>카드의 가장 큰 기술 데미지가 이 값 이하여야 합니다.</summary>
+    public int? DamageMax { get; set; }
     public string Sort { get; set; } = "";
 
     /// <summary>값을 고른 항목 수.</summary>
-    public int ActiveCount => new[] { Packs, Types, Elements, Stages, Rarities, Keywords, Retreats, Abilities }.Count(s => s.Count > 0) + (HasHp ? 1 : 0) + (Costs.Count > 0 ? 1 : 0);
+    public int ActiveCount => new[] { Packs, Types, Elements, Stages, Rarities, Keywords, Retreats, Abilities }.Count(s => s.Count > 0)
+        + (HasHp ? 1 : 0) + (HasDamage ? 1 : 0) + (Costs.Count > 0 ? 1 : 0);
 
     private bool HasHp => HpMin is not null || HpMax is not null;
+    private bool HasDamage => DamageMin is not null || DamageMax is not null;
 
     public bool IsEmpty => string.IsNullOrWhiteSpace(Query) && ActiveCount == 0;
 
     /// <summary>상세 정보가 있어야만 판단할 수 있는 조건을 쓰고 있는지 여부.</summary>
-    private bool NeedsDetails => Types.Count + Elements.Count + Stages.Count + Keywords.Count + Retreats.Count + Abilities.Count + Costs.Count > 0 || HasHp || Sort == "hp";
+    private bool NeedsDetails => Types.Count + Elements.Count + Stages.Count + Keywords.Count + Retreats.Count + Abilities.Count + Costs.Count > 0 || HasHp || HasDamage || Sort == "hp";
 
     public static string Normalize(string text) =>
         string.Concat(text.Where(c => !char.IsWhiteSpace(c))).ToLowerInvariant();
@@ -60,6 +66,7 @@ public sealed class CardFilter
             && (Keywords.Count == 0 || c.Info.Keywords?.Any(Keywords.Contains) == true)
             // HP, 후퇴, 특성, 기술은 포켓몬에게만 있으므로 이 조건을 쓰면 트레이너스는 빠집니다.
             && (!HasHp || (c.Info.Hp is { } hp && hp >= (HpMin ?? 0) && hp <= (HpMax ?? int.MaxValue)))
+            && (!HasDamage || (c.DamageRange is { } damage && damage.Min >= (DamageMin ?? 0) && damage.Max <= (DamageMax ?? int.MaxValue)))
             && (Retreats.Count == 0 || (c.Info.Type == "pokemon" && Retreats.Contains((c.Info.RetreatCost ?? 0).ToString())))
             && (Abilities.Count == 0 || (c.Info.Type == "pokemon" && Abilities.Contains(c.Info.Ability is null ? "no" : "yes")))
             && (Costs.Count == 0 || c.Info.Attacks?.Any(a => costs.Any(p => EnergyCost.Matches(a, p))) == true)

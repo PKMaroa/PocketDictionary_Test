@@ -28,4 +28,20 @@ public sealed class Card
 
     /// <summary>종류 코드(Labels.Types). 포켓몬 ex는 일반 포켓몬과 나눕니다.</summary>
     public string? Kind => IsEx ? "ex" : Info.Type;
+
+    /// <summary>기술 데미지 중 가장 작은 값과 가장 큰 값. 기술이 없으면 null입니다.</summary>
+    public (int Min, int Max)? DamageRange => _damageRange ??= Info.Attacks is { Length: > 0 } attacks
+        ? (attacks.Min(Damage), attacks.Max(Damage))
+        : null;
+
+    private (int Min, int Max)? _damageRange;
+
+    /// <summary>
+    /// 카드에 적힌 데미지 숫자. "50+", "30x", "100-"처럼 효과로 바뀌는 데미지도 적힌 숫자로 보고, 데미지가 없으면 0입니다.
+    /// </summary>
+    public static int Damage(AttackDto attack)
+    {
+        var digits = attack.Damage is null ? "" : string.Concat(attack.Damage.TakeWhile(char.IsAsciiDigit));
+        return int.TryParse(digits, out var damage) ? damage : 0;
+    }
 }

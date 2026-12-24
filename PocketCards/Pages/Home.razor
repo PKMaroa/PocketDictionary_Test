@@ -73,6 +73,16 @@ else
                     </div>
                     @if (_filter.HpMin > _filter.HpMax) { <small role="alert">최소값이 최대값보다 큽니다.</small> }
                 </div>
+                <div class="field hp-field" role="group" aria-label="기술 데미지">
+                    <span>기술 데미지</span>
+                    <button type="button" class="link" disabled="@(_filter.DamageMin is null && _filter.DamageMax is null)" @onclick="() => { _filter.DamageMin = _filter.DamageMax = null; Changed(); }">선택 해제</button>
+                    <div class="range">
+                        <input type="number" inputmode="numeric" min="0" step="10" placeholder="@_damageRange.Min" aria-label="기술 데미지 최소값" @bind="_filter.DamageMin" @bind:event="oninput" @bind:after="ChangedAfterTyping" />
+                        <span aria-hidden="true">~</span>
+                        <input type="number" inputmode="numeric" min="0" step="10" placeholder="@_damageRange.Max" aria-label="기술 데미지 최대값" @bind="_filter.DamageMax" @bind:event="oninput" @bind:after="ChangedAfterTyping" />
+                    </div>
+                    @if (_filter.DamageMin > _filter.DamageMax) { <small role="alert">최소값이 최대값보다 큽니다.</small> }
+                </div>
                 <div class="filter-pair">
                     <FilterMultiSelect Label="후퇴 에너지" Options="_retreatOptions" Selected="_filter.Retreats" SelectedChanged="v => { _filter.Retreats = v; Changed(); }" />
                     <FilterMultiSelect Label="특성" Options="Labels.Abilities" Selected="_filter.Abilities" SelectedChanged="v => { _filter.Abilities = v; Changed(); }" />
@@ -137,7 +147,7 @@ else
     private static readonly (string, string)[] _sortOptions = [("old", "오래된순"), ("name", "이름순"), ("hp", "HP 높은순")];
 
     private (string, string)[] _packOptions = [], _keywordOptions = [], _retreatOptions = [];
-    private (int? Min, int? Max) _hpRange;
+    private (int? Min, int? Max) _hpRange, _damageRange;
     private Dictionary<string, string?> _packParents = [];
     private Dictionary<string, string> _keywordGroups = [];
     private CardFilter _filter = new();
@@ -171,6 +181,7 @@ else
             _keywordGroups = Catalog.Keywords.ToDictionary(k => k.Id, k => k.Category);
             _retreatOptions = Catalog.Cards.Select(c => c.Info.RetreatCost).OfType<int>().Distinct().Order().Select(n => (n.ToString(), $"{n}개")).ToArray();
             _hpRange = (Catalog.Cards.Min(c => c.Info.Hp), Catalog.Cards.Max(c => c.Info.Hp));
+            _damageRange = (Catalog.Cards.Min(c => c.DamageRange?.Min), Catalog.Cards.Max(c => c.DamageRange?.Max));
             ReadUri();
             _loaded = true;
         }
@@ -219,7 +230,7 @@ else
             Elements = Values("element"), Stages = Values("stage"), Rarities = Values("rarity"),
             Keywords = Values("keyword"), Retreats = Values("retreat"), Abilities = Values("ability"),
             Costs = Values("cost").Select(c => EnergyCost.Format(EnergyCost.Parse(c))).Where(c => c.Length > 0).Distinct().ToArray(),
-            HpMin = Number("hpmin"), HpMax = Number("hpmax"), Sort = query["sort"] ?? "",
+            HpMin = Number("hpmin"), HpMax = Number("hpmax"), DamageMin = Number("dmgmin"), DamageMax = Number("dmgmax"), Sort = query["sort"] ?? "",
         };
         _selected = Catalog.Find(query["card"]);
         Search();
@@ -304,6 +315,7 @@ else
             ["type"] = Joined(_filter.Types), ["element"] = Joined(_filter.Elements), ["stage"] = Joined(_filter.Stages),
             ["rarity"] = Joined(_filter.Rarities), ["keyword"] = Joined(_filter.Keywords),
             ["retreat"] = Joined(_filter.Retreats), ["ability"] = Joined(_filter.Abilities), ["cost"] = _filter.Costs.Count == 0 ? null : string.Join(',', _filter.Costs), ["hpmin"] = _filter.HpMin, ["hpmax"] = _filter.HpMax,
+            ["dmgmin"] = _filter.DamageMin, ["dmgmax"] = _filter.DamageMax,
             ["sort"] = Value(_filter.Sort), ["card"] = card?.Id,
         });
         if (uri == Navigation.Uri) return;
