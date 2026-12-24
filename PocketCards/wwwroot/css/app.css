@@ -333,6 +333,9 @@ select:hover, .search input:hover, .combo-search input:hover, .range input:hover
 
 footer { position: relative; padding: 24px 32px 32px; border-top: 1px solid var(--line); background: var(--surface); color: var(--muted); font-size: .8125rem; }
 
+/* 테스트용 저장소에 배포할 때만 워크플로가 index.html에 넣습니다. */
+.test-banner { padding: 8px 16px; background: #fff4d6; border-bottom: 1px solid #ecd38a; color: #6b4e00; font-size: .875rem; font-weight: 600; text-align: center; }
+
 #blazor-error-ui { display: none; position: fixed; z-index: 3; inset: auto 0 0; padding: 14px 28px; background: var(--ink); color: #fff; }
 
 @keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(250%); } }

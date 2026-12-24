@@ -44,7 +44,16 @@ jobs:
         run: |
           sed -i 's|<base href="/" />|<base href="${{ steps.pages.outputs.base_path }}/" />|' publish/wwwroot/index.html
           grep '<base href=' publish/wwwroot/index.html
-          cp publish/wwwroot/index.html publish/wwwroot/404.html
+
+      # 본 저장소가 아닌 곳(테스트용 저장소)에 배포할 때만 화면 위에 테스트 페이지라는 띠를 넣습니다.
+      - name: 테스트 배너 넣기
+        if: github.repository != 'PKMaroa/PocketDictionary_Project'
+        run: |
+          sed -i 's|<body>|<body>\n    <div class="test-banner" role="note">테스트 페이지입니다. 내용이 바뀌거나 사라질 수 있습니다.</div>|' publish/wwwroot/index.html
+          grep 'test-banner' publish/wwwroot/index.html
+
+      - name: 없는 주소도 사이트로 열기
+        run: cp publish/wwwroot/index.html publish/wwwroot/404.html
 
       - uses: actions/upload-pages-artifact@v5
         with:
