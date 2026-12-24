@@ -11,7 +11,9 @@ public sealed record CardDto(
     string? EnglishName = null, string? Type = null, string[]? Elements = null, string? Stage = null,
     int? Hp = null, int? RetreatCost = null, string? Weakness = null, string? EvolvesFrom = null,
     EffectDto? Ability = null, AttackDto[]? Attacks = null, string? TrainerEffect = null,
-    string[]? Keywords = null);
+    string[]? Keywords = null,
+    // 효과가 이름으로 지목하는 카드("Charizard")와 기술("Psychic attack")
+    string[]? Mentions = null);
 
 /// <summary>keywords.json: 카드 효과를 나눈 키워드. CardDto.Keywords에 Id가 들어갑니다.</summary>
 public sealed record KeywordDto(string Id, string Category, string Name);

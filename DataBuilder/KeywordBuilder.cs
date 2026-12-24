@@ -31,22 +31,15 @@ public sealed class KeywordBuilder
         T Read<T>(string file) => JsonSerializer.Deserialize<T>(File.ReadAllText(Path.Combine(folder, file)), Json.Read)!;
     }
 
-    public List<KeywordDto> Keywords => _rules.Select(r => new KeywordDto(r.Id, r.Category, r.Name)).ToList();
+    public IEnumerable<KeywordDto> Keywords => _rules.Select(r => new KeywordDto(r.Id, r.Category, r.Name));
 
     public bool IsKnown(CardDto card) => _known.ContainsKey(card.Id);
 
-    /// <summary>키워드가 없으면 null을 돌려줍니다.</summary>
-    public string[]? Find(CardDto card)
-    {
-        var ids = _known.GetValueOrDefault(card.Id) ?? Classify(card);
-        return ids.Length == 0 ? null : ids;
-    }
+    public string[] Find(CardDto card) => _known.GetValueOrDefault(card.Id) ?? Classify(card);
 
     public string[] Classify(CardDto card)
     {
-        // 효과마다 따로 검사합니다. 이어 붙이면 서로 다른 효과의 문구가 한 규칙에 걸릴 수 있습니다.
-        var texts = (card.Attacks ?? []).Select(a => a.Effect).Append(card.Ability?.Effect).Append(card.TrainerEffect)
-            .OfType<string>().Select(t => t.Replace('’', '\'').Replace('−', '-').Replace("Pokemon", "Pokémon")).ToArray();
+        var texts = Effects(card);
 
         var found = new HashSet<string>();
         foreach (var (rule, include, exclude) in _patterns)
@@ -57,4 +50,11 @@ public sealed class KeywordBuilder
         }
         return _rules.Select(r => r.Id).Where(found.Contains).ToArray();
     }
+
+    /// <summary>영문 효과 글. 이어 붙이면 서로 다른 효과의 문구가 한 규칙에 걸릴 수 있어 따로 돌려줍니다.</summary>
+    public static string[] Effects(CardDto card) =>
+        (card.Attacks ?? []).Select(a => a.Effect).Append(card.Ability?.Effect).Append(card.TrainerEffect)
+            .OfType<string>().Select(Normalize).ToArray();
+
+    public static string Normalize(string text) => text.Replace('’', '\'').Replace('−', '-').Replace("Pokemon", "Pokémon");
 }

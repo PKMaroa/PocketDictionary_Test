@@ -1,0 +1,116 @@
+@inject IJSRuntime JS
+
+@* 기술에 필요한 에너지로 거르는 조건. 창에서 고친 내용은 창을 닫을 때 한 번에 적용합니다. *@
+<div class="field energy-field" role="group" aria-label="기술 에너지">
+    <span>기술 에너지</span>
+    <button type="button" class="link" disabled="@(Selected.Count == 0)" @onclick="() => SelectedChanged.InvokeAsync([])">선택 해제</button>
+    <button type="button" class="btn" aria-haspopup="dialog" @onclick="Open">@(Selected.Count == 0 ? "조건 추가" : "조건 추가 / 빼기")</button>
+    @if (Selected.Count > 0)
+    {
+        <ul class="energy-list" aria-label="적용한 기술 에너지">
+            @foreach (var cost in Selected) { <li @key="cost"><EnergyParts Cost="@cost" /></li> }
+        </ul>
+    }
+
+    <dialog @ref="_dialog" class="card-dialog energy-dialog" aria-labelledby="energy-title" @onclose="Commit" @onclick="Close">
+        <div class="energy-panel" @onclick:stopPropagation="true">
+            <h2 id="energy-title">기술 에너지 필터</h2>
+            <p>기술 하나에 필요한 에너지를 종류별로 추가한 뒤 필터 적용을 누르세요. 적은 개수 이상 들어가는 기술을 모두 찾습니다.</p>
+
+            <form @onsubmit="AddPart">
+                <fieldset class="energy-types">
+                    <legend>에너지 종류</legend>
+                    @foreach (var (element, name) in EnergyCost.Elements)
+                    {
+                        <label @key="element">
+                            <input type="radio" name="energy-type" value="@element" checked="@(_element == element)" @onchange="() => _element = element" />
+                            <ElementIcon Element="@element" />@name
+                        </label>
+                    }
+                </fieldset>
+                <div class="energy-count">
+                    <label>개수 <input type="number" inputmode="numeric" min="1" max="@EnergyCost.MaxCount" required @bind="_count" /></label>
+                    <button type="submit" class="btn">추가</button>
+                </div>
+            </form>
+
+            <section class="energy-draft" aria-label="만드는 중인 필터">
+                @if (_parts.Count == 0) { <p>추가한 에너지가 없습니다.</p> }
+                else
+                {
+                    <ul>
+                        @foreach (var part in _parts)
+                        {
+                            <li @key="part.Key">
+                                <EnergyParts Cost="@($"{part.Key}{part.Value}")" />
+                                <button type="button" class="remove" aria-label="@Labels.Find(Labels.Elements, part.Key) 빼기" @onclick="() => _parts.Remove(part.Key)">×</button>
+                            </li>
+                        }
+                    </ul>
+                }
+                <button type="button" class="btn primary" disabled="@(_parts.Count == 0)" @onclick="AddCost">필터 적용</button>
+            </section>
+
+            <section class="energy-costs">
+                <h3>적용할 필터 @if (_costs.Count > 0) { <b>@_costs.Count</b> }</h3>
+                @if (_costs.Count == 0) { <p>아직 없습니다.</p> }
+                else
+                {
+                    <p>하나라도 맞는 기술이 있는 카드를 보여 줍니다.</p>
+                    <ul class="energy-list">
+                        @foreach (var cost in _costs)
+                        {
+                            <li @key="cost">
+                                <EnergyParts Cost="@cost" />
+                                <button type="button" class="remove" aria-label="필터 빼기" @onclick="() => _costs.Remove(cost)">×</button>
+                            </li>
+                        }
+                    </ul>
+                }
+            </section>
+
+            <div class="energy-close">
+                @if (_parts.Count > 0) { <p>추가한 에너지는 필터 적용을 눌러야 필터가 됩니다.</p> }
+                <button type="button" class="btn" @onclick="Close">닫기</button>
+            </div>
+        </div>
+    </dialog>
+</div>
+
+@code {
+    /// <summary><see cref="EnergyCost"/> 형식의 조건들.</summary>
+    [Parameter, EditorRequired] public required IReadOnlyList<string> Selected { get; set; }
+    [Parameter] public EventCallback<IReadOnlyList<string>> SelectedChanged { get; set; }
+
+    private ElementReference _dialog;
+    private readonly Dictionary<string, int> _parts = [];
+    private List<string> _costs = [];
+    private string _element = EnergyCost.Elements[0].Code;
+    private int _count = 1;
+
+    private async Task Open()
+    {
+        _costs = [.. Selected];
+        _parts.Clear();
+        await JS.InvokeVoidAsync("pocketCards.showDialog", _dialog);
+    }
+
+    // 같은 종류를 다시 추가하면 개수를 바꿉니다.
+    private void AddPart()
+    {
+        _parts[_element] = Math.Clamp(_count, 1, EnergyCost.MaxCount);
+        _count = 1;
+    }
+
+    private void AddCost()
+    {
+        var cost = EnergyCost.Format(_parts.Select(p => (p.Key, p.Value)));
+        if (!_costs.Contains(cost)) _costs.Add(cost);
+        _parts.Clear();
+    }
+
+    private async Task Close() => await JS.InvokeVoidAsync("pocketCards.closeDialog", _dialog);
+
+    // 닫기 버튼, Esc 키, 바깥쪽 클릭 모두 dialog의 close 이벤트로 옵니다.
+    private Task Commit() => _costs.SequenceEqual(Selected) ? Task.CompletedTask : SelectedChanged.InvokeAsync(_costs.ToArray());
+}

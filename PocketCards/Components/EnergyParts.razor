@@ -1,0 +1,9 @@
+@* "불꽃 2, 무색 1"처럼 에너지 종류와 개수를 늘어놓습니다. *@
+@foreach (var (element, count) in EnergyCost.Parse(Cost))
+{
+    <span class="energy-part"><ElementIcon Element="@element" />@Labels.Find(Labels.Elements, element) @count</span>
+}
+
+@code {
+    [Parameter, EditorRequired] public required string Cost { get; set; }
+}

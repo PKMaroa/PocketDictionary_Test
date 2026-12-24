@@ -1,27 +1,37 @@
 namespace PocketCards.Models;
 
-/// <summary>항목마다 고른 값이 없으면 거르지 않고, 있으면 그중 하나라도 맞는 카드만 남깁니다. 키워드만은 고른 것을 모두 가진 카드를 남깁니다.</summary>
+/// <summary>항목마다 고른 값이 없으면 거르지 않고, 있으면 그중 하나라도 맞는 카드만 남깁니다.</summary>
 public sealed class CardFilter
 {
     private static readonly IReadOnlySet<string> None = new HashSet<string>();
 
     public string Query { get; set; } = "";
-    public IReadOnlySet<string> Sets { get; set; } = None;
+    /// <summary>시리즈("A"), 세트 코드("A1"), 그 안의 팩 ID("Charizard").</summary>
     public IReadOnlySet<string> Packs { get; set; } = None;
     public IReadOnlySet<string> Types { get; set; } = None;
     public IReadOnlySet<string> Elements { get; set; } = None;
     public IReadOnlySet<string> Stages { get; set; } = None;
     public IReadOnlySet<string> Rarities { get; set; } = None;
     public IReadOnlySet<string> Keywords { get; set; } = None;
+    /// <summary>후퇴에 필요한 에너지 수.</summary>
+    public IReadOnlySet<string> Retreats { get; set; } = None;
+    /// <summary>특성이 있으면 "yes", 없으면 "no".</summary>
+    public IReadOnlySet<string> Abilities { get; set; } = None;
+    /// <summary>기술 에너지 조건(<see cref="EnergyCost"/> 형식). 하나라도 맞는 기술이 있으면 됩니다.</summary>
+    public IReadOnlyList<string> Costs { get; set; } = [];
+    public int? HpMin { get; set; }
+    public int? HpMax { get; set; }
     public string Sort { get; set; } = "";
 
     /// <summary>값을 고른 항목 수.</summary>
-    public int ActiveCount => new[] { Sets, Packs, Types, Elements, Stages, Rarities, Keywords }.Count(s => s.Count > 0);
+    public int ActiveCount => new[] { Packs, Types, Elements, Stages, Rarities, Keywords, Retreats, Abilities }.Count(s => s.Count > 0) + (HasHp ? 1 : 0) + (Costs.Count > 0 ? 1 : 0);
+
+    private bool HasHp => HpMin is not null || HpMax is not null;
 
     public bool IsEmpty => string.IsNullOrWhiteSpace(Query) && ActiveCount == 0;
 
     /// <summary>상세 정보가 있어야만 판단할 수 있는 조건을 쓰고 있는지 여부.</summary>
-    private bool NeedsDetails => Types.Count + Elements.Count + Stages.Count + Keywords.Count > 0 || Sort == "hp";
+    private bool NeedsDetails => Types.Count + Elements.Count + Stages.Count + Keywords.Count + Retreats.Count + Abilities.Count + Costs.Count > 0 || HasHp || Sort == "hp";
 
     public static string Normalize(string text) =>
         string.Concat(text.Where(c => !char.IsWhiteSpace(c))).ToLowerInvariant();
@@ -33,20 +43,26 @@ public sealed class CardFilter
         var words = Query.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)
             .Select(w => w.ToLowerInvariant()).ToArray();
 
+        var costs = Costs.Select(EnergyCost.Parse).ToArray();
+
         var basic = cards.Where(c =>
             words.All(w => c.SearchKey.Contains(w, StringComparison.Ordinal)
                 || localName(c).Contains(w, StringComparison.OrdinalIgnoreCase))
-            && (Sets.Count == 0 || Sets.Contains(c.Set.Code))
-            && (Packs.Count == 0 || c.PackIds.Any(Packs.Contains))
+            && (Packs.Count == 0 || Packs.Contains(c.Set.Series) || Packs.Contains(c.Set.Code) || c.PackIds.Any(Packs.Contains))
             && (Rarities.Count == 0 || Rarities.Contains(c.Rarity))).ToList();
 
         missingDetails = NeedsDetails ? basic.Count(c => !c.HasDetails) : 0;
 
         var result = basic.Where(c =>
-            (Types.Count == 0 || (c.Info.Type is { } type && Types.Contains(type)) || (Types.Contains("ex") && c.IsEx))
+            (Types.Count == 0 || (c.Kind is { } kind && Types.Contains(kind)))
             && (Elements.Count == 0 || c.Info.Elements?.Any(Elements.Contains) == true)
             && (Stages.Count == 0 || (c.Info.Stage is { } stage && Stages.Contains(stage)))
-            && Keywords.All(k => c.Info.Keywords?.Contains(k) == true)
+            && (Keywords.Count == 0 || c.Info.Keywords?.Any(Keywords.Contains) == true)
+            // HP, 후퇴, 특성, 기술은 포켓몬에게만 있으므로 이 조건을 쓰면 트레이너스는 빠집니다.
+            && (!HasHp || (c.Info.Hp is { } hp && hp >= (HpMin ?? 0) && hp <= (HpMax ?? int.MaxValue)))
+            && (Retreats.Count == 0 || (c.Info.Type == "pokemon" && Retreats.Contains((c.Info.RetreatCost ?? 0).ToString())))
+            && (Abilities.Count == 0 || (c.Info.Type == "pokemon" && Abilities.Contains(c.Info.Ability is null ? "no" : "yes")))
+            && (Costs.Count == 0 || c.Info.Attacks?.Any(a => costs.Any(p => EnergyCost.Matches(a, p))) == true)
             && (Sort != "hp" || c.HasDetails));
 
         return (Sort switch

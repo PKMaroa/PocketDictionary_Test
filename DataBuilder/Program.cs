@@ -39,23 +39,29 @@ try
     }
     Validate(cards, prints, sets, Path.Combine(output, "prints.json"));
 
-    var keywords = new KeywordBuilder(Path.GetDirectoryName(imageMapPath)!);
-    cards = cards.Select(c => c with { Keywords = keywords.Find(c) }).ToList();
-
     var texts = await CardTextBuilder.BuildAsync(http, NamesUrl, cards, prints, Path.GetDirectoryName(imageMapPath)!);
+
+    var keywords = new KeywordBuilder(Path.GetDirectoryName(imageMapPath)!);
+    var mentions = new CardMentions(cards, texts["ko_KR"]);
+    cards = cards.Select(c => c with
+    {
+        Keywords = keywords.Find(c).Concat(mentions.Find(c)).ToArray() is { Length: > 0 } found ? found : null,
+        Mentions = mentions.MentionedBy(c),
+    }).ToList();
 
     Directory.CreateDirectory(Path.Combine(output, "images"));
     Directory.CreateDirectory(Path.Combine(output, "texts"));
     Write("cards.json", cards);
     Write("prints.json", prints);
     Write("sets.json", sets);
-    Write("keywords.json", keywords.Keywords);
+    Write("keywords.json", keywords.Keywords.Concat(mentions.Keywords));
     foreach (var (language, cardTexts) in texts) Write($"texts/{language}.json", cardTexts);
 
     Console.WriteLine($"카드 {cards.Count}종, 수록 {prints.Count}장, 세트 {sets.Values.Sum(s => s.Count)}개");
     Report("상세 정보가 없는 카드", cards.Where(c => c.Type is null).Select(c => $"{c.Id} {c.Name}"));
+    Console.WriteLine($"효과가 이름으로 지목하는 카드와 기술: {mentions.Keywords.Count}개");
     Report("규칙으로 키워드를 붙인 새 카드", cards.Where(c => c.Type is not null && !keywords.IsKnown(c)).Select(c => $"{c.Id} {c.Name}"));
-    Report("card-keywords.json과 지금 규칙의 결과가 다른 카드", cards.Where(c => c.Type is not null && keywords.IsKnown(c) && !keywords.Classify(c).SequenceEqual(c.Keywords ?? [])).Select(c => $"{c.Id} {c.Name}"));
+    Report("card-keywords.json과 지금 규칙의 결과가 다른 카드", cards.Where(c => c.Type is not null && keywords.IsKnown(c) && !keywords.Classify(c).SequenceEqual(keywords.Find(c))).Select(c => $"{c.Id} {c.Name}"));
     foreach (var (language, cardTexts) in texts)
         Report($"{language} 글이 빠진 카드", cards.Where(c => IsTextMissing(c, cardTexts[c.Id])).Select(c => $"{c.Id} {c.Name}"));
     if (map is null) Console.WriteLine("image-map.json이 없어 드라이브 이미지 목록은 만들지 않았습니다.");

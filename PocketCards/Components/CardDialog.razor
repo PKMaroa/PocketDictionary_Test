@@ -52,7 +52,7 @@
                 <dt>레어도</dt><dd>@Labels.Find(Labels.Rarities, Card.Rarity)</dd>
                 @if (Card.HasDetails)
                 {
-                    <dt>종류</dt><dd>@Labels.Find(Labels.Types, Card.Info.Type)</dd>
+                    <dt>종류</dt><dd>@Labels.Find(Labels.Types, Card.Kind)</dd>
                     @if (Card.Info.Type == "pokemon")
                     {
                         <dt>타입</dt>
@@ -77,22 +77,19 @@
             {
                 <p class="note">새로 나온 카드라 HP, 타입 같은 상세 정보가 아직 등록되지 않았습니다.</p>
             }
-            @if (_others.Count > 0)
+            @if (_keywords.Count > 0)
             {
-                <section class="others">
-                    <h3>다른 일러스트 / 재수록</h3>
-                    <div class="prints">
-                    @foreach (var other in _others)
-                    {
-                        <button type="button" @key="other.Id" @onclick="() => Go(other)">
-                            <CardImage Card="other" />
-                            <span>@other.Set.Name</span>
-                            <span>@Labels.RaritySymbol(other.Rarity)</span>
-                        </button>
-                    }
-                    </div>
+                <section class="card-keywords">
+                    <h3>키워드</h3>
+                    <ul>@foreach (var keyword in _keywords) { <li @key="keyword.Id">@keyword.Name</li> }</ul>
                 </section>
             }
+        </div>
+        <div class="card-lists" @key="Card.Info.Id">
+            <CardThumbs Title="다른 일러스트 / 재수록" Cards="_others" OnSelect="Go" />
+            <CardThumbs Title="이름이 같은 카드" Cards="_sameName" OnSelect="Go" />
+            <CardThumbs Title="관련 카드" Cards="_related" ShowName="true" OnSelect="Go" />
+            @if (_others.Count + _sameName.Count + _related.Count == 0) { <p class="note">이름이 같거나 관련된 카드가 없습니다.</p> }
         </div>
         <div class="card-actions">
             <button type="button" class="btn" disabled="@(Previous is null)" @onclick="() => Go(Previous)">이전</button>
@@ -110,14 +107,22 @@
     [Parameter] public EventCallback OnClose { get; set; }
 
     private ElementReference _dialog;
-    private IReadOnlyList<Card> _others = [];
+    private IReadOnlyList<(Card Card, string Note)> _others = [], _sameName = [], _related = [];
+    private IReadOnlyList<KeywordDto> _keywords = [];
+    private Card? _shown;
 
     private CardTextDto? _text;
 
     protected override void OnParametersSet()
     {
-        _others = Catalog.OtherPrints(Card).ToList();
         _text = Texts.Find(Card);
+        if (_shown == Card) return;
+        _others = WithRarity(Catalog.OtherPrints(Card));
+        _sameName = WithRarity(Catalog.SameName(Card));
+        _related = Catalog.Related(Card);
+        _keywords = Catalog.KeywordsOf(Card).ToList();
+
+        static List<(Card, string)> WithRarity(IEnumerable<Card> cards) => cards.Select(c => (c, Labels.RaritySymbol(c.Rarity))).ToList();
     }
 
     private bool TextIsMissing =>
@@ -137,6 +142,9 @@
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender) await JS.InvokeVoidAsync("pocketCards.showDialog", _dialog);
+        // 아래쪽 목록에서 다른 카드를 고르면 그 카드의 처음부터 보여 줍니다.
+        else if (_shown != Card) await JS.InvokeVoidAsync("pocketCards.scrollToTop", _dialog);
+        _shown = Card;
     }
 
     // 닫힘 처리는 Esc 키와 똑같이 dialog의 close 이벤트 한 곳에서 합니다.

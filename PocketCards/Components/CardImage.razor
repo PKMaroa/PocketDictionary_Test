@@ -1,14 +1,15 @@
 @inject CardImages Images
+@inject CardTexts Texts
 
 @if (_index < _sources.Count)
 {
     @* 구글 드라이브는 localhost에서 온 요청을 거절하므로 요청에 출처를 넣지 않습니다. *@
-    <img @key="_sources[_index]" src="@_sources[_index]" alt="@Card.Name" width="367" height="512" referrerpolicy="no-referrer"
+    <img @key="_sources[_index]" src="@_sources[_index]" alt="@Texts.Name(Card)" width="367" height="512" referrerpolicy="no-referrer"
          loading="@(Large ? "eager" : "lazy")" decoding="async" @onerror="() => _index++" />
 }
 else
 {
-    <span class="no-image">@Card.Name<small>이미지 없음</small></span>
+    <span class="no-image">@Texts.Name(Card)<small>이미지 없음</small></span>
 }
 
 @code {

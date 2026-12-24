@@ -1,6 +1,7 @@
 namespace PocketCards.Models;
 
-public sealed record CardSet(string Code, string Name, DateOnly ReleaseDate, IReadOnlyList<Pack> Packs)
+/// <param name="Series">"A", "B", "C" 같은 시리즈. 프로모도 자기 시리즈에 들어갑니다.</param>
+public sealed record CardSet(string Code, string Name, string Series, DateOnly ReleaseDate, IReadOnlyList<Pack> Packs)
 {
     public const string PromoPrefix = "PROMO-";
     public bool IsPromo => Code.StartsWith(PromoPrefix, StringComparison.Ordinal);
@@ -24,4 +25,7 @@ public sealed class Card
     public string Name => Info.Name;
     public bool HasDetails => Info.Type is not null;
     public bool IsEx => Name.EndsWith(" ex", StringComparison.Ordinal);
+
+    /// <summary>종류 코드(Labels.Types). 포켓몬 ex는 일반 포켓몬과 나눕니다.</summary>
+    public string? Kind => IsEx ? "ex" : Info.Type;
 }

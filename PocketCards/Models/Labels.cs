@@ -11,12 +11,15 @@ public static class Labels
 
     public static readonly IReadOnlyList<(string Code, string Name)> Types =
     [
-        ("pokemon", "포켓몬"), ("supporter", "서포트"), ("item", "아이템"),
+        ("pokemon", "포켓몬(일반)"), ("ex", "포켓몬 ex"),
+        ("supporter", "서포트"), ("item", "아이템"),
         ("tool", "포켓몬의 도구"), ("stadium", "스타디움"), ("fossil", "화석"),
     ];
 
     public static readonly IReadOnlyList<(string Code, string Name)> Stages =
         [("basic", "기본"), ("1", "1진화"), ("2", "2진화")];
+
+    public static readonly IReadOnlyList<(string Code, string Name)> Abilities = [("yes", "있음"), ("no", "없음")];
 
     public static readonly IReadOnlyList<(string Code, string Name)> Rarities =
     [
