@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 367 512" width="367" height="512">
+  <!-- 카드 이미지를 불러오지 못했을 때 보여 주는 대체 그림. 카드 이름은 화면에서 위에 글자로 얹습니다. -->
+  <defs>
+    <linearGradient id="face" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f4f5f7" />
+      <stop offset="1" stop-color="#e4e7ec" />
+    </linearGradient>
+  </defs>
+  <rect width="367" height="512" rx="16" fill="url(#face)" />
+  <rect x="14" y="14" width="339" height="484" rx="10" fill="none" stroke="#cdd2d9" stroke-width="2" />
+  <!-- 이름 자리 -->
+  <rect x="28" y="30" width="311" height="44" rx="8" fill="#fff" fill-opacity=".7" />
+  <!-- 그림 자리 -->
+  <rect x="28" y="88" width="311" height="210" rx="8" fill="#fff" stroke="#d6dae0" stroke-width="2" />
+  <g fill="none" stroke="#b4bac4" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="138" y="148" width="92" height="74" rx="8" />
+    <path d="m146 210 26-28 18 18 12-12 22 22" />
+    <circle cx="208" cy="168" r="7" />
+  </g>
+  <!-- 설명 글 자리 -->
+  <g fill="#d6dae0">
+    <rect x="40" y="326" width="200" height="12" rx="6" />
+    <rect x="40" y="352" width="287" height="10" rx="5" />
+    <rect x="40" y="374" width="250" height="10" rx="5" />
+    <rect x="40" y="412" width="170" height="12" rx="6" />
+    <rect x="40" y="438" width="287" height="10" rx="5" />
+  </g>
+</svg>

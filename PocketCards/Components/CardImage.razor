@@ -9,7 +9,11 @@
 }
 else
 {
-    <span class="no-image">@Texts.Name(Card)<small>이미지 없음</small></span>
+    @* 모든 주소에서 실패하면 카드 모양의 대체 그림(images/card-placeholder.svg) 위에 이름을 적어 보여 줍니다. *@
+    <span class="no-image" role="img" aria-label="@($"{Texts.Name(Card)} (이미지 없음)")">
+        <span class="no-image-name">@Texts.Name(Card)</span>
+        <small>이미지를 불러오지 못했습니다</small>
+    </span>
 }
 
 @code {
