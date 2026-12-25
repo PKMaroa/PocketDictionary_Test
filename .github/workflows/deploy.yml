@@ -1,4 +1,8 @@
-name: GitHub Pages 배포
+name: 사이트 배포
+
+# 같은 코드를 저장소에 따라 다른 곳에 배포합니다.
+# - 본 저장소(PKMaroa/PocketDictionary_Project, 비공개): Cloudflare Pages (정식 사이트, 테스트 배너 없음)
+# - 그 밖의 저장소(테스트용 PKMaroa/PocketDictionary_Test): GitHub Pages (테스트 배너 표시)
 
 on:
   push:
@@ -16,10 +20,48 @@ concurrency:
   group: pages
   cancel-in-progress: false
 
+env:
+  CLOUDFLARE_PROJECT: pocketdictionary # 주소: https://pocketdictionary.pages.dev
+
 jobs:
-  deploy:
-    # 본 저장소는 비공개라 GitHub Pages를 쓸 수 없으므로 배포하지 않습니다(테스트용 저장소에서만 배포).
-    # 본 저장소에서 정식 사이트를 배포할 때(예: Cloudflare Pages) 이 조건을 바꿉니다.
+  cloudflare:
+    name: Cloudflare Pages 배포
+    if: github.repository == 'PKMaroa/PocketDictionary_Project'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 9.0.x
+
+      - name: 최신 카드 데이터로 사이트용 JSON 만들기
+        run: |
+          # 받기나 검사에 실패하면 기존 파일이 그대로 남으므로 저장소의 데이터로 배포합니다.
+          dotnet run --project DataBuilder || echo "::warning::최신 카드 데이터를 만들지 못해 저장소에 있는 데이터로 배포합니다."
+          [ -f PocketCards/wwwroot/data/images/ko_KR.json ] || echo "::warning::드라이브 이미지 목록이 없어 구글 드라이브 이미지 대신 GitHub의 영문 이미지로 표시됩니다."
+
+      # 사이트가 주소 맨 앞(/)에 오므로 <base href="/" />를 그대로 씁니다.
+      # 404.html이 없으면 Cloudflare Pages가 없는 주소에도 index.html을 돌려주므로 따로 만들지 않습니다.
+      - run: dotnet publish PocketCards -c Release -o publish
+
+      - name: Cloudflare Pages에 올리기
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.POCKETDICTIONRY_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.POCKETDICTIONRY_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::저장소 Secrets에 POCKETDICTIONRY_API_TOKEN, POCKETDICTIONRY_ACCOUNT_ID가 없습니다."
+            exit 1
+          fi
+          # 처음 배포할 때만 프로젝트를 만듭니다.
+          if ! npx --yes wrangler@4 pages project list | grep -qw "$CLOUDFLARE_PROJECT"; then
+            npx --yes wrangler@4 pages project create "$CLOUDFLARE_PROJECT" --production-branch=master
+          fi
+          npx --yes wrangler@4 pages deploy publish/wwwroot --project-name="$CLOUDFLARE_PROJECT" --branch=master --commit-dirty=true
+
+  github-pages:
+    name: GitHub Pages 배포 (테스트)
     if: github.repository != 'PKMaroa/PocketDictionary_Project'
     runs-on: ubuntu-latest
     environment:
@@ -37,7 +79,6 @@ jobs:
 
       - name: 최신 카드 데이터로 사이트용 JSON 만들기
         run: |
-          # 받기나 검사에 실패하면 기존 파일이 그대로 남으므로 저장소의 데이터로 배포합니다.
           dotnet run --project DataBuilder || echo "::warning::최신 카드 데이터를 만들지 못해 저장소에 있는 데이터로 배포합니다."
           [ -f PocketCards/wwwroot/data/images/ko_KR.json ] || echo "::warning::드라이브 이미지 목록이 없어 구글 드라이브 이미지 대신 GitHub의 영문 이미지로 표시됩니다."
 
@@ -48,9 +89,7 @@ jobs:
           sed -i 's|<base href="/" />|<base href="${{ steps.pages.outputs.base_path }}/" />|' publish/wwwroot/index.html
           grep '<base href=' publish/wwwroot/index.html
 
-      # 본 저장소가 아닌 곳(테스트용 저장소)에 배포할 때만 화면 위에 테스트 페이지라는 띠를 넣습니다.
       - name: 테스트 배너 넣기
-        if: github.repository != 'PKMaroa/PocketDictionary_Project'
         run: |
           sed -i 's|<body>|<body>\n    <div class="test-banner" role="note">테스트 페이지입니다. 내용이 바뀌거나 사라질 수 있습니다.</div>|' publish/wwwroot/index.html
           grep 'test-banner' publish/wwwroot/index.html

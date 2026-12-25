@@ -1,6 +1,6 @@
 # 포켓 카드 사전
 
-포켓몬 카드 게임 포켓의 카드를 검색하는 Blazor WebAssembly 웹사이트입니다. 서버 없이 GitHub Pages에서 동작합니다.
+포켓몬 카드 게임 포켓의 카드를 검색하는 Blazor WebAssembly 웹사이트입니다. 서버 없이 Cloudflare Pages(정식)와 GitHub Pages(테스트)에서 동작합니다.
 
 - 한국어와 영문 이름, 카드 번호(`A1-36`)로 검색
 - 팩(시리즈 > 세트 > 팩 트리), 종류, 타입, 진화 단계, 레어도, 후퇴 에너지, 특성 유무를 여러 개씩 골라 거르고, HP와 기술 데미지는 최소값과 최대값으로 거르기 (기술이 여러 개면 가장 약한 기술을 최소값과, 가장 강한 기술을 최대값과 비교)
@@ -12,11 +12,15 @@
 
 ## 배포
 
-1. GitHub에 새 **Public** 저장소를 만듭니다.
-2. 저장소의 **Settings → Pages → Build and deployment → Source**를 **GitHub Actions**로 바꿉니다.
-3. 이 폴더 전체를 `main` 또는 `master` 브랜치에 푸시합니다.
+`.github/workflows/deploy.yml`이 push할 때와 매일 한국 시간 오전 5시에 빌드와 배포를 합니다. 저장소에 따라 배포하는 곳이 다릅니다.
 
-푸시하면 `.github/workflows/deploy.yml`이 빌드와 배포를 합니다. 주소는 `https://<사용자명>.github.io/<저장소명>/`이고, 진행 상황은 저장소의 **Actions** 탭에서 볼 수 있습니다. 2번보다 먼저 푸시해서 실패했다면, 설정을 바꾼 뒤 Actions 탭에서 다시 실행하면 됩니다.
+| 저장소 | 배포 | 주소 |
+|---|---|---|
+| `PKMaroa/PocketDictionary_Project` (본 저장소, 비공개) | Cloudflare Pages | https://pocketdictionary.pages.dev |
+| 그 밖의 저장소 (테스트용 `PKMaroa/PocketDictionary_Test`) | GitHub Pages, 화면 위에 테스트 배너 표시 | https://pkmaroa.github.io/PocketDictionary_Test/ |
+
+- 본 저장소: **Settings → Secrets and variables → Actions**에 `POCKETDICTIONRY_API_TOKEN`(Cloudflare API 토큰, 권한은 Cloudflare Pages: Edit)과 `POCKETDICTIONRY_ACCOUNT_ID`(Cloudflare 계정 ID)가 있어야 합니다. Cloudflare 프로젝트는 첫 배포 때 자동으로 만듭니다.
+- 테스트 저장소: **Public**이어야 하고, **Settings → Pages → Source**를 **GitHub Actions**로, **Settings → Environments → github-pages**에 `master` 브랜치를 허용해야 합니다.
 
 ## 개발
 
