@@ -53,6 +53,14 @@ dotnet run --project DataBuilder
 
 `image-map.json`은 `.gitignore`로 저장소에서 제외되어 있습니다. 배포에는 저장소에 포함된 `wwwroot/data/images`의 언어별 목록을 쓰므로, `image-map.json`을 바꿨다면 위 명령으로 목록을 다시 만들어 함께 커밋하세요.
 
+## 개발 산출물
+
+`산출물` 폴더의 엑셀 6종(요구사항, 프로그램 설계, 화면, 테이블, 인터페이스, 단위 테스트)은 `DocGen`이 만듭니다. 문서 내용은 `DocGen/Program.cs`에 적혀 있으니, 그 파일을 고친 뒤 다시 만드세요. 엑셀을 직접 고치면 다음에 다시 만들 때 덮어써집니다.
+
+```
+dotnet run --project DocGen
+```
+
 ## 권리
 
 비공식 팬 프로젝트입니다. 포켓몬 관련 이름과 카드 이미지의 권리는 각 권리자에게 있습니다.
