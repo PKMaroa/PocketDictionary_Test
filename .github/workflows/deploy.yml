@@ -45,6 +45,13 @@ jobs:
       # 404.html이 없으면 Cloudflare Pages가 없는 주소에도 index.html을 돌려주므로 따로 만들지 않습니다.
       - run: dotnet publish PocketCards -c Release -o publish
 
+      # 브라우저가 예전 css/js를 계속 쓰지 않도록 배포마다 주소에 커밋 번호를 붙입니다.
+      # (_framework 파일은 이름에 해시가 들어 있어 따로 할 필요가 없습니다.)
+      - name: css·js 주소에 버전 붙이기
+        run: |
+          sed -i "s|href=\"css/app.css\"|href=\"css/app.css?v=${GITHUB_SHA::7}\"|; s|src=\"js/app.js\"|src=\"js/app.js?v=${GITHUB_SHA::7}\"|" publish/wwwroot/index.html
+          grep -E 'app\.(css|js)\?v=' publish/wwwroot/index.html
+
       - name: Cloudflare Pages에 올리기
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.POCKETDICTIONRY_API_TOKEN }}
@@ -88,6 +95,11 @@ jobs:
         run: |
           sed -i 's|<base href="/" />|<base href="${{ steps.pages.outputs.base_path }}/" />|' publish/wwwroot/index.html
           grep '<base href=' publish/wwwroot/index.html
+
+      - name: css·js 주소에 버전 붙이기
+        run: |
+          sed -i "s|href=\"css/app.css\"|href=\"css/app.css?v=${GITHUB_SHA::7}\"|; s|src=\"js/app.js\"|src=\"js/app.js?v=${GITHUB_SHA::7}\"|" publish/wwwroot/index.html
+          grep -E 'app\.(css|js)\?v=' publish/wwwroot/index.html
 
       - name: 테스트 배너 넣기
         run: |
