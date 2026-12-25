@@ -1,0 +1,27 @@
+@inject IJSRuntime JS
+
+@* 사용 방법 창의 틀. 화면마다 내용(ChildContent)만 다르게 넣습니다. *@
+<dialog @ref="_dialog" class="card-dialog help-dialog" aria-labelledby="help-title" @onclose="OnClose" @onclick="Close">
+    <div @onclick:stopPropagation="true">
+        <header class="help-head">
+            <h2 id="help-title">@Title</h2>
+            <button type="button" class="btn" @onclick="Close">닫기</button>
+        </header>
+        <div class="help-body">@ChildContent</div>
+    </div>
+</dialog>
+
+@code {
+    [Parameter] public string Title { get; set; } = "사용 방법";
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    private ElementReference _dialog;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender) await JS.InvokeVoidAsync("pocketCards.showDialog", _dialog);
+    }
+
+    private async Task Close() => await JS.InvokeVoidAsync("pocketCards.closeDialog", _dialog);
+}

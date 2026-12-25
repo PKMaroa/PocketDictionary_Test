@@ -1,5 +1,15 @@
 @inherits LayoutComponentBase
 
+@* 모든 페이지가 같이 쓰는 상단 바. 오른쪽 끝(언어 선택 등)은 페이지마다 SectionContent로 채웁니다. *@
+<header class="topbar">
+    <h1><a href="">포켓 카드 사전</a></h1>
+    <nav class="main-nav" aria-label="주 메뉴">
+        <NavLink href="" Match="NavLinkMatch.All">카드 검색</NavLink>
+        <NavLink href="deck">덱 빌드</NavLink>
+    </nav>
+    <SectionOutlet SectionName="@TopbarEnd" />
+</header>
+
 <main>@Body</main>
 
 <footer>
@@ -10,3 +20,8 @@
         <a href="https://github.com/tcgdex/cards-database">TCGdex</a> (MIT)
     </p>
 </footer>
+
+@code {
+    /// <summary>상단 바 오른쪽 끝 자리의 이름. 페이지에서 &lt;SectionContent SectionName="@@MainLayout.TopbarEnd"&gt;로 채웁니다.</summary>
+    public const string TopbarEnd = "topbar-end";
+}

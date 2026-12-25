@@ -1,0 +1,62 @@
+@inject CardImages Images
+@inject CardTexts Texts
+@inject ILogger<LanguagePicker> Logger
+
+@* 상단 바 오른쪽 끝의 카드 국가(언어) 선택. 카드 검색과 덱 빌드 화면이 같이 씁니다. *@
+@if (Images.CanChangeLanguage)
+{
+    <label class="language">
+        <span class="sr-only">카드 국가</span>
+        <select @bind="_language" @bind:after="ChangeLanguage" disabled="@_changing">
+            @foreach (var (value, name) in CardImages.Languages)
+            {
+                <option value="@value">@name</option>
+            }
+        </select>
+        @if (_failed)
+        {
+            <small role="alert">카드 자료를 불러오지 못했습니다. 다시 선택해 주세요.</small>
+        }
+    </label>
+}
+
+@code {
+    /// <summary>언어를 바꾼 뒤 부릅니다. 화면의 카드 목록을 새 언어로 다시 그릴 때 씁니다.</summary>
+    [Parameter] public EventCallback Changed { get; set; }
+
+    private string _language = CardImages.DefaultLanguage;
+    private bool _changing, _failed;
+
+    /// <summary>지난번에 고른 언어의 이미지 목록과 카드 글을 불러옵니다. 페이지를 처음 열 때 부릅니다.</summary>
+    public static async Task InitializeAsync(CardImages images, CardTexts texts)
+    {
+        await images.InitializeAsync();
+        await texts.ChangeLanguageAsync(images.Language);
+    }
+
+    protected override void OnParametersSet()
+    {
+        if (!_changing) _language = Images.Language;
+    }
+
+    private async Task ChangeLanguage()
+    {
+        _changing = true;
+        _failed = false;
+        try
+        {
+            // 글을 먼저 받아야 실패했을 때 이미지와 글의 언어가 어긋나지 않습니다.
+            await Images.LoadAsync(_language);
+            await Texts.ChangeLanguageAsync(_language);
+            await Images.ChangeLanguageAsync(_language);
+            await Changed.InvokeAsync();
+        }
+        catch (HttpRequestException ex)
+        {
+            Logger.LogError(ex, "카드 자료를 불러오지 못했습니다.");
+            _failed = true;
+        }
+        _language = Images.Language;
+        _changing = false;
+    }
+}

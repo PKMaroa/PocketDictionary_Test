@@ -86,7 +86,94 @@ select:hover, .search input:hover, .combo-search input:hover, .range input:hover
     border-bottom: 1px solid var(--line);
     background: var(--surface);
 }
-.topbar h1 { font-size: 1.25rem; font-weight: 800; letter-spacing: -.02em; }
+.topbar h1 { font-size: 1.25rem; font-weight: 800; letter-spacing: -.02em; white-space: nowrap; }
+.topbar h1 a { text-decoration: none; }
+
+/* 상단 바의 페이지 메뉴(카드 검색 / 덱 빌드). 지금 보고 있는 페이지는 검게 칠합니다. */
+.main-nav { display: flex; gap: 4px; margin: 0 auto 0 12px; }
+.main-nav a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 40px;
+    padding: 0 16px;
+    border-radius: 10px;
+    color: var(--muted);
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color .15s, color .15s;
+}
+.main-nav a:hover { background: var(--page); color: var(--ink); }
+.main-nav a.active { background: var(--ink); color: #fff; }
+
+/* 덱 빌드: 왼쪽 카드 찾기 / 오른쪽 덱 20칸 */
+.deck-layout { display: grid; grid-template-columns: minmax(0, 1fr) clamp(340px, 32vw, 460px); align-items: start; }
+.deck-search { min-height: calc(100dvh - var(--bar)); padding: 24px 32px 48px; }
+/* 덱 빌드의 필터는 화면 너비와 상관없이 "필터" 단추로 펼치고, 펼치면 여러 열로 놓습니다. */
+.filter-panel.collapsible .search-row { display: flex; gap: 8px; }
+.filter-panel.collapsible .filter-toggle { display: block; flex: none; padding: 0 16px; }
+.filter-panel.collapsible .filter-toggle b { display: inline-block; margin-left: 4px; }
+.filter-panel.collapsible .filter-toggle[aria-expanded=true] { border-color: var(--ink); }
+.filter-panel.collapsible .filters { display: none; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 22px 16px; margin-top: 18px; padding: 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.filter-panel.collapsible .filters.open { display: grid; }
+.deck-summary { margin: 18px 0 16px; }
+.deck-hint { color: var(--muted); font-size: .875rem; }
+.deck-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 22px 16px; }
+.deck-grid .tile { position: relative; }
+.deck-grid .tile.blocked img, .deck-grid .tile.blocked .no-image { opacity: .4; }
+.deck-count { position: absolute; top: 8px; right: 8px; padding: 2px 8px; border-radius: 999px; background: var(--ink); color: #fff; font-size: .75rem; font-weight: 700; }
+
+.deck-panel {
+    position: sticky;
+    top: var(--bar);
+    max-height: calc(100dvh - var(--bar));
+    padding: 24px 24px 28px;
+    overflow-y: auto;
+    border-left: 1px solid var(--line);
+    background: var(--surface);
+    scrollbar-width: thin;
+}
+.deck-head { display: flex; align-items: center; gap: 12px; }
+.deck-head .deck-total { margin-left: auto; }
+.deck-head h2 { font-size: 1.25rem; font-weight: 800; letter-spacing: -.02em; }
+.deck-total { color: var(--muted); font-variant-numeric: tabular-nums; }
+.deck-total strong { color: var(--ink); font-size: 1.5rem; }
+.deck-total.full strong { color: #1e7a36; }
+.deck-message { min-height: 1.55em; margin: 6px 0 12px; color: var(--muted); font-size: .875rem; }
+.deck-message.error { color: #b3261e; }
+.deck-slots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.deck-slot { position: relative; display: block; width: 100%; padding: 0; border: 0; border-radius: 4.5% / 3.2%; background: none; }
+.deck-slot img, .deck-slot .no-image { display: block; width: 100%; height: auto; aspect-ratio: 367 / 512; border-radius: 4.5% / 3.2%; background: var(--line); }
+.deck-slot.empty { aspect-ratio: 367 / 512; border: 1.5px dashed #cdd2d9; background: var(--page); }
+.deck-remove { position: absolute; top: 4px; right: 4px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: rgb(21 23 28 / .75); color: #fff; font-weight: 700; line-height: 1; opacity: 0; transition: opacity .15s; }
+.deck-slot:hover .deck-remove, .deck-slot:focus-visible .deck-remove { opacity: 1; }
+@media (hover: none) { .deck-remove { opacity: 1; } }
+.deck-actions { display: flex; justify-content: flex-end; margin-top: 10px; }
+/* 덱 에너지와 2차원 코드 */
+.deck-code { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
+.deck-code h3 { font-size: .9375rem; font-weight: 700; }
+.deck-code h3 small { margin-left: 4px; color: var(--muted); font-weight: 500; }
+.energy-chips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
+.chip-toggle { display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: 36px; padding: 0 6px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); font-size: .8125rem; font-weight: 600; white-space: nowrap; }
+.chip-toggle:hover:not(:disabled) { border-color: var(--ink); }
+.chip-toggle.on { border-color: var(--ink); background: var(--ink); color: #fff; }
+.deck-checks { display: grid; gap: 4px; margin: 14px 0 0; padding: 0; list-style: none; color: var(--muted); font-size: .875rem; }
+.deck-checks li::before { content: "○"; display: inline-block; width: 1.4em; color: #a3a9b3; }
+.deck-checks li.ok { color: var(--ink); }
+.deck-checks li.ok::before { content: "✓"; color: #1e7a36; font-weight: 700; }
+.qr-button { width: 100%; margin-top: 14px; }
+
+.qr-dialog { width: min(420px, calc(100vw - 32px)); }
+.qr-panel { display: grid; justify-items: center; gap: 14px; padding: 28px; }
+.qr-panel h2 { font-size: 1.375rem; font-weight: 700; letter-spacing: -.02em; }
+.qr-panel img { width: min(300px, 100%); height: auto; image-rendering: pixelated; }
+.qr-panel .note { margin: 0; text-align: center; }
+.qr-actions { display: flex; gap: 8px; width: 100%; }
+.qr-actions .btn { flex: 1; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+.qr-close { width: 100%; }
+
+.deck-rules { margin: 14px 0 0; padding-left: 18px; color: var(--muted); font-size: .8125rem; line-height: 1.6; }
 .language { position: relative; }
 .language select { width: 184px; height: 40px; }
 .language small { position: absolute; top: 48px; right: 0; width: 230px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: #b3261e; }
@@ -379,10 +466,21 @@ footer { position: relative; padding: 24px 32px 32px; border-top: 1px solid var(
     .filters { display: none; margin-top: 18px; padding-bottom: 6px; }
     .filters.open { display: grid; }
     .results { min-height: 60vh; padding: 16px 16px 40px; }
+    /* 덱 빌드: 덱을 위에, 카드 찾기를 아래에 둡니다. */
+    .deck-layout { grid-template-columns: minmax(0, 1fr); }
+    .deck-panel { position: static; order: -1; max-height: none; padding: 16px; border-left: 0; border-bottom: 1px solid var(--line); }
+    .deck-slots { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+    .deck-search { min-height: 60vh; padding: 16px 16px 40px; }
+    .filter-panel.collapsible .filters { padding: 14px; }
     .summary { margin-bottom: 14px; }
     footer { padding: 20px 16px 28px; }
 }
 @media (max-width: 640px) {
+    /* 휴대폰: 첫 줄에 사이트 이름과 언어 선택, 둘째 줄에 페이지 메뉴를 반씩 나눠 둡니다. */
+    .topbar { flex-wrap: wrap; height: auto; padding: 8px 16px; row-gap: 8px; }
+    .topbar > .language { margin-left: auto; }
+    .main-nav { order: 3; width: 100%; margin: 0; }
+    .main-nav a { flex: 1; }
     .grid { grid-template-columns: 1fr 1fr; gap: 22px 14px; }
     .card-dialog { width: 100%; max-width: none; max-height: 92dvh; margin: auto 0 0; border-radius: 18px 18px 0 0; }
     .card-panel { display: block; }

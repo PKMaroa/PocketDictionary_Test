@@ -1,0 +1,93 @@
+﻿@implements IDisposable
+@inject CardCatalog Catalog
+
+@* 카드 이름 검색창과 모든 필터. 카드 검색과 덱 빌드가 함께 씁니다. *@
+<div class="filter-panel @(Collapsible ? "collapsible" : null)">
+    <div class="search-row">
+        <label class="search">
+            <span class="sr-only">카드 이름</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.500" /><path d="m15.500 15.500 5 5" /></svg>
+            <input type="search" placeholder="카드 이름 검색" autocomplete="off"
+                   @bind="Filter.Query" @bind:event="oninput" @bind:after="ChangedAfterTyping" />
+        </label>
+        <button type="button" class="btn filter-toggle" aria-expanded="@(_open ? "true" : "false")" aria-controls="@_filtersId" @onclick="() => _open = !_open">
+            필터 @if (Filter.ActiveCount > 0) { <b>@Filter.ActiveCount</b> }
+        </button>
+    </div>
+    <div id="@_filtersId" class="filters @(_open ? "open" : null)">
+        <FilterMultiSelect Label="키워드" Options="Options.Keywords" Group="Options.KeywordGroup" SearchText="키워드 검색"
+                           Selected="Filter.Keywords" SelectedChanged="v => { Filter.Keywords = v; return Notify(); }" />
+        <FilterMultiSelect Label="타입" Options="Labels.Elements" ShowElementIcon="true" Selected="Filter.Elements" SelectedChanged="v => { Filter.Elements = v; return Notify(); }" />
+        <FilterMultiSelect Label="팩" Options="Options.Packs" Parent="Options.PackParent" Selected="Filter.Packs" SelectedChanged="v => { Filter.Packs = v; return Notify(); }" />
+        <FilterMultiSelect Label="레어도" Options="Labels.Rarities" Selected="Filter.Rarities" SelectedChanged="v => { Filter.Rarities = v; return Notify(); }" />
+        <FilterMultiSelect Label="종류" Options="Labels.Types" Selected="Filter.Types" SelectedChanged="v => { Filter.Types = v; return Notify(); }" />
+        <FilterMultiSelect Label="진화 단계" Options="Labels.Stages" Selected="Filter.Stages" SelectedChanged="v => { Filter.Stages = v; return Notify(); }" />
+        <div class="field hp-field" role="group" aria-label="HP">
+            <span>HP</span>
+            <button type="button" class="link" disabled="@(Filter.HpMin is null && Filter.HpMax is null)" @onclick="() => { Filter.HpMin = Filter.HpMax = null; return Notify(); }">선택 해제</button>
+            <div class="range">
+                <input type="number" inputmode="numeric" min="0" step="10" placeholder="@Options.Hp.Min" aria-label="HP 최소값" @bind="Filter.HpMin" @bind:event="oninput" @bind:after="ChangedAfterTyping" />
+                <span aria-hidden="true">~</span>
+                <input type="number" inputmode="numeric" min="0" step="10" placeholder="@Options.Hp.Max" aria-label="HP 최대값" @bind="Filter.HpMax" @bind:event="oninput" @bind:after="ChangedAfterTyping" />
+            </div>
+            @if (Filter.HpMin > Filter.HpMax) { <small role="alert">최소값이 최대값보다 큽니다.</small> }
+        </div>
+        <div class="field hp-field" role="group" aria-label="기술 데미지">
+            <span>기술 데미지</span>
+            <button type="button" class="link" disabled="@(Filter.DamageMin is null && Filter.DamageMax is null)" @onclick="() => { Filter.DamageMin = Filter.DamageMax = null; return Notify(); }">선택 해제</button>
+            <div class="range">
+                <input type="number" inputmode="numeric" min="0" step="10" placeholder="@Options.Damage.Min" aria-label="기술 데미지 최소값" @bind="Filter.DamageMin" @bind:event="oninput" @bind:after="ChangedAfterTyping" />
+                <span aria-hidden="true">~</span>
+                <input type="number" inputmode="numeric" min="0" step="10" placeholder="@Options.Damage.Max" aria-label="기술 데미지 최대값" @bind="Filter.DamageMax" @bind:event="oninput" @bind:after="ChangedAfterTyping" />
+            </div>
+            @if (Filter.DamageMin > Filter.DamageMax) { <small role="alert">최소값이 최대값보다 큽니다.</small> }
+        </div>
+        <div class="filter-pair">
+            <FilterMultiSelect Label="후퇴 에너지" Options="Options.Retreats" Selected="Filter.Retreats" SelectedChanged="v => { Filter.Retreats = v; return Notify(); }" />
+            <FilterMultiSelect Label="특성" Options="Labels.Abilities" Selected="Filter.Abilities" SelectedChanged="v => { Filter.Abilities = v; return Notify(); }" />
+        </div>
+        <EnergyCostFilter Selected="Filter.Costs" SelectedChanged="v => { Filter.Costs = v; return Notify(); }" />
+    </div>
+</div>
+
+@code {
+    private readonly string _filtersId = $"filters-{Guid.NewGuid():N}";
+    private CancellationTokenSource? _debounce;
+    private CardFilter? _shown;
+    private bool _open;
+
+    /// <summary>바꿀 조건. 이 컴포넌트가 직접 고칩니다.</summary>
+    [Parameter, EditorRequired] public required CardFilter Filter { get; set; }
+
+    /// <summary>조건이 바뀐 뒤 부릅니다. 글자 입력은 잠깐 멈췄을 때 한 번만 부릅니다.</summary>
+    [Parameter] public EventCallback Changed { get; set; }
+
+    /// <summary>true면 넓은 화면에서도 필터를 접어 두고 "필터" 단추로 펼칩니다.</summary>
+    [Parameter] public bool Collapsible { get; set; }
+
+    private FilterOptions Options => Catalog.Options;
+
+    protected override void OnParametersSet()
+    {
+        // 초기화나 뒤로 가기로 조건이 통째로 바뀌면, 기다리던 입력이 새 조건을 덮어쓰지 않게 합니다.
+        if (!ReferenceEquals(_shown, Filter)) _debounce?.Cancel();
+        _shown = Filter;
+    }
+
+    private Task Notify()
+    {
+        _debounce?.Cancel();
+        return Changed.InvokeAsync();
+    }
+
+    private async Task ChangedAfterTyping()
+    {
+        _debounce?.Cancel();
+        var current = _debounce = new CancellationTokenSource();
+        try { await Task.Delay(200, current.Token); }
+        catch (TaskCanceledException) { return; }
+        await Changed.InvokeAsync();
+    }
+
+    public void Dispose() => _debounce?.Cancel();
+}

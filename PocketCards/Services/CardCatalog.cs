@@ -20,6 +20,9 @@ public sealed class CardCatalog(HttpClient http)
 
     public IReadOnlyList<KeywordDto> Keywords { get; private set; } = [];
 
+    /// <summary>검색 필터의 선택지(팩 트리, 키워드, 후퇴 에너지, HP·데미지 범위).</summary>
+    public FilterOptions Options { get; private set; } = FilterOptions.Empty;
+
     public Card? Find(string? id) => id is null ? null : _byId.GetValueOrDefault(id);
 
     /// <summary>같은 카드의 다른 일러스트와 재수록.</summary>
@@ -119,6 +122,7 @@ public sealed class CardCatalog(HttpClient http)
         Keywords = (await keywordsTask)!;
         _keywordById = Keywords.ToDictionary(k => k.Id);
         Sets = sets;
+        Options = FilterOptions.Build(cards, sets, Keywords);
         Cards = cards;
     }
 

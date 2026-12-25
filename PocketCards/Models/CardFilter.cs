@@ -27,6 +27,14 @@ public sealed class CardFilter
     public int? DamageMax { get; set; }
     public string Sort { get; set; } = "";
 
+    /// <summary>정렬 선택지. 빈 값은 최신순입니다.</summary>
+    // "hp"는 예전 주소와 맞추려고 그대로 둡니다. 공격력은 카드에서 가장 센 기술의 데미지입니다.
+    public static readonly (string Code, string Name)[] SortOptions =
+        [("old", "오래된순"), ("name", "이름순"), ("hp", "HP 높은순"), ("hplow", "HP 낮은순"), ("dmg", "공격력 높은순"), ("dmglow", "공격력 낮은순")];
+
+    /// <summary>상세 정보(HP, 기술)가 있어야 하는 정렬인지 여부.</summary>
+    private bool SortsByDetails => Sort is "hp" or "hplow" or "dmg" or "dmglow";
+
     /// <summary>값을 고른 항목 수.</summary>
     public int ActiveCount => new[] { Packs, Types, Elements, Stages, Rarities, Keywords, Retreats, Abilities }.Count(s => s.Count > 0)
         + (HasHp ? 1 : 0) + (HasDamage ? 1 : 0) + (Costs.Count > 0 ? 1 : 0);
@@ -37,7 +45,7 @@ public sealed class CardFilter
     public bool IsEmpty => string.IsNullOrWhiteSpace(Query) && ActiveCount == 0;
 
     /// <summary>상세 정보가 있어야만 판단할 수 있는 조건을 쓰고 있는지 여부.</summary>
-    private bool NeedsDetails => Types.Count + Elements.Count + Stages.Count + Keywords.Count + Retreats.Count + Abilities.Count + Costs.Count > 0 || HasHp || HasDamage || Sort == "hp";
+    private bool NeedsDetails => Types.Count + Elements.Count + Stages.Count + Keywords.Count + Retreats.Count + Abilities.Count + Costs.Count > 0 || HasHp || HasDamage || SortsByDetails;
 
     public static string Normalize(string text) =>
         string.Concat(text.Where(c => !char.IsWhiteSpace(c))).ToLowerInvariant();
@@ -70,13 +78,17 @@ public sealed class CardFilter
             && (Retreats.Count == 0 || (c.Info.Type == "pokemon" && Retreats.Contains((c.Info.RetreatCost ?? 0).ToString())))
             && (Abilities.Count == 0 || (c.Info.Type == "pokemon" && Abilities.Contains(c.Info.Ability is null ? "no" : "yes")))
             && (Costs.Count == 0 || c.Info.Attacks?.Any(a => costs.Any(p => EnergyCost.Matches(a, p))) == true)
-            && (Sort != "hp" || c.HasDetails));
+            && (!SortsByDetails || c.HasDetails));
 
+        // HP나 기술이 없는 카드(트레이너스 등)는 높은순이든 낮은순이든 맨 뒤에 둡니다.
         return (Sort switch
         {
             "old" => result.OrderBy(c => c.Set.ReleaseDate).ThenBy(c => c.Set.Code, StringComparer.Ordinal).ThenBy(c => c.Number),
             "name" => result.OrderBy(localName, StringComparer.Ordinal).ThenByDescending(c => c.Set.ReleaseDate).ThenBy(c => c.Number),
-            "hp" => result.OrderByDescending(c => c.Info.Hp ?? 0).ThenByDescending(c => c.Set.ReleaseDate).ThenBy(c => c.Number),
+            "hp" => result.OrderBy(c => c.Info.Hp is null).ThenByDescending(c => c.Info.Hp).ThenByDescending(c => c.Set.ReleaseDate).ThenBy(c => c.Number),
+            "hplow" => result.OrderBy(c => c.Info.Hp is null).ThenBy(c => c.Info.Hp).ThenByDescending(c => c.Set.ReleaseDate).ThenBy(c => c.Number),
+            "dmg" => result.OrderBy(c => c.DamageRange is null).ThenByDescending(c => c.DamageRange?.Max).ThenByDescending(c => c.Set.ReleaseDate).ThenBy(c => c.Number),
+            "dmglow" => result.OrderBy(c => c.DamageRange is null).ThenBy(c => c.DamageRange?.Max).ThenByDescending(c => c.Set.ReleaseDate).ThenBy(c => c.Number),
             _ => result.OrderByDescending(c => c.Set.ReleaseDate).ThenBy(c => c.Set.Code, StringComparer.Ordinal).ThenBy(c => c.Number),
         }).ToList();
     }

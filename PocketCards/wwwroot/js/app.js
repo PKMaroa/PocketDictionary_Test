@@ -6,7 +6,17 @@ window.pocketCards = {
     showResultsTop: () => { if (matchMedia('(min-width: 901px)').matches) scrollTo(0, 0); },
     // 저장소를 막아 둔 브라우저에서도 사이트는 동작해야 합니다.
     load: key => { try { return localStorage.getItem(key); } catch { return null; } },
-    save: (key, value) => { try { localStorage.setItem(key, value); } catch { } }
+    save: (key, value) => { try { localStorage.setItem(key, value); } catch { } },
+    confirm: message => window.confirm(message),
+    // data: 주소의 PNG를 클립보드에 이미지로 넣습니다. Safari는 클릭 직후에 write를 불러야 하므로 Blob은 Promise로 넘깁니다.
+    copyImage: async dataUrl => {
+        try {
+            if (!navigator.clipboard?.write || typeof ClipboardItem === 'undefined') return false;
+            const blob = fetch(dataUrl).then(r => r.blob());
+            await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+            return true;
+        } catch { return false; }
+    }
 };
 
 // 체크박스 목록을 콤보박스 버튼 바로 아래에, 자리가 모자라면 위에 맞춥니다.

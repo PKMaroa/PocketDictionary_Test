@@ -1,0 +1,77 @@
+@* 덱 빌드 화면의 사용 방법. *@
+<HelpFrame Title="덱 빌드 사용 방법" OnClose="OnClose">
+    <section>
+        <h3>빠르게 시작하기</h3>
+        <ol class="help-steps">
+            <li><b>카드 찾기</b> 카드 목록 위의 검색창과 <b>필터</b> 버튼으로 넣을 카드를 찾습니다. 휴대폰에서는 카드 목록이 덱 아래에 있습니다.</li>
+            <li><b>덱에 넣기</b> 카드를 누르면 덱에 1장씩 들어갑니다. 덱에 든 카드에는 <span class="chip">1 / 2</span>처럼 넣은 장수가 표시됩니다.</li>
+            <li><b>덱에서 빼기</b> <b>내 덱</b>에서 카드를 누르면 1장 빠집니다. <b>모두 빼기</b>를 누르면 덱이 비워집니다.</li>
+            <li><b>2차원 코드 만들기</b> 덱 조건을 모두 채우면 버튼이 켜집니다. 만든 코드를 게임에서 읽으면 덱을 불러올 수 있습니다.</li>
+        </ol>
+    </section>
+
+    <section>
+        <h3>덱 규칙</h3>
+        <dl class="help-filters">
+            <div><dt>카드 수</dt><dd><p>덱에는 카드를 @(Deck.MaxCards)장까지 넣을 수 있습니다. 2차원 코드는 꼭 @(Deck.MaxCards)장을 채워야 만들 수 있습니다.</p></dd></div>
+            <div>
+                <dt>같은 이름</dt>
+                <dd>
+                    <p>이름이 같은 카드는 일러스트나 팩이 달라도 합쳐서 @(Deck.MaxCopies)장까지입니다.</p>
+                    <p class="help-tip">최강의 유전자 피카츄 1장과 다른 팩의 피카츄 2장은 함께 넣을 수 없습니다. 피카츄와 <span class="chip">피카츄 ex</span>는 이름이 달라 다른 카드입니다.</p>
+                </dd>
+            </div>
+            <div><dt>기본 포켓몬</dt><dd><p>덱에 기본 포켓몬이 1장 이상 있어야 2차원 코드를 만들 수 있습니다.</p></dd></div>
+            <div><dt>흐린 카드</dt><dd><p>덱이 가득 찼거나 같은 이름의 카드가 이미 @(Deck.MaxCopies)장 있어 더 넣을 수 없는 카드입니다.</p></dd></div>
+        </dl>
+    </section>
+
+    <section>
+        <h3>덱 에너지</h3>
+        <dl class="help-filters">
+            <div>
+                <dt>자동 추가</dt>
+                <dd>
+                    <p>포켓몬을 넣으면 그 포켓몬의 타입 에너지가 덱 에너지에 자동으로 켜집니다.</p>
+                    <p class="help-example"><span class="chip"><ElementIcon Element="darkness" />악</span> 타입 포켓몬을 넣으면 악 에너지가 켜집니다.</p>
+                    <p class="help-tip">무색과 드래곤은 게임에 그 에너지가 없어 켜지지 않습니다. 카드를 빼도 에너지는 그대로 남습니다.</p>
+                </dd>
+            </div>
+            <div><dt>직접 고르기</dt><dd><p>에너지 단추를 누르면 켜고 끌 수 있습니다. 덱 에너지는 1~@(DeckCode.MaxEnergyTypes)종류여야 하며, 이미 @(DeckCode.MaxEnergyTypes)종류면 다른 에너지는 켜지지 않습니다.</p></dd></div>
+        </dl>
+    </section>
+
+    <section>
+        <h3>2차원 코드</h3>
+        <dl class="help-filters">
+            <div><dt>만들기</dt><dd><p>덱 에너지 아래의 세 조건(카드 @(Deck.MaxCards)장, 기본 포켓몬 1장 이상, 덱 에너지 1~@(DeckCode.MaxEnergyTypes)종류)에 모두 ✓가 붙으면 <b>2차원 코드 만들기</b>를 누를 수 있습니다.</p></dd></div>
+            <div>
+                <dt>이미지 복사·저장</dt>
+                <dd>
+                    <p><b>이미지 복사</b>는 코드 그림을 클립보드에 넣어 메신저 등에 바로 붙여 넣게 합니다. <b>이미지 저장</b>은 그림 파일로 내려받습니다.</p>
+                    <p class="help-tip">브라우저가 이미지 복사를 막으면 "복사하지 못했습니다"가 나옵니다. 이때는 이미지 저장을 쓰세요.</p>
+                </dd>
+            </div>
+            <div><dt>게임에서 불러오기</dt><dd><p>게임의 덱 화면에서 2차원 코드를 읽으면 덱이 만들어집니다. 일러스트와 레어도는 코드에 담기지 않습니다.</p></dd></div>
+        </dl>
+    </section>
+
+    <section>
+        <h3>카드 목록</h3>
+        <dl class="help-filters">
+            <SortHelp />
+            <div><dt>더 보기</dt><dd><p>카드는 30장씩 나옵니다. 목록 맨 아래의 <b>더 보기</b>를 누르면 이어서 나옵니다.</p></dd></div>
+        </dl>
+    </section>
+
+    <FilterHelp />
+
+    <section>
+        <h3>저장</h3>
+        <p>덱은 이 브라우저에 자동으로 저장되어, 다시 들어와도 그대로 남아 있습니다. 다른 기기나 다른 브라우저에서는 보이지 않습니다.</p>
+    </section>
+</HelpFrame>
+
+@code {
+    [Parameter] public EventCallback OnClose { get; set; }
+}

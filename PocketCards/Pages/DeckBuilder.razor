@@ -1,0 +1,303 @@
+﻿@page "/deck"
+@inject CardCatalog Catalog
+@inject CardImages Images
+@inject CardTexts Texts
+@inject IDeckStorage Storage
+@inject IJSRuntime JS
+@inject ILogger<DeckBuilder> Logger
+
+<PageTitle>덱 빌드 - 포켓 카드 사전</PageTitle>
+
+<SectionContent SectionName="@MainLayout.TopbarEnd">
+    @if (_loaded) { <LanguagePicker Changed="Search" /> }
+</SectionContent>
+
+@if (_loadFailed)
+{
+    <div class="message" role="alert">
+        <p>카드 정보를 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 시도해 주세요.</p>
+        <button type="button" class="btn primary" @onclick="LoadAsync">다시 시도</button>
+    </div>
+}
+else if (!_loaded)
+{
+    <div class="message" role="status"><div class="loader" aria-hidden="true"></div><p>카드 정보를 불러오는 중입니다</p></div>
+}
+else
+{
+    <div class="deck-layout">
+        @* 왼쪽: 카드를 찾아 누르면 덱에 넣습니다. *@
+        <section class="deck-search" aria-label="덱에 넣을 카드 찾기">
+            @* 카드 검색과 같은 필터. 카드 목록을 가리지 않게 "필터" 단추로 펼칩니다. *@
+            <CardFilterPanel Filter="_filter" Changed="Search" Collapsible="true" />
+            <div class="summary deck-summary">
+                <p role="status"><strong>@_results.Count.ToString("N0")</strong>장 <span class="deck-hint">· 카드를 누르면 덱에 넣습니다.</span></p>
+                @if (!_filter.IsEmpty)
+                {
+                    <button type="button" class="link" @onclick="Reset">조건 초기화</button>
+                }
+                <FilterSelect Label="정렬" EmptyText="최신순" Options="CardFilter.SortOptions" Value="@_filter.Sort" ValueChanged="v => { _filter.Sort = v; Search(); }" />
+            </div>
+
+            @if (_results.Count == 0)
+            {
+                <p class="message">조건에 맞는 카드가 없습니다.</p>
+            }
+            else
+            {
+                <ul class="grid deck-grid">
+                    @foreach (var card in _results.Take(_visible))
+                    {
+                        var copies = _deck.CopiesOf(card);
+                        var blocked = _deck.CanAdd(card) != DeckAddResult.Ok;
+                        <li @key="card.Id">
+                            <button type="button" class="tile @(blocked ? "blocked" : null)" @onclick="() => AddAsync(card)"
+                                    aria-label="@($"{Texts.Name(card)} ({card.Set.Name}) 덱에 넣기{(copies > 0 ? $", 덱에 {copies}장 있음" : "")}")">
+                                <CardImage Card="card" />
+                                @if (copies > 0) { <span class="deck-count" aria-hidden="true">@copies / @Deck.MaxCopies</span> }
+                                <span class="tile-meta"><span class="set-name">@Texts.Name(card)</span><span>@Labels.RaritySymbol(card.Rarity)</span></span>
+                            </button>
+                        </li>
+                    }
+                </ul>
+                @if (_visible < _results.Count)
+                {
+                    <button type="button" class="btn more" @onclick="() => _visible += PageSize">
+                        더 보기 <small>@((_results.Count - _visible).ToString("N0"))장 남음</small>
+                    </button>
+                }
+            }
+        </section>
+
+        @* 오른쪽: 덱 20칸. 카드를 누르면 덱에서 뺍니다. *@
+        <aside class="deck-panel" aria-labelledby="deck-title">
+            <div class="deck-head">
+                <h2 id="deck-title">내 덱</h2>
+                <p class="deck-total @(_deck.IsFull ? "full" : null)"><strong>@_deck.Count</strong> / @Deck.MaxCards</p>
+                <button type="button" class="help-button" aria-label="덱 빌드 사용 방법" title="사용 방법" aria-haspopup="dialog" @onclick="() => _helpOpen = true">?</button>
+            </div>
+            <p class="deck-message @(_messageIsError ? "error" : null)" role="status">@_message</p>
+            <ol class="deck-slots" aria-label="덱에 든 카드">
+                @foreach (var (card, index) in _deck.Sorted(Texts.Name).Select((c, i) => (c, i)))
+                {
+                    <li @key="(card.Id, index)">
+                        <button type="button" class="deck-slot" title="눌러서 빼기" aria-label="@($"{Texts.Name(card)} ({card.Set.Name}) 덱에서 빼기")" @onclick="() => RemoveAsync(card)">
+                            <CardImage Card="card" />
+                            <span class="deck-remove" aria-hidden="true">−</span>
+                        </button>
+                    </li>
+                }
+                @for (var i = _deck.Count; i < Deck.MaxCards; i++)
+                {
+                    <li class="deck-slot empty" aria-hidden="true"></li>
+                }
+            </ol>
+            <div class="deck-actions">
+                <button type="button" class="link" disabled="@(_deck.Count == 0)" @onclick="ClearAsync">모두 빼기</button>
+            </div>
+
+            @* 덱 에너지와 2차원 코드(QR). 게임 덱 조건을 모두 채워야 코드를 만들 수 있습니다. *@
+            <section class="deck-code" aria-labelledby="deck-code-title">
+                <h3 id="deck-code-title">덱 에너지 <small>@(DeckCode.MaxEnergyTypes)종류까지</small></h3>
+                <div class="energy-chips" role="group" aria-label="덱 에너지">
+                    @foreach (var (element, _) in DeckCode.EnergyCodes)
+                    {
+                        var on = _energies.Contains(element);
+                        <button type="button" class="chip-toggle @(on ? "on" : null)" aria-pressed="@(on ? "true" : "false")"
+                                disabled="@(!on && _energies.Count >= DeckCode.MaxEnergyTypes)" @onclick="() => ToggleEnergyAsync(element)">
+                            <ElementIcon Element="@element" />@Labels.Find(Labels.Elements, element)
+                        </button>
+                    }
+                </div>
+
+                <ul class="deck-checks" aria-label="덱 조건">
+                    <li class="@(_deck.Count == Deck.MaxCards ? "ok" : null)">카드 @(Deck.MaxCards)장 <small>(지금 @(_deck.Count)장)</small></li>
+                    <li class="@(_deck.HasBasicPokemon ? "ok" : null)">기본 포켓몬 1장 이상</li>
+                    <li class="@(_energies.Count > 0 ? "ok" : null)">덱 에너지 1~@(DeckCode.MaxEnergyTypes)종류</li>
+                </ul>
+                <button type="button" class="btn primary qr-button" disabled="@(!IsDeckComplete)" aria-haspopup="dialog" @onclick="OpenQrAsync">2차원 코드 만들기</button>
+            </section>
+            <ul class="deck-rules">
+                <li>덱에는 카드를 @(Deck.MaxCards)장까지 넣을 수 있습니다.</li>
+                <li>이름이 같은 카드는 일러스트나 팩이 달라도 합쳐서 @(Deck.MaxCopies)장까지입니다.</li>
+                <li>피카츄와 피카츄 ex처럼 이름이 다르면 다른 카드입니다.</li>
+                <li>포켓몬을 넣으면 그 타입 에너지가 덱 에너지에 자동으로 더해집니다.</li>
+                <li>덱은 이 브라우저에 저장됩니다.</li>
+            </ul>
+        </aside>
+    </div>
+
+    <dialog @ref="_qrDialog" class="card-dialog qr-dialog" aria-labelledby="qr-title" @onclick="CloseQrAsync">
+        <div class="qr-panel" @onclick:stopPropagation="true">
+            <h2 id="qr-title">덱 2차원 코드</h2>
+            @if (_qrImage is not null)
+            {
+                <img src="@_qrImage" alt="덱 2차원 코드" width="300" height="300" />
+                <p class="note">게임의 덱 화면에서 2차원 코드를 읽어 덱을 불러올 수 있습니다. 일러스트와 레어도는 코드에 담기지 않습니다.</p>
+                <div class="qr-actions">
+                    <button type="button" class="btn" @onclick="CopyQrImageAsync">@CopyLabel</button>
+                    <a class="btn" href="@_qrImage" download="deck-qr.png">이미지 저장</a>
+                </div>
+            }
+            <button type="button" class="btn primary qr-close" @onclick="CloseQrAsync">닫기</button>
+        </div>
+    </dialog>
+
+    @if (_helpOpen) { <DeckHelpDialog OnClose="() => _helpOpen = false" /> }
+}
+
+@code {
+    private const int PageSize = 30;
+
+    private readonly Deck _deck = new();
+    private readonly HashSet<string> _energies = [];
+    private ElementReference _qrDialog;
+    private string? _qrImage;
+    private bool? _copied;
+    private CardFilter _filter = new();
+    private List<Card> _results = [];
+    private int _visible = PageSize;
+    private string _message = "";
+    private bool _messageIsError, _loaded, _loadFailed, _helpOpen;
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        _loadFailed = false;
+        try
+        {
+            await Task.WhenAll(Catalog.LoadAsync(), LanguagePicker.InitializeAsync(Images, Texts));
+            await LoadDeckAsync();
+            Search();
+            _loaded = true;
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "카드 데이터를 불러오지 못했습니다.");
+            _loadFailed = true;
+        }
+    }
+
+    // 저장된 카드 중 지금 목록에 없거나 규칙에 맞지 않는 카드는 빼고 불러옵니다.
+    private async Task LoadDeckAsync()
+    {
+        _deck.Clear();
+        _energies.Clear();
+        var saved = await Storage.LoadAsync();
+        foreach (var id in saved.CardIds)
+            if (Catalog.Find(id) is { } card) _deck.Add(card);
+        foreach (var energy in saved.Energies)
+            if (DeckCode.EnergyCodes.Any(e => e.Element == energy) && _energies.Count < DeckCode.MaxEnergyTypes) _energies.Add(energy);
+        if (_deck.Count < saved.CardIds.Count || _energies.Count < saved.Energies.Count) await SaveAsync();
+    }
+
+    /// <summary>게임에서 덱으로 쓸 수 있는 조건: 20장, 기본 포켓몬 1장 이상, 에너지 1~3종류.</summary>
+    private bool IsDeckComplete => _deck.Count == Deck.MaxCards && _deck.HasBasicPokemon && _energies.Count is > 0 and <= DeckCode.MaxEnergyTypes;
+
+    private async Task ToggleEnergyAsync(string element)
+    {
+        if (!_energies.Remove(element) && _energies.Count < DeckCode.MaxEnergyTypes) _energies.Add(element);
+        await SaveAsync();
+    }
+
+    private async Task OpenQrAsync()
+    {
+        if (!IsDeckComplete) return;
+        _qrImage = QrImages.DeckCodePng(DeckCode.Encode(_deck.Sorted(Texts.Name).Select(c => c.Info), _energies));
+        _copied = null;
+        await JS.InvokeVoidAsync("pocketCards.showDialog", _qrDialog);
+    }
+
+    private async Task CloseQrAsync() => await JS.InvokeVoidAsync("pocketCards.closeDialog", _qrDialog);
+
+    // 브라우저가 이미지 복사를 막으면(오래된 브라우저, http 주소 등) 실패로 알리고 "이미지 저장"을 권합니다.
+    private async Task CopyQrImageAsync()
+    {
+        if (_qrImage is null) return;
+        _copied = await JS.InvokeAsync<bool>("pocketCards.copyImage", _qrImage);
+    }
+
+    /// <summary>null: 아직 누르지 않음, true: 복사함, false: 브라우저가 막음.</summary>
+    private string CopyLabel => _copied switch
+    {
+        true => "복사했습니다",
+        false => "복사하지 못했습니다",
+        null => "이미지 복사",
+    };
+
+    private void Search()
+    {
+        var before = _results;
+        _results = _filter.Apply(Catalog.Cards, Texts.Name, out _);
+        if (!before.SequenceEqual(_results)) _visible = PageSize;
+    }
+
+    private async Task AddAsync(Card card)
+    {
+        var name = Texts.Name(card);
+        switch (_deck.Add(card))
+        {
+            case DeckAddResult.Full:
+                Show($"덱이 가득 찼습니다. {Deck.MaxCards}장까지 넣을 수 있습니다.", error: true);
+                return;
+            case DeckAddResult.TooManyCopies:
+                Show($"{name}: 이름이 같은 카드는 {Deck.MaxCopies}장까지 넣을 수 있습니다.", error: true);
+                return;
+        }
+        Show($"{name} 1장을 넣었습니다.{AddEnergiesOf(card)}");
+        await SaveAsync();
+    }
+
+    // 포켓몬의 타입 에너지가 덱 에너지에 없으면 넣습니다. 무색·드래곤처럼 에너지가 없는 타입은 넘어갑니다.
+    // 카드를 뺄 때는 직접 고른 에너지일 수 있으므로 에너지를 빼지 않습니다.
+    private string AddEnergiesOf(Card card)
+    {
+        if (card.Info.Type != "pokemon") return "";
+        var added = new List<string>();
+        var skipped = new List<string>();
+        foreach (var element in card.Info.Elements ?? [])
+        {
+            if (_energies.Contains(element) || !DeckCode.EnergyCodes.Any(e => e.Element == element)) continue;
+            if (_energies.Count < DeckCode.MaxEnergyTypes)
+            {
+                _energies.Add(element);
+                added.Add(Labels.Find(Labels.Elements, element));
+            }
+            else skipped.Add(Labels.Find(Labels.Elements, element));
+        }
+        var text = "";
+        if (added.Count > 0) text += $" 덱 에너지에 {string.Join(", ", added)} 에너지를 더했습니다.";
+        if (skipped.Count > 0) text += $" 덱 에너지가 이미 {DeckCode.MaxEnergyTypes}종류라 {string.Join(", ", skipped)} 에너지는 더하지 못했습니다.";
+        return text;
+    }
+
+    private void Reset()
+    {
+        _filter = new CardFilter { Sort = _filter.Sort };
+        Search();
+    }
+
+    private async Task RemoveAsync(Card card)
+    {
+        if (!_deck.Remove(card)) return;
+        Show($"{Texts.Name(card)} 1장을 뺐습니다.");
+        await SaveAsync();
+    }
+
+    private async Task ClearAsync()
+    {
+        if (!await JS.InvokeAsync<bool>("pocketCards.confirm", "덱의 카드를 모두 뺄까요?")) return;
+        _deck.Clear();
+        Show("덱을 비웠습니다.");
+        await SaveAsync();
+    }
+
+    private void Show(string message, bool error = false)
+    {
+        _message = message;
+        _messageIsError = error;
+    }
+
+    private Task SaveAsync() => Storage.SaveAsync(new SavedDeck(_deck.Cards.Select(c => c.Id).ToList(), _energies.ToList()));
+}

@@ -11,5 +11,6 @@ builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri(builder.
 builder.Services.AddScoped<CardCatalog>();
 builder.Services.AddScoped<CardImages>();
 builder.Services.AddScoped<CardTexts>();
+builder.Services.AddScoped<IDeckStorage, LocalDeckStorage>();
 
 await builder.Build().RunAsync();
