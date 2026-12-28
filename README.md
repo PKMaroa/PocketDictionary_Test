@@ -7,7 +7,7 @@
 - 기술에 필요한 에너지의 종류와 개수 조합(예: 불꽃 2 + 무색 1)을 여러 개 만들어 거르고, 필요한 에너지의 전체 개수(0~4개, 5개 이상)로 거르기
 - 효과 키워드 130개와 효과가 지목하는 특정 카드·기술 이름을 팝업에서 검색해 고르기
 - 상세 창에서 키워드, 이름이 같은 카드, 관련 카드(진화, 효과에서 서로 지목하는 카드) 보기
-- 덱 빌드: 덱 20장 구성, 카드 상세 보기, 게임용 2차원 코드와 덱 일람 그림 만들기(복사·저장)
+- 덱 빌드: 덱 20장 구성, 카드 상세 보기, 게임용 2차원 코드와 덱 일람 그림 만들기(복사·저장), 2차원 코드 이미지로 덱 불러오기
 - 9개 언어의 카드 그림과 이름. 기술과 효과 글은 자료가 있는 언어만 표시
 - 검색 조건과 선택한 카드가 주소에 담겨 링크로 공유 가능
 
@@ -41,6 +41,7 @@ Visual Studio 2022에서 `PocketCards.sln`을 열고 F5를 누릅니다. 명령�
 | TCGdex에 없는 한국어 글 | 카드 그림을 읽어 옮긴 `PocketCards/json/card-texts.ko_KR.json` |
 | 9개 언어 카드 이미지 | 구글 드라이브. `PocketCards/json/image-map.json`으로 카드와 연결 |
 | 예비 이미지(영문) | [pokemon-tcg-exchange](https://github.com/flibustier/pokemon-tcg-exchange) |
+| QR 읽기 | [jsQR](https://github.com/cozmo/jsQR) 1.4.0 (Apache-2.0), `PocketCards/wwwroot/lib/jsqr` |
 
 `DataBuilder`가 이 자료를 합쳐 `PocketCards/wwwroot/data`의 JSON을 만듭니다. 직접 고치지 말고 다시 만드세요.
 

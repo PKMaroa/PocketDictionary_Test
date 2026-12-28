@@ -163,7 +163,7 @@ select:hover, .search input:hover, .keyword-panel [type=search]:hover, .range in
 .deck-remove { position: absolute; top: 4px; right: 4px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: rgb(21 23 28 / .75); color: #fff; font-weight: 700; line-height: 1; opacity: 0; transition: opacity .15s; }
 .deck-slot:hover .deck-remove, .deck-slot:focus-visible .deck-remove { opacity: 1; }
 @media (hover: none) { .deck-remove { opacity: 1; } }
-.deck-actions { display: flex; justify-content: flex-end; margin-top: 10px; }
+.deck-actions { display: flex; justify-content: space-between; gap: 12px; margin-top: 10px; }
 /* 덱 에너지와 2차원 코드 */
 .deck-code { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
 .deck-code h3 { font-size: .9375rem; font-weight: 700; }
@@ -201,6 +201,20 @@ select:hover, .search input:hover, .keyword-panel [type=search]:hover, .range in
 .deck-list-panel { display: grid; gap: 14px; padding: 24px; }
 .deck-list-panel img { display: block; max-width: 100%; max-height: max(320px, calc(100dvh - 230px)); margin: 0 auto; border: 1px solid var(--line); border-radius: 10px; }
 .deck-list-panel .note { margin: 0; }
+
+.deck-import-dialog { max-width: 560px; }
+.deck-import-panel { display: grid; gap: 14px; padding: 28px 28px 14px; }
+.deck-import-panel h2 { font-size: 1.375rem; font-weight: 700; letter-spacing: -.02em; }
+.deck-import-panel .note { margin: 0; }
+.deck-import-panel .warn, .deck-import-status.error { color: #b3261e; }
+.deck-import-panel .deck-outputs { position: sticky; bottom: 0; margin: 0; padding: 10px 0 14px; background: var(--surface); }
+.file-button { position: relative; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.file-button:focus-within { outline: 2px solid var(--ink); outline-offset: 2px; }
+.deck-import-cards { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
+.deck-import-cards img, .deck-import-cards .no-image { display: block; width: 100%; height: auto; aspect-ratio: 367 / 512; border-radius: 4.5% / 3.2%; background: var(--line); }
+.deck-import-energies { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.deck-import-energies:empty { display: none; }
+@media (hover: none) { .paste-hint { display: none; } }
 
 .deck-rules { margin: 14px 0 0; padding-left: 18px; color: var(--muted); font-size: .8125rem; line-height: 1.6; }
 .language { position: relative; }
@@ -559,6 +573,7 @@ footer { position: relative; padding: 24px 32px 32px; border-top: 1px solid var(
     .keyword-foot { padding: 12px 20px 18px; }
     .filter-reset span { display: none; }
     .deck-list-panel { padding: 20px; }
+    .deck-import-panel { padding: 20px 20px 6px; }
     .help-head { padding: 14px 20px; }
     .help-body { padding: 20px 20px 32px; }
     .help-rules { grid-template-columns: 1fr; }

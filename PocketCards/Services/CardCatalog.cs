@@ -25,6 +25,9 @@ public sealed class CardCatalog(HttpClient http)
 
     public Card? Find(string? id) => id is null ? null : _byId.GetValueOrDefault(id);
 
+    /// <summary>"PK_022330" 같은 카드 ID로 찾습니다. 일러스트가 여럿이면 처음 나온 것입니다.</summary>
+    public Card? FirstPrint(string cardId) => _distinct.FirstOrDefault(c => c.Info.Id == cardId);
+
     /// <summary>같은 카드의 다른 일러스트와 재수록.</summary>
     public IEnumerable<Card> OtherPrints(Card card) => _byCardId[card.Info.Id].Where(c => c != card);
 

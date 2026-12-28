@@ -91,6 +91,71 @@ window.pocketCards = {
         if (!blob) throw new Error('PNG를 만들지 못했습니다.');
         return { url: URL.createObjectURL(blob), missing: images.filter(image => !image).length };
     },
+    // 창이 열려 있는 동안 고르거나 붙여 넣은 이미지에서 QR을 읽어 component(DeckImportDialog)에 알립니다. 이미지는 밖으로 보내지 않습니다.
+    watchQr: (dialog, component) => {
+        const source = new URL('lib/jsqr/jsQR.js', document.baseURI).href;
+        // QR을 읽는 스크립트는 이 창을 쓸 때만 받습니다. 실패하면 다음 이미지에서 다시 받습니다.
+        const library = () => window.jsQR ? Promise.resolve() : new Promise((resolve, reject) => {
+            const script = document.createElement('script');
+            script.src = source;
+            script.onload = resolve;
+            script.onerror = () => { script.remove(); reject(); };
+            document.head.append(script);
+        });
+        const open = file => new Promise((resolve, reject) => {
+            const image = new Image(), url = URL.createObjectURL(file);
+            image.onload = () => { URL.revokeObjectURL(url); resolve(image); };
+            image.onerror = () => { URL.revokeObjectURL(url); reject(); };
+            image.src = url;
+        });
+        // 큰 사진과 작은 캡처를 모두 읽도록 크기를 바꿔 가며 찾습니다. 코드에 딱 맞게 자른 그림도 읽도록 둘레에 흰 여백을 둡니다.
+        const scan = image => {
+            const { naturalWidth: w, naturalHeight: h } = image, longest = Math.max(w, h);
+            for (const side of new Set([1400, 900, 2200, 600].map(s => Math.min(s, longest * 3)))) {
+                const scale = side / longest, margin = Math.round(side * .06), canvas = document.createElement('canvas');
+                canvas.width = Math.round(w * scale) + margin * 2;
+                canvas.height = Math.round(h * scale) + margin * 2;
+                const g = canvas.getContext('2d', { willReadFrequently: true });
+                g.fillStyle = '#fff';
+                g.fillRect(0, 0, canvas.width, canvas.height);
+                g.drawImage(image, margin, margin, canvas.width - margin * 2, canvas.height - margin * 2);
+                const pixels = g.getImageData(0, 0, canvas.width, canvas.height);
+                const code = jsQR(pixels.data, pixels.width, pixels.height);
+                if (code?.data) return code.data;
+            }
+            return null;
+        };
+        const read = async file => {
+            let image;
+            try { image = await open(file); } catch { return ['image', null]; }
+            if (!image.naturalWidth || !image.naturalHeight) return ['image', null];
+            try { await library(); } catch { return ['failed', null]; }
+            const text = scan(image);
+            return text ? ['ok', text] : ['none', null];
+        };
+        let latest = 0;
+        const start = async file => {
+            const turn = ++latest;
+            await component.invokeMethodAsync('OnQrReading');
+            // "찾는 중"이 먼저 보이도록 화면을 한 번 그린 뒤에 읽습니다.
+            await new Promise(resolve => setTimeout(resolve, 50));
+            const result = await read(file);
+            // 그사이 다른 이미지를 골랐거나 창을 닫았으면 버립니다.
+            if (turn === latest && dialog.isConnected && dialog.open) await component.invokeMethodAsync('OnQrRead', ...result);
+        };
+        dialog.querySelector('input[type=file]').addEventListener('change', e => {
+            const [file] = e.target.files;
+            if (file) start(file);
+            e.target.value = '';
+        });
+        const paste = e => {
+            if (!dialog.isConnected) return document.removeEventListener('paste', paste);
+            const file = [...e.clipboardData?.files ?? []].find(f => f.type.startsWith('image/'));
+            if (file && dialog.open) { e.preventDefault(); start(file); }
+        };
+        document.addEventListener('paste', paste);
+        dialog.addEventListener('close', () => document.removeEventListener('paste', paste));
+    },
     // data:나 blob: 주소의 PNG를 클립보드에 이미지로 넣습니다. Safari는 클릭 직후에 write를 불러야 하므로 Blob은 Promise로 넘깁니다.
     copyImage: async dataUrl => {
         try {

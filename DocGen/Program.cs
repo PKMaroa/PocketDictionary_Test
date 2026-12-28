@@ -58,6 +58,7 @@ static string FindRoot()
             ["REQ-030", "덱 빌드", "덱 빌드에서 카드 상세 보기", "카드 목록과 내 덱의 카드에 '상세' 버튼을 두어 카드 상세 창을 연다. 카드를 누르면 덱에 넣거나 빼는 동작은 그대로 둔다. 상세 창에서도 덱에 넣고 뺄 수 있다.", "상", "완료(미배포)", "SCR-002, SCR-004", "CMP-001, PG-SCR-002"],
             ["REQ-031", "데이터", "기절·트래쉬·HP 키워드 구분", "'즉시 기절'은 효과로 기절시키는 카드만, 상대 배틀 포켓몬을 트래쉬하면 '필드 트래쉬'(K129), 남은 HP를 특정 수치로 만들면 'HP 조작'(K130)으로 나눈다.", "상", "완료(미배포)", "SCR-008", "BAT-005"],
             ["REQ-032", "공통", "버전 관리와 업데이트 내역", "사이트 버전을 네 자리로 관리하고 바닥글에 표시한다. '업데이트 내역' 화면에 최신순으로 보여 주고, 버전별 문서를 산출물/업데이트내역에 만든다. 앞 세 자리의 기준은 미정.", "중", "완료(미배포)", "SCR-010", "PG-SCR-003, PG-LAY-001"],
+            ["REQ-033", "덱 빌드", "2차원 코드로 덱 불러오기", "덱 QR이 보이는 이미지를 고르거나 붙여 넣으면 카드와 덱 에너지를 읽어 미리 보여 주고, 확인하면 지금 덱을 바꾼다. 이미지는 브라우저 안에서만 읽는다. 카메라 스캔은 제외.", "상", "완료(미배포)", "SCR-011", "CMP-020, MDL-006, JS-001"],
         ]);
     d.Note("요구사항 목록", "상태 기준: '완료(배포)' = 정식 사이트(pocket-dictionary.com)와 테스트 사이트에 반영됨(2026-12-26, 커밋 8e22fd6 기준). '완료(미배포)' = 사이트 버전 1.0.0.2에서 개발했고 문서 작성일(" + Today + ")에 아직 배포하지 않음.");
     d.Save(Path.Combine(outDir, "01_요구사항정의서.xlsx"));
@@ -75,6 +76,7 @@ static string FindRoot()
             ["개발 환경", "언어/런타임", ".NET 9, C# (Blazor WebAssembly, InvariantGlobalization)"],
             ["개발 환경", "솔루션", "PocketCards.sln — DataBuilder(콘솔), PocketCards(웹사이트), DocGen(산출물 생성). 데이터 형식(SiteData.cs)은 세 프로젝트가 링크로 공유한다."],
             ["개발 환경", "외부 패키지", "QRCoder 1.10.0 (덱 QR 코드 PNG 생성)"],
+            ["개발 환경", "외부 스크립트", "jsQR 1.4.0 (QR 읽기, Apache-2.0). wwwroot/lib/jsqr에 두고 불러오기 창에서 이미지를 고를 때만 내려받음"],
             ["개발 환경", "JSON 직렬화", "System.Text.Json 소스 생성(SiteJsonContext), camelCase, null 값 생략"],
             ["운영 환경", "정식 사이트", "Cloudflare Pages 프로젝트 pocketdictionary — https://pocket-dictionary.com, https://www.pocket-dictionary.com, https://pocketdictionary.pages.dev"],
             ["운영 환경", "테스트 사이트", "GitHub Pages — https://pkmaroa.github.io/PocketDictionary_Test/ (테스트 배너 표시)"],
@@ -112,6 +114,7 @@ static string FindRoot()
             ["CMP-017", "키워드 필터", "Component", "PocketCards/Components/KeywordFilter.razor", "키워드 선택 창(검색, 분류별 체크박스, 선택한 키워드)과 적용한 키워드 목록. 창을 닫을 때 적용", "REQ-026"],
             ["CMP-018", "이미지 복사·저장 버튼", "Component", "PocketCards/Components/ImageActions.razor", "PNG를 클립보드에 복사하거나 파일로 저장(QR, 덱 일람 공용)", "REQ-018, REQ-029"],
             ["CMP-019", "덱 일람 창", "Component", "PocketCards/Components/DeckListDialog.razor", "덱의 카드와 에너지를 그림 한 장으로 만들어 표시. 창을 닫으면 그림을 메모리에서 지움", "REQ-029"],
+            ["CMP-020", "덱 불러오기 창", "Component", "PocketCards/Components/DeckImportDialog.razor", "덱 QR 이미지를 골라 읽고 카드와 에너지를 미리 보여 준 뒤 내 덱에 적용", "REQ-033"],
             ["SVC-001", "카드 목록 서비스", "Service", "PocketCards/Services/CardCatalog.cs", "data/*.json 로딩, 수록 카드(Card) 구성, 세트·팩 이름 번역, 검색 필터 선택지(Options) 생성, 다른 일러스트/같은 이름/관련 카드 조회", "REQ-001~005"],
             ["SVC-002", "카드 이미지 서비스", "Service", "PocketCards/Services/CardImages.cs", "국가별 이미지 목록(images/{언어}.json) 로딩, 고른 국가 저장(localStorage card-language)", "REQ-006, REQ-008"],
             ["SVC-003", "카드 글 서비스", "Service", "PocketCards/Services/CardTexts.cs", "국가별 카드 이름·기술·효과(texts/{언어}.json). 그 언어 글이 없으면 null", "REQ-006"],
@@ -126,7 +129,7 @@ static string FindRoot()
             ["MDL-007", "사이트 데이터 형식", "Model", "PocketCards/Models/SiteData.cs", "JSON DTO(CardDto, PrintDto, SetDto, KeywordDto, UpdateDto 등)와 SiteJsonContext. DataBuilder, DocGen과 공유", "REQ-020"],
             ["MDL-008", "필터 선택지", "Model", "PocketCards/Models/FilterOptions.cs", "팩 트리, 키워드(분류), 후퇴 에너지, HP·데미지 범위. 팩 펼치기/맨 위 값만 남기기", "REQ-002, REQ-016"],
             ["MDL-009", "(주소 처리)", "Logic", "PocketCards/Pages/Home.razor ReadUri/Navigate", "쿼리 문자열 ↔ CardFilter 변환. 인터페이스 정의서의 URL 파라미터 참조", "REQ-007"],
-            ["JS-001", "브라우저 연동 스크립트", "JavaScript", "PocketCards/wwwroot/js/app.js", "window.pocketCards: dialog 열기/닫기, 스크롤, localStorage 읽기/쓰기, confirm, 덱 일람 그림 그리기, 이미지 클립보드 복사. 콤보 목록 위치 맞춤", "REQ-005, REQ-013, REQ-018, REQ-029"],
+            ["JS-001", "브라우저 연동 스크립트", "JavaScript", "PocketCards/wwwroot/js/app.js", "window.pocketCards: dialog 열기/닫기, 스크롤, localStorage 읽기/쓰기, confirm, 덱 일람 그림 그리기, 이미지 클립보드 복사, QR 이미지 읽기. 콤보 목록 위치 맞춤", "REQ-005, REQ-013, REQ-018, REQ-029"],
             ["CFG-001", "앱 시작", "Config", "PocketCards/Program.cs", "루트 컴포넌트, HttpClient, 서비스 등록(CardCatalog, CardImages, CardTexts, IDeckStorage)", "-"],
             ["BAT-001", "데이터 생성 주 프로그램", "Batch", "DataBuilder/Program.cs", "원본 다운로드 → 병합(Merge) → 검사(Validate) → 글·키워드·지목 생성 → JSON 쓰기 → 결과 보고. 실패 시 기존 파일 유지, 종료 코드 1", "REQ-020"],
             ["BAT-002", "원본 형식", "Batch", "DataBuilder/Sources.cs", "원본 JSON 형식(NameSource, DetailSource, KeywordRule 등)과 직렬화 옵션", "REQ-020"],
@@ -155,6 +158,8 @@ static string FindRoot()
             ["SVC-005", "QR 생성 (DeckCodePng)", "덱 코드 문자열", "QRCoder로 버전 9, 오류 정정 H, 모듈당 8px PNG를 만든다.", "data:image/png;base64,…", "게임 카메라 인식 확인됨(사용자 확인)"],
             ["JS-001", "이미지 복사 (copyImage)", "data: 또는 blob: 주소", "fetch로 Blob을 만들어 ClipboardItem('image/png')으로 navigator.clipboard.write 한다. Safari를 위해 Blob을 Promise로 넘긴다.", "성공 여부(bool)", "지원하지 않는 브라우저·비보안(http) 주소는 false → '복사하지 못했습니다'"],
             ["JS-001", "덱 일람 그리기 (deckImage)", "카드 이름, 카드별 이미지 주소 목록, 에너지, 에너지 모양", "1) 카드 이미지를 CORS로 받는다. 실패하거나 10초 안에 오지 않으면 다음 주소로 넘어간다. 같은 카드는 한 번만 받는다.\n2) 캔버스에 제목, 에너지, 카드 5열을 그린다.\n3) PNG로 바꿔 blob: 주소를 만든다.", "{ url, missing }", "못 받은 카드는 이름으로 대신하고 장수를 안내"],
+            ["JS-001", "QR 이미지 읽기 (watchQr)", "불러오기 창, 결과를 받을 컴포넌트", "1) 파일 선택과 붙여넣기에서 이미지를 받는다.\n2) jsQR을 처음 한 번만 내려받는다.\n3) 둘레에 흰 여백을 두고 크기를 바꿔 가며(긴 쪽 1400, 900, 2200, 600px) QR을 찾는다.\n4) 결과를 OnQrRead로 알린다. 그사이 다른 이미지를 골랐거나 창을 닫았으면 버린다.", "ok / none / image / failed와 문자열", "이미지를 외부로 보내지 않음"],
+            ["CMP-020", "덱 코드 해석 (Parse)", "QR 문자열", "DeckCode.Decode로 카드 ID와 에너지를 얻는다. 카드 ID마다 처음 나온 일러스트를 골라 덱 규칙(20장, 같은 이름 2장)대로 넣는다. 목록에 없거나 규칙에 맞지 않는 카드 수와 모르는 에너지 코드는 따로 알린다.", "ImportedDeck 또는 null", "형식이 다르거나 아는 카드가 없으면 덱 코드가 아니라고 안내"],
             ["PG-SCR-002", "덱 불러오기 (LoadDeckAsync)", "localStorage deck, deck-energies", "저장된 카드 ID마다 목록에 있으면 규칙대로 넣는다. 에너지는 코드표에 있는 것만 3개까지. 빠진 것이 있으면 정리된 덱을 다시 저장한다.", "덱, 덱 에너지", "저장소를 막은 브라우저는 빈 덱"],
             ["PG-SCR-001", "주소 읽기 (ReadUri) / 쓰기 (Navigate)", "쿼리 문자열 / CardFilter", "읽기: 쿼리 값을 CardFilter로 바꾸고 팩은 하위 값까지 펼친다. 쓰기: 조건이 바뀌면 replace로, 카드를 열면 push로 주소를 바꾼다. 팩은 맨 위 값만 적는다.", "CardFilter / 주소", "직접 바꾼 주소는 다시 읽지 않음(입력 중 검색어 보호). 다른 페이지로 갈 때도 무시"],
             ["CMP-011", "입력 지연 반영", "검색어, HP·데미지 입력", "입력할 때마다 200ms 타이머를 새로 시작하고, 멈추면 Changed를 한 번 부른다. 조건 객체가 통째로 바뀌면(초기화·뒤로 가기) 기다리던 타이머를 취소한다.", "Changed 콜백", "-"],
@@ -182,6 +187,7 @@ static string FindRoot()
             ["SCR-008", "키워드 필터 창", "팝업", "필터의 '키워드 선택'", "키워드 검색, 분류별 체크박스, 선택한 키워드, 모두 해제, 적용하고 닫기", "CMP-017"],
             ["SCR-009", "덱 일람", "팝업", "SCR-004의 '덱 일람'", "덱 카드 20장과 에너지를 담은 그림, 이미지 복사, 이미지 저장, 닫기", "CMP-019"],
             ["SCR-010", "업데이트 내역", "화면", "/updates", "버전, 날짜, 분류별 내용을 최신순으로 표시. 가장 위 버전에 '최신' 표시", "PG-SCR-003"],
+            ["SCR-011", "2차원 코드로 불러오기", "팝업", "SCR-004의 '2차원 코드로 불러오기'", "이미지 고르기(붙여넣기 가능), 찾은 카드와 에너지 미리 보기, 빠지는 카드·덱 교체 안내, 내 덱에 적용, 닫기", "CMP-020"],
         ]);
 
     string[] H = ["화면 ID", "영역", "항목명", "유형", "필수", "동작 / 설명", "비고"];
@@ -230,6 +236,7 @@ static string FindRoot()
             ["SCR-004", "내 덱", "상태 문구", "텍스트", "-", "넣기/빼기 결과, 오류(가득 참, 같은 이름 2장), 에너지 자동 추가 결과", "오류는 빨간색"],
             ["SCR-004", "내 덱", "덱 칸(20칸)", "그리드", "-", "포켓몬 → ex → 트레이너스, 이름순. 누르면 1장 빼기. 빈 칸은 점선", ""],
             ["SCR-004", "내 덱", "모두 빼기", "링크 버튼", "-", "확인 창 후 덱 비우기", ""],
+            ["SCR-004", "내 덱", "2차원 코드로 불러오기", "링크 버튼", "-", "SCR-011 열기. 덱이 비어 있어도 활성", ""],
             ["SCR-004", "덱 에너지", "에너지 칩(8종)", "토글 버튼", "Y", "1~3종류 선택. 3종류면 나머지 비활성. 포켓몬을 넣으면 타입 에너지 자동 켜짐", ""],
             ["SCR-004", "덱 에너지", "덱 조건 목록", "체크 목록", "-", "카드 20장 / 기본 포켓몬 1장 이상 / 덱 에너지 1~3종류. 만족 시 ✓", ""],
             ["SCR-004", "덱 에너지", "덱 일람", "버튼", "-", "조건을 모두 만족할 때만 활성. SCR-009 열기", ""],
@@ -383,7 +390,7 @@ static string FindRoot()
             ["IF-004", "카드 이미지", "외부 수신", "구글 드라이브(공유 폴더)", "사이트(브라우저)", "이미지 요청 / 화면 표시 시", "images/{언어}.json의 파일 ID로 이미지 주소 구성. 요청에 출처(Referer)를 넣지 않음"],
             ["IF-005", "사이트 데이터", "내부", "정적 호스팅", "사이트(CardCatalog 등)", "HTTP GET / 최초 접속", "data/*.json (테이블 정의서 TB-001~006)"],
             ["IF-006", "브라우저 연동", "내부(JS)", "Blazor(C#)", "window.pocketCards", "JS interop / 수시", "dialog, 스크롤, localStorage, confirm, 이미지 복사"],
-            ["IF-007", "덱 코드(QR)", "외부 송신", "사이트", "게임 앱(카메라)", "QR 이미지", "게임 덱 코드 문자열(Base64)을 QR로 전달"],
+            ["IF-007", "덱 코드(QR)", "외부 송수신", "사이트", "게임 앱", "QR 이미지", "게임 덱 코드 문자열(Base64)을 QR로 전달. 게임이 만든 QR 이미지를 읽어 덱으로 불러오기도 함"],
             ["IF-008", "주소(URL) 파라미터", "내부", "주소창/공유 링크", "카드 검색 화면", "쿼리 문자열", "검색 조건과 열어 둔 카드"],
             ["IF-009", "배포", "외부 송신", "GitHub Actions", "Cloudflare Pages / GitHub Pages", "push, 매일 05:00, 수동", "wrangler@4 pages deploy / actions/deploy-pages"],
         ]);
@@ -400,6 +407,7 @@ static string FindRoot()
             ["confirm", "message", "bool", "window.confirm", "DeckBuilder(모두 빼기)"],
             ["deckImage", "names, sources, energies, shapes", "{ url, missing }", "덱 일람 PNG를 그려 blob: 주소와 못 받은 카드 수를 반환", "DeckListDialog"],
             ["copyImage", "PNG의 data: 또는 blob: 주소", "bool", "PNG를 클립보드에 이미지로 복사. 미지원·거부 시 false", "ImageActions(QR, 덱 일람)"],
+            ["watchQr", "dialog, DotNet 참조", "-", "창이 열린 동안 고르거나 붙여 넣은 이미지의 QR을 읽어 OnQrReading, OnQrRead(status, text)로 알림", "DeckImportDialog"],
         ]);
     d.Table("IF-007 덱 코드 형식", "IF-007 게임 덱 코드 형식 (바이너리, 빅 엔디언 → Base64)",
         ["순서", "필드", "크기", "반복", "설명", "예시"],
@@ -491,6 +499,9 @@ static string FindRoot()
             ["UT-034", "REQ-030", "덱 빌드 카드 상세", "상세 버튼, 상세 창에서 넣기 2회와 빼기", "열어도 덱은 그대로, 2장에서 넣기 비활성, 빼면 1장", "같음", "통과", Today, ""],
             ["UT-035", "REQ-031", "키워드 분류", "K010, K129, K130 검색", "5종(이븐곰, 가라르산호르곤, 날뛰는우레, 아말도, 지라치) / 악식킹, 우렁찬꼬리 / 비버니, 네이티오", "같음", "통과", Today, "전체 카드에서 규칙과 저장 결과 차이 0"],
             ["UT-036", "REQ-032", "업데이트 내역·버전", "메뉴에서 열기, 주소로 바로 열기, 너비 390px", "최신순, 바닥글 버전과 일치, 가로 스크롤 없음", "같음", "통과", Today, ""],
+            ["UT-037", "REQ-033", "QR 만들기 → 불러오기", "20장 덱의 QR을 만들어 다른 덱에서 불러오기", "카드와 에너지가 원래 덱과 같음", "같음", "통과", Today, "적용 전에는 덱이 바뀌지 않음"],
+            ["UT-038", "REQ-033", "게임 덱 코드 읽기", "인계 예시 코드의 QR을 스크린샷·JPG·작은 캡처·기울어진 큰 사진 크기로 읽기, 붙여넣기", "20장, 초 에너지", "같음. 여백 없이 자른 QR을 어두운 배경에 붙인 그림은 읽지 못함", "통과", Today, "합성한 그림. 게임 화면의 실제 스크린샷은 사용자 확인 필요"],
+            ["UT-039", "REQ-033", "잘못된 이미지", "다른 QR, 잘린 코드, QR 없는 그림, 이미지가 아닌 파일, 없는 카드·모르는 에너지, jsQR 차단", "이유를 안내하고 덱은 그대로", "같음", "통과", Today, "차단을 풀면 다시 읽힘"],
         ]);
     d.Note("테스트 결과", "수행일 '-'은 이번 문서 작성 이전 작업에서 수행한 항목입니다(정확한 일자 기록 없음). '결함'은 발견 후 조치한 항목입니다.");
     d.Save(Path.Combine(outDir, "06_단위테스트결과서.xlsx"));
@@ -590,7 +601,7 @@ sealed class Doc
     {
         Table("개정 이력", "개정 이력", ["버전", "일자", "변경 내용", "작성"], [10, 14, 70, 26],
             [["v1.0", "2026-12-26", "최초 작성 (현재 코드 기준 역작성)", "Claude Code"], ["v1.1", "2026-12-26", "정식 배포(3653fb5) 반영: 상태를 완료(배포)로 변경. 배포 캐시 대책(8e22fd6: css·js 주소 버전, Cloudflare 브라우저 캐시 TTL) 추가", "Claude Code"],
-            [DocVersion, DocDate, "사이트 버전 1.0.0.2 반영: 키워드 팝업, 필터 초기화, 기술 에너지(개수) 필터, 덱 일람, 덱 빌드의 카드 상세, 키워드 분류 변경, 버전 관리와 업데이트 내역 화면 추가. 버전별 업데이트 내역 문서 신설", "Claude Code"]]);
+            [DocVersion, DocDate, "사이트 버전 1.0.0.2 반영: 키워드 팝업, 필터 초기화, 기술 에너지(개수) 필터, 덱 일람, 덱 빌드의 카드 상세, 키워드 분류 변경, 2차원 코드로 덱 불러오기, 버전 관리와 업데이트 내역 화면 추가. 버전별 업데이트 내역 문서 신설", "Claude Code"]]);
     }
 
     public void Note(string? sheet, string text) => _notes.Add((sheet ?? "") + "\u0001" + text);

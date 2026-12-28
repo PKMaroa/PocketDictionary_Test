@@ -91,6 +91,7 @@ else
                 }
             </ol>
             <div class="deck-actions">
+                <button type="button" class="link" aria-haspopup="dialog" @onclick="() => _importOpen = true">2차원 코드로 불러오기</button>
                 <button type="button" class="link" disabled="@(_deck.Count == 0)" @onclick="ClearAsync">모두 빼기</button>
             </div>
 
@@ -143,6 +144,8 @@ else
 
     @if (_listOpen) { <DeckListDialog Cards="_deck.Sorted(Texts.Name).ToList()" Energies="DeckCode.EnergyCodes.Select(e => e.Element).Where(_energies.Contains).ToList()" OnClose="() => _listOpen = false" /> }
 
+    @if (_importOpen) { <DeckImportDialog HasDeck="_deck.Count > 0 || _energies.Count > 0" OnApply="ImportAsync" OnClose="() => _importOpen = false" /> }
+
     @if (_detail is not null)
     {
         <CardDialog Card="_detail" Previous="Neighbor(-1)" Next="Neighbor(1)" OnNavigate="card => _detail = card" OnClose="() => _detail = null">
@@ -170,7 +173,7 @@ else
     private List<Card> _results = [];
     private int _visible = PageSize;
     private string _message = "";
-    private bool _messageIsError, _loaded, _loadFailed, _helpOpen, _listOpen;
+    private bool _messageIsError, _loaded, _loadFailed, _helpOpen, _listOpen, _importOpen;
 
     // 상세 창에 연 카드와, 이전/다음으로 넘길 목록(카드 목록 또는 덱).
     private Card? _detail;
@@ -302,6 +305,17 @@ else
         if (!await JS.InvokeAsync<bool>("pocketCards.confirm", "덱의 카드를 모두 뺄까요?")) return;
         _deck.Clear();
         Show("덱을 비웠습니다.");
+        await SaveAsync();
+    }
+
+    // 2차원 코드에서 읽은 덱으로 바꿉니다. 에너지도 코드에 든 것만 남깁니다.
+    private async Task ImportAsync(DeckImportDialog.ImportedDeck imported)
+    {
+        _deck.Clear();
+        _energies.Clear();
+        foreach (var card in imported.Cards) _deck.Add(card);
+        _energies.UnionWith(imported.Energies);
+        Show($"2차원 코드에서 카드 {_deck.Count}장을 불러왔습니다.");
         await SaveAsync();
     }
 

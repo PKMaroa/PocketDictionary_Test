@@ -56,8 +56,12 @@ public static class DeckCode
         }
     }
 
-    /// <summary>게임 코드 문자열을 읽습니다. 카드는 "PK_022330" 같은 카드 ID로 돌려줍니다. 형식이 틀리면 FormatException입니다.</summary>
-    public static (List<string> CardIds, List<string> Energies) Decode(string text)
+    /// <param name="CardIds">"PK_022330" 같은 카드 ID. 같은 카드 2장이면 두 번 들어 있습니다.</param>
+    /// <param name="UnknownEnergies"><see cref="EnergyCodes"/>에 없는 에너지 코드.</param>
+    public sealed record Content(List<string> CardIds, List<string> Energies, List<byte> UnknownEnergies);
+
+    /// <summary>게임 코드 문자열을 읽습니다. 형식이 틀리면 FormatException입니다.</summary>
+    public static Content Decode(string text)
     {
         var bytes = Convert.FromBase64String(text.Trim());
         var position = 0;
@@ -69,13 +73,15 @@ public static class DeckCode
         for (var i = 0; i < pokemonCount; i++) cardIds.Add($"PK_{ReadU24():D6}");
         var energyCount = ReadU8();
         var energies = new List<string>();
+        var unknown = new List<byte>();
         for (var i = 0; i < energyCount; i++)
         {
             var code = ReadU8();
-            energies.Add(EnergyCodes.FirstOrDefault(e => e.Code == code).Element ?? throw new FormatException($"알 수 없는 에너지 코드: {code}"));
+            if (EnergyCodes.FirstOrDefault(e => e.Code == code).Element is { } element) energies.Add(element);
+            else unknown.Add(code);
         }
         if (position != bytes.Length) throw new FormatException("덱 코드 뒤에 남는 데이터가 있습니다.");
-        return (cardIds, energies);
+        return new Content(cardIds, energies, unknown);
 
         byte ReadU8() => position < bytes.Length ? bytes[position++] : throw new FormatException("덱 코드가 중간에 끝났습니다.");
         int ReadU24() => (ReadU8() << 16) | (ReadU8() << 8) | ReadU8();
