@@ -66,8 +66,22 @@
     "id": "K010",
     "category": "공격",
     "name": "즉시 기절",
-    "pattern": "is Knocked Out\\.|Knock Out (your|the)|discard your opponent's Active|remaining HP is now|Halve",
-    "count": 9
+    "pattern": "is Knocked Out\\.|Knock Out (your|the)",
+    "count": 5
+  },
+  {
+    "id": "K129",
+    "category": "공격",
+    "name": "필드 트래쉬",
+    "pattern": "[Dd]iscard your opponent's Active Pokémon\\.",
+    "count": 2
+  },
+  {
+    "id": "K130",
+    "category": "공격",
+    "name": "HP 조작",
+    "pattern": "remaining HP is now|Halve",
+    "count": 2
   },
   {
     "id": "K011",

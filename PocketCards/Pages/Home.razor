@@ -29,16 +29,12 @@ else
 {
     <div class="layout">
         <search class="sidebar">
-            <CardFilterPanel Filter="_filter" Changed="Changed" />
+            <CardFilterPanel Filter="_filter" Changed="Changed" Reset="Reset" />
         </search>
 
         <section class="results" aria-label="조회 결과">
             <div class="summary">
                 <p role="status"><strong>@_results.Count.ToString("N0")</strong>장</p>
-                @if (!_filter.IsEmpty)
-                {
-                    <button type="button" class="link" @onclick="Reset">조건 초기화</button>
-                }
                 <FilterSelect Label="정렬" EmptyText="최신순" Options="CardFilter.SortOptions" Value="@_filter.Sort" ValueChanged="v => { _filter.Sort = v; Changed(); }" />
                 <button type="button" class="help-button" aria-label="사용 방법" title="사용 방법" aria-haspopup="dialog" @onclick="() => _helpOpen = true">?</button>
             </div>
@@ -49,7 +45,7 @@ else
 
             @if (_results.Count == 0)
             {
-                <p class="message">조건에 맞는 카드가 없습니다. 이름을 짧게 줄이거나 조건을 초기화해 보세요.</p>
+                <p class="message">조건에 맞는 카드가 없습니다. 이름을 짧게 줄이거나 필터를 초기화해 보세요.</p>
             }
             else
             {
@@ -126,6 +122,7 @@ else
             Query = query["q"] ?? "", Packs = Catalog.Options.ExpandPacks(Values("pack")), Types = Values("type"),
             Elements = Values("element"), Stages = Values("stage"), Rarities = Values("rarity"),
             Keywords = Values("keyword"), Retreats = Values("retreat"), Abilities = Values("ability"),
+            CostTotals = Values("costtotal"),
             Costs = Values("cost").Select(c => EnergyCost.Format(EnergyCost.Parse(c))).Where(c => c.Length > 0).Distinct().ToArray(),
             HpMin = Number("hpmin"), HpMax = Number("hpmax"), DamageMin = Number("dmgmin"), DamageMax = Number("dmgmax"), Sort = query["sort"] ?? "",
         };
@@ -176,7 +173,7 @@ else
             ["q"] = Value(_filter.Query), ["pack"] = Joined(Catalog.Options.TopPacks(_filter.Packs)),
             ["type"] = Joined(_filter.Types), ["element"] = Joined(_filter.Elements), ["stage"] = Joined(_filter.Stages),
             ["rarity"] = Joined(_filter.Rarities), ["keyword"] = Joined(_filter.Keywords),
-            ["retreat"] = Joined(_filter.Retreats), ["ability"] = Joined(_filter.Abilities), ["cost"] = _filter.Costs.Count == 0 ? null : string.Join(',', _filter.Costs), ["hpmin"] = _filter.HpMin, ["hpmax"] = _filter.HpMax,
+            ["retreat"] = Joined(_filter.Retreats), ["ability"] = Joined(_filter.Abilities), ["cost"] = _filter.Costs.Count == 0 ? null : string.Join(',', _filter.Costs), ["costtotal"] = Joined(_filter.CostTotals), ["hpmin"] = _filter.HpMin, ["hpmax"] = _filter.HpMax,
             ["dmgmin"] = _filter.DamageMin, ["dmgmax"] = _filter.DamageMax,
             ["sort"] = Value(_filter.Sort), ["card"] = card?.Id,
         });

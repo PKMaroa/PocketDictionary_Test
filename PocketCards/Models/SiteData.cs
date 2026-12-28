@@ -33,10 +33,16 @@ public sealed record PrintDto(string Set, int Number, string CardId, string Rari
 /// <summary>sets.json (pokemon-tcg-pocket-database 원본 형식)</summary>
 public sealed record SetDto(string Code, string ReleaseDate, Dictionary<string, string> Name, string[]? Packs);
 
+/// <summary>updates.json: 버전 하나의 업데이트 내역. 직접 적는 파일이며, 사이트와 산출물(DocGen)이 함께 씁니다.</summary>
+public sealed record UpdateDto(string Version, string Date, UpdateSectionDto[] Sections);
+
+public sealed record UpdateSectionDto(string Title, string[] Items);
+
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
     DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
 [JsonSerializable(typeof(List<CardDto>))]
 [JsonSerializable(typeof(List<PrintDto>))]
+[JsonSerializable(typeof(List<UpdateDto>))]
 [JsonSerializable(typeof(List<KeywordDto>))]
 [JsonSerializable(typeof(Dictionary<string, CardTextDto>))]
 [JsonSerializable(typeof(Dictionary<string, List<SetDto>>))]

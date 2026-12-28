@@ -13,10 +13,10 @@
         <button type="button" class="btn filter-toggle" aria-expanded="@(_open ? "true" : "false")" aria-controls="@_filtersId" @onclick="() => _open = !_open">
             필터 @if (Filter.ActiveCount > 0) { <b>@Filter.ActiveCount</b> }
         </button>
+        <button type="button" class="btn filter-reset" title="검색어와 모든 필터를 지웁니다" disabled="@Filter.IsEmpty" @onclick="Reset"><span>필터 </span>초기화</button>
     </div>
     <div id="@_filtersId" class="filters @(_open ? "open" : null)">
-        <FilterMultiSelect Label="키워드" Options="Options.Keywords" Group="Options.KeywordGroup" SearchText="키워드 검색"
-                           Selected="Filter.Keywords" SelectedChanged="v => { Filter.Keywords = v; return Notify(); }" />
+        <KeywordFilter Options="Options.Keywords" Group="Options.KeywordGroup" Selected="Filter.Keywords" SelectedChanged="v => { Filter.Keywords = v; return Notify(); }" />
         <FilterMultiSelect Label="타입" Options="Labels.Elements" ShowElementIcon="true" Selected="Filter.Elements" SelectedChanged="v => { Filter.Elements = v; return Notify(); }" />
         <FilterMultiSelect Label="팩" Options="Options.Packs" Parent="Options.PackParent" Selected="Filter.Packs" SelectedChanged="v => { Filter.Packs = v; return Notify(); }" />
         <FilterMultiSelect Label="레어도" Options="Labels.Rarities" Selected="Filter.Rarities" SelectedChanged="v => { Filter.Rarities = v; return Notify(); }" />
@@ -46,6 +46,7 @@
             <FilterMultiSelect Label="후퇴 에너지" Options="Options.Retreats" Selected="Filter.Retreats" SelectedChanged="v => { Filter.Retreats = v; return Notify(); }" />
             <FilterMultiSelect Label="특성" Options="Labels.Abilities" Selected="Filter.Abilities" SelectedChanged="v => { Filter.Abilities = v; return Notify(); }" />
         </div>
+        <FilterMultiSelect Label="기술 에너지(개수)" Options="EnergyCost.Totals" Selected="Filter.CostTotals" SelectedChanged="v => { Filter.CostTotals = v; return Notify(); }" />
         <EnergyCostFilter Selected="Filter.Costs" SelectedChanged="v => { Filter.Costs = v; return Notify(); }" />
     </div>
 </div>
@@ -61,6 +62,9 @@
 
     /// <summary>조건이 바뀐 뒤 부릅니다. 글자 입력은 잠깐 멈췄을 때 한 번만 부릅니다.</summary>
     [Parameter] public EventCallback Changed { get; set; }
+
+    /// <summary>필터 초기화를 눌렀을 때 부릅니다. 새 조건으로 바꾸는 일은 페이지가 합니다.</summary>
+    [Parameter, EditorRequired] public EventCallback Reset { get; set; }
 
     /// <summary>true면 넓은 화면에서도 필터를 접어 두고 "필터" 단추로 펼칩니다.</summary>
     [Parameter] public bool Collapsible { get; set; }

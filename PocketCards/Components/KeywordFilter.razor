@@ -1,0 +1,116 @@
+@inject IJSRuntime JS
+
+@* 효과 키워드로 거르는 조건. 창에서 고른 내용은 창을 닫을 때 한 번에 적용합니다. *@
+<div class="field keyword-field" role="group" aria-label="키워드">
+    <span>키워드</span>
+    <button type="button" class="link" disabled="@(Selected.Count == 0)" @onclick="() => Change([])">선택 해제</button>
+    <button type="button" class="btn" aria-haspopup="dialog" @onclick="Open">@(Selected.Count == 0 ? "키워드 선택" : "키워드 추가 / 빼기")</button>
+    @if (Selected.Count > 0)
+    {
+        <ul class="keyword-picked" aria-label="적용한 키워드">
+            @foreach (var (id, name) in Options.Where(o => Selected.Contains(o.Code)))
+            {
+                <li @key="id">@name<button type="button" class="remove" aria-label="@name 빼기" @onclick="() => Change(Selected.Where(s => s != id))">×</button></li>
+            }
+        </ul>
+    }
+
+    <dialog @ref="_dialog" class="card-dialog keyword-dialog" aria-labelledby="keyword-title" @onclose="Commit" @onclick="Close">
+        @if (_open)
+        {
+            <div class="keyword-panel" @onclick:stopPropagation="true">
+                <header>
+                    <h2 id="keyword-title" tabindex="-1" autofocus>키워드 필터</h2>
+                    <p>고른 키워드 중 하나라도 있는 카드를 모두 찾습니다.</p>
+                    <input type="search" placeholder="키워드 검색" aria-label="키워드 검색" autocomplete="off" data-focus @bind="_query" @bind:event="oninput" />
+                </header>
+
+                <div class="keyword-options">
+                    @foreach (var group in Found())
+                    {
+                        <fieldset @key="group.Key">
+                            <legend>@group.Key</legend>
+                            @foreach (var (id, name) in group)
+                            {
+                                <label @key="id"><input type="checkbox" value="@id" checked="@_draft.Contains(id)" @onchange="() => Toggle(id)" />@name</label>
+                            }
+                        </fieldset>
+                    }
+                    @if (!Found().Any()) { <p class="note">검색 결과가 없습니다.</p> }
+                </div>
+
+                @* 고를 때 목록이 밀리지 않도록 고른 키워드는 아래쪽에 모읍니다. *@
+                <div class="keyword-foot">
+                    <h3>선택한 키워드 <b>@_draft.Count</b></h3>
+                    @if (_draft.Count > 0)
+                    {
+                        <ul class="keyword-picked" aria-label="선택한 키워드">
+                            @foreach (var (id, name) in Options.Where(o => _draft.Contains(o.Code)))
+                            {
+                                <li @key="id">@name<button type="button" class="remove" aria-label="@name 빼기" @onclick="() => _draft.Remove(id)">×</button></li>
+                            }
+                        </ul>
+                    }
+                    <div class="keyword-actions">
+                        <button type="button" class="btn" disabled="@(_draft.Count == 0)" @onclick="() => _draft.Clear()">모두 해제</button>
+                        <button type="button" class="btn primary" @onclick="Close">적용하고 닫기</button>
+                    </div>
+                </div>
+            </div>
+        }
+    </dialog>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public required IReadOnlyList<(string Code, string Name)> Options { get; set; }
+
+    /// <summary>키워드 ID의 분류 이름.</summary>
+    [Parameter, EditorRequired] public required Func<string, string> Group { get; set; }
+
+    [Parameter, EditorRequired] public required IReadOnlySet<string> Selected { get; set; }
+    [Parameter] public EventCallback<IReadOnlySet<string>> SelectedChanged { get; set; }
+
+    private ElementReference _dialog;
+    private HashSet<string> _draft = [];
+    private string _query = "";
+    private bool _open, _show;
+
+    private void Open()
+    {
+        _draft = [.. Selected];
+        _query = "";
+        _open = _show = true;
+    }
+
+    // 키워드가 많아 창을 열 때만 목록을 그리므로, 다 그린 뒤에 창을 띄웁니다.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!_show) return;
+        _show = false;
+        await JS.InvokeVoidAsync("pocketCards.showDialog", _dialog);
+    }
+
+    private IEnumerable<IGrouping<string, (string Code, string Name)>> Found()
+    {
+        var query = CardFilter.Normalize(_query);
+        return Options.Where(o => Matches(o.Name) || Matches(Group(o.Code))).GroupBy(o => Group(o.Code));
+
+        bool Matches(string text) => CardFilter.Normalize(text).Contains(query, StringComparison.Ordinal);
+    }
+
+    private void Toggle(string id)
+    {
+        if (!_draft.Remove(id)) _draft.Add(id);
+    }
+
+    private async Task Close() => await JS.InvokeVoidAsync("pocketCards.closeDialog", _dialog);
+
+    // 적용 버튼, Esc 키, 바깥쪽 클릭 모두 dialog의 close 이벤트로 옵니다.
+    private Task Commit()
+    {
+        _open = false;
+        return _draft.SetEquals(Selected) ? Task.CompletedTask : Change(_draft);
+    }
+
+    private Task Change(IEnumerable<string> next) => SelectedChanged.InvokeAsync(next.ToHashSet());
+}

@@ -92,6 +92,7 @@
             @if (_others.Count + _sameName.Count + _related.Count == 0) { <p class="note">이름이 같거나 관련된 카드가 없습니다.</p> }
         </div>
         <div class="card-actions">
+            @Actions
             <button type="button" class="btn" disabled="@(Previous is null)" @onclick="() => Go(Previous)">이전</button>
             <button type="button" class="btn" disabled="@(Next is null)" @onclick="() => Go(Next)">다음</button>
             <button type="button" class="btn primary" @onclick="Dismiss">닫기</button>
@@ -105,6 +106,9 @@
     [Parameter] public Card? Next { get; set; }
     [Parameter] public EventCallback<Card> OnNavigate { get; set; }
     [Parameter] public EventCallback OnClose { get; set; }
+
+    /// <summary>아래쪽 버튼 위에 더 넣을 내용. 덱 빌드에서 덱에 넣고 빼는 버튼을 넣습니다.</summary>
+    [Parameter] public RenderFragment? Actions { get; set; }
 
     private ElementReference _dialog;
     private IReadOnlyList<(Card Card, string Note)> _others = [], _sameName = [], _related = [];

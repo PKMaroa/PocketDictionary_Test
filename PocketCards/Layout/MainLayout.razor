@@ -6,6 +6,7 @@
     <nav class="main-nav" aria-label="주 메뉴">
         <NavLink href="" Match="NavLinkMatch.All">카드 검색</NavLink>
         <NavLink href="deck">덱 빌드</NavLink>
+        <NavLink href="updates">업데이트 내역</NavLink>
     </nav>
     <SectionOutlet SectionName="@TopbarEnd" />
 </header>
@@ -19,9 +20,13 @@
         <a href="https://github.com/Vociferix/ptcgp-data">ptcgp-data</a> (MIT) ·
         <a href="https://github.com/tcgdex/cards-database">TCGdex</a> (MIT)
     </p>
+    <p>버전 @Version</p>
 </footer>
 
 @code {
     /// <summary>상단 바 오른쪽 끝 자리의 이름. 페이지에서 &lt;SectionContent SectionName="@@MainLayout.TopbarEnd"&gt;로 채웁니다.</summary>
     public const string TopbarEnd = "topbar-end";
+
+    // PocketCards.csproj의 <Version> 값입니다.
+    private static readonly string? Version = typeof(MainLayout).Assembly.GetName().Version?.ToString();
 }

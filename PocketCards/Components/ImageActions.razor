@@ -1,0 +1,33 @@
+@inject IJSRuntime JS
+
+@* 만들어 낸 PNG를 클립보드에 복사하거나 파일로 저장하는 버튼. *@
+<div class="image-actions">
+    <button type="button" class="btn" @onclick="CopyAsync">@CopyLabel</button>
+    <a class="btn" href="@Url" download="@FileName">이미지 저장</a>
+</div>
+
+@code {
+    /// <summary>PNG 이미지의 data: 또는 blob: 주소.</summary>
+    [Parameter, EditorRequired] public required string Url { get; set; }
+    [Parameter, EditorRequired] public required string FileName { get; set; }
+
+    private string? _shown;
+    private bool? _copied;
+
+    /// <summary>null: 아직 누르지 않음, true: 복사함, false: 브라우저가 막음.</summary>
+    private string CopyLabel => _copied switch
+    {
+        true => "복사했습니다",
+        false => "복사하지 못했습니다",
+        null => "이미지 복사",
+    };
+
+    protected override void OnParametersSet()
+    {
+        if (_shown != Url) _copied = null;
+        _shown = Url;
+    }
+
+    // 브라우저가 이미지 복사를 막으면(오래된 브라우저, http 주소 등) 실패로 알리고 "이미지 저장"을 쓰게 합니다.
+    private async Task CopyAsync() => _copied = await JS.InvokeAsync<bool>("pocketCards.copyImage", Url);
+}

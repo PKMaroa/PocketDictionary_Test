@@ -1,5 +1,10 @@
 window.pocketCards = {
-    showDialog: dialog => { if (dialog && !dialog.open) dialog.showModal(); },
+    // 터치 화면에서는 키보드가 창을 가리므로 마우스를 쓸 때만 검색창(data-focus)에 바로 입력하게 합니다.
+    showDialog: dialog => {
+        if (!dialog || dialog.open) return;
+        dialog.showModal();
+        if (matchMedia('(hover: hover)').matches) dialog.querySelector('[data-focus]')?.focus();
+    },
     closeDialog: dialog => dialog?.close(),
     scrollToTop: element => element?.scrollTo(0, 0),
     // 좁은 화면에서는 필터가 카드 위에 있어, 올리면 고르던 필터가 움직이므로 그대로 둡니다.
@@ -8,7 +13,85 @@ window.pocketCards = {
     load: key => { try { return localStorage.getItem(key); } catch { return null; } },
     save: (key, value) => { try { localStorage.setItem(key, value); } catch { } },
     confirm: message => window.confirm(message),
-    // data: 주소의 PNG를 클립보드에 이미지로 넣습니다. Safari는 클릭 직후에 write를 불러야 하므로 Blob은 Promise로 넘깁니다.
+    // 덱 일람 그림을 그려 blob: 주소와, 불러오지 못한 카드 그림 수를 돌려줍니다. sources는 카드마다 차례로 시도할 그림 주소입니다.
+    deckImage: async (names, sources, energies, shapes) => {
+        const cols = 5, cardW = 280, cardH = Math.round(cardW * 512 / 367), gap = 16, pad = 36, head = 104, foot = 64;
+        const rows = Math.ceil(names.length / cols);
+        const canvas = document.createElement('canvas');
+        canvas.width = pad * 2 + cols * cardW + (cols - 1) * gap;
+        canvas.height = head + rows * cardH + (rows - 1) * gap + foot;
+        const g = canvas.getContext('2d');
+        const font = (weight, size) => `${weight} ${size}px "Pretendard Variable", "Malgun Gothic", sans-serif`;
+        const text = (value, x, y, color, align = 'left', width) => { g.fillStyle = color; g.textAlign = align; g.fillText(value, x, y, width); };
+        const box = (x, y) => { g.beginPath(); g.roundRect(x, y, cardW, cardH, cardW * .045); };
+
+        // 캔버스에 그린 뒤 파일로 뽑으려면 CORS로 받아야 합니다. 응답이 없으면 다음 주소로 넘어갑니다.
+        const load = url => new Promise((resolve, reject) => {
+            const image = new Image();
+            const timer = setTimeout(() => { image.src = ''; reject(); }, 10000);
+            image.crossOrigin = 'anonymous';
+            image.referrerPolicy = 'no-referrer';
+            image.onload = () => { clearTimeout(timer); resolve(image); };
+            image.onerror = () => { clearTimeout(timer); reject(); };
+            image.src = url;
+        });
+        const loadFirst = async urls => { for (const url of urls) try { return await load(url); } catch { } return null; };
+        // 같은 카드 2장은 한 번만 받습니다.
+        const loading = new Map();
+        const images = await Promise.all(sources.map(urls => {
+            if (!loading.has(urls[0])) loading.set(urls[0], loadFirst(urls));
+            return loading.get(urls[0]);
+        }));
+        await document.fonts.load(font(700, 24), `덱 일람 포켓 카드 사전${names.join('')}`).catch(() => { });
+
+        g.fillStyle = '#f5f6f8';
+        g.fillRect(0, 0, canvas.width, canvas.height);
+        g.textBaseline = 'middle';
+        g.font = font(800, 40);
+        text('덱 일람', pad, head / 2, '#15171c');
+
+        // 덱 에너지는 오른쪽 위에 둡니다. 색은 화면과 같은 CSS 값을 씁니다.
+        const probe = document.body.appendChild(document.createElement('span'));
+        const size = 48;
+        energies.forEach((energy, i) => {
+            const x = canvas.width - pad - (energies.length - i) * (size + 12) + 12, y = (head - size) / 2;
+            probe.className = energy;
+            g.fillStyle = getComputedStyle(probe).getPropertyValue('--element');
+            g.beginPath();
+            g.arc(x + size / 2, y + size / 2, size / 2, 0, Math.PI * 2);
+            g.fill();
+            g.save();
+            g.translate(x + size * .17, y + size * .17);
+            g.scale(size * .66 / 24, size * .66 / 24);
+            g.fillStyle = '#fff';
+            g.fill(new Path2D(shapes[i]), 'evenodd');
+            g.restore();
+        });
+        probe.remove();
+
+        images.forEach((image, i) => {
+            const x = pad + i % cols * (cardW + gap), y = head + Math.floor(i / cols) * (cardH + gap);
+            g.save();
+            box(x, y);
+            if (image) {
+                g.clip();
+                g.drawImage(image, x, y, cardW, cardH);
+            } else {
+                g.fillStyle = '#e2e5ea';
+                g.fill();
+                g.font = font(700, 24);
+                text(names[i], x + cardW / 2, y + cardH / 2, '#15171c', 'center', cardW - 24);
+            }
+            g.restore();
+        });
+        g.font = font(600, 22);
+        text('포켓 카드 사전', canvas.width - pad, canvas.height - foot / 2, '#626873', 'right');
+
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+        if (!blob) throw new Error('PNG를 만들지 못했습니다.');
+        return { url: URL.createObjectURL(blob), missing: images.filter(image => !image).length };
+    },
+    // data:나 blob: 주소의 PNG를 클립보드에 이미지로 넣습니다. Safari는 클릭 직후에 write를 불러야 하므로 Blob은 Promise로 넘깁니다.
     copyImage: async dataUrl => {
         try {
             if (!navigator.clipboard?.write || typeof ClipboardItem === 'undefined') return false;
@@ -50,10 +133,6 @@ window.pocketCards = {
         open = e.newState === 'open' ? e.target : open === e.target ? null : open;
         chooseSide();
         place();
-    }, true);
-    // 터치 화면에서는 키보드가 목록을 가리므로 마우스를 쓸 때만 검색창에 바로 입력하게 합니다.
-    document.addEventListener('toggle', e => {
-        if (e.newState === 'open' && matchMedia('(hover: hover)').matches) e.target.querySelector?.('.combo-search input')?.focus();
     }, true);
     addEventListener('scroll', place, true);
     addEventListener('resize', () => { chooseSide(); place(); });

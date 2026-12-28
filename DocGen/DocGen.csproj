@@ -11,4 +11,8 @@
     <PackageReference Include="ClosedXML" Version="0.105.1" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Compile Include="..\PocketCards\Models\SiteData.cs" Link="SiteData.cs" />
+  </ItemGroup>
+
 </Project>

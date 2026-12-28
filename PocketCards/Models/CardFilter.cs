@@ -19,6 +19,8 @@ public sealed class CardFilter
     public IReadOnlySet<string> Abilities { get; set; } = None;
     /// <summary>기술 에너지 조건(<see cref="EnergyCost"/> 형식). 하나라도 맞는 기술이 있으면 됩니다.</summary>
     public IReadOnlyList<string> Costs { get; set; } = [];
+    /// <summary>기술에 필요한 에너지의 전체 개수(<see cref="EnergyCost.Totals"/>). Costs도 골랐으면 한 기술이 둘 다 맞아야 합니다.</summary>
+    public IReadOnlySet<string> CostTotals { get; set; } = None;
     public int? HpMin { get; set; }
     public int? HpMax { get; set; }
     /// <summary>카드의 가장 작은 기술 데미지가 이 값 이상이어야 합니다.</summary>
@@ -36,7 +38,7 @@ public sealed class CardFilter
     private bool SortsByDetails => Sort is "hp" or "hplow" or "dmg" or "dmglow";
 
     /// <summary>값을 고른 항목 수.</summary>
-    public int ActiveCount => new[] { Packs, Types, Elements, Stages, Rarities, Keywords, Retreats, Abilities }.Count(s => s.Count > 0)
+    public int ActiveCount => new[] { Packs, Types, Elements, Stages, Rarities, Keywords, Retreats, Abilities, CostTotals }.Count(s => s.Count > 0)
         + (HasHp ? 1 : 0) + (HasDamage ? 1 : 0) + (Costs.Count > 0 ? 1 : 0);
 
     private bool HasHp => HpMin is not null || HpMax is not null;
@@ -45,7 +47,7 @@ public sealed class CardFilter
     public bool IsEmpty => string.IsNullOrWhiteSpace(Query) && ActiveCount == 0;
 
     /// <summary>상세 정보가 있어야만 판단할 수 있는 조건을 쓰고 있는지 여부.</summary>
-    private bool NeedsDetails => Types.Count + Elements.Count + Stages.Count + Keywords.Count + Retreats.Count + Abilities.Count + Costs.Count > 0 || HasHp || HasDamage || SortsByDetails;
+    private bool NeedsDetails => Types.Count + Elements.Count + Stages.Count + Keywords.Count + Retreats.Count + Abilities.Count + Costs.Count + CostTotals.Count > 0 || HasHp || HasDamage || SortsByDetails;
 
     public static string Normalize(string text) =>
         string.Concat(text.Where(c => !char.IsWhiteSpace(c))).ToLowerInvariant();
@@ -77,7 +79,9 @@ public sealed class CardFilter
             && (!HasDamage || (c.DamageRange is { } damage && damage.Min >= (DamageMin ?? 0) && damage.Max <= (DamageMax ?? int.MaxValue)))
             && (Retreats.Count == 0 || (c.Info.Type == "pokemon" && Retreats.Contains((c.Info.RetreatCost ?? 0).ToString())))
             && (Abilities.Count == 0 || (c.Info.Type == "pokemon" && Abilities.Contains(c.Info.Ability is null ? "no" : "yes")))
-            && (Costs.Count == 0 || c.Info.Attacks?.Any(a => costs.Any(p => EnergyCost.Matches(a, p))) == true)
+            && (Costs.Count + CostTotals.Count == 0 || c.Info.Attacks?.Any(a =>
+                (Costs.Count == 0 || costs.Any(p => EnergyCost.Matches(a, p)))
+                && (CostTotals.Count == 0 || CostTotals.Contains(EnergyCost.Total(a)))) == true)
             && (!SortsByDetails || c.HasDetails));
 
         // HP나 기술이 없는 카드(트레이너스 등)는 높은순이든 낮은순이든 맨 뒤에 둡니다.

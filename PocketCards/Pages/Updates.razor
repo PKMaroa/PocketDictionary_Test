@@ -1,0 +1,62 @@
+@page "/updates"
+@inject HttpClient Http
+@inject ILogger<Updates> Logger
+
+<PageTitle>업데이트 내역 - 포켓 카드 사전</PageTitle>
+
+<div class="updates">
+    <h2>업데이트 내역</h2>
+    @if (_failed)
+    {
+        <div class="message" role="alert">
+            <p>업데이트 내역을 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 시도해 주세요.</p>
+            <button type="button" class="btn primary" @onclick="LoadAsync">다시 시도</button>
+        </div>
+    }
+    else if (_updates is null)
+    {
+        <div class="message" role="status"><div class="loader" aria-hidden="true"></div><p>업데이트 내역을 불러오는 중입니다</p></div>
+    }
+    else
+    {
+        @foreach (var update in _updates)
+        {
+            <article @key="update.Version">
+                <header>
+                    <h3>@update.Version</h3>
+                    @if (update == _updates[0]) { <span class="latest">최신</span> }
+                    <time datetime="@update.Date">@update.Date</time>
+                </header>
+                <div>
+                    @foreach (var part in update.Sections)
+                    {
+                        <h4>@part.Title</h4>
+                        <ul>@foreach (var item in part.Items) { <li>@item</li> }</ul>
+                    }
+                </div>
+            </article>
+        }
+    }
+</div>
+
+@code {
+    private List<UpdateDto>? _updates;
+    private bool _failed;
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        _failed = false;
+        try
+        {
+            var updates = (await Http.GetFromJsonAsync("updates.json", SiteJsonContext.Default.ListUpdateDto))!;
+            _updates = updates.OrderByDescending(u => Version.Parse(u.Version)).ToList();
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "업데이트 내역을 불러오지 못했습니다.");
+            _failed = true;
+        }
+    }
+}

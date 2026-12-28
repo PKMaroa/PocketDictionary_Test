@@ -1,0 +1,73 @@
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+@inject CardImages Images
+@inject CardTexts Texts
+@inject ILogger<DeckListDialog> Logger
+
+@* 덱 일람: 덱의 카드를 그림 한 장(PNG)으로 만들어 보여 줍니다. 그림은 app.js의 deckImage가 그립니다. *@
+<dialog @ref="_dialog" class="card-dialog deck-list-dialog" aria-labelledby="deck-list-title" @onclose="OnClose" @onclick="Close">
+    <div class="deck-list-panel" @onclick:stopPropagation="true">
+        <h2 id="deck-list-title" class="sr-only">덱 일람</h2>
+        @if (_image is not null)
+        {
+            <img src="@_image.Url" alt="@($"덱 일람: {string.Join(", ", Cards.Select(Texts.Name))}")" />
+            @if (_image.Missing > 0) { <p class="note" role="alert">카드 그림 @(_image.Missing)장을 불러오지 못해 이름으로 대신했습니다. 잠시 뒤 다시 열어 보세요.</p> }
+            <ImageActions Url="@_image.Url" FileName="deck-list.png" />
+        }
+        else if (_failed)
+        {
+            <p class="message" role="alert">덱 일람을 만들지 못했습니다. 닫았다가 다시 열어 보세요.</p>
+        }
+        else
+        {
+            <div class="message" role="status"><div class="loader" aria-hidden="true"></div><p>덱 일람을 만드는 중입니다</p></div>
+        }
+        <button type="button" class="btn primary" @onclick="Close">닫기</button>
+    </div>
+</dialog>
+
+@code {
+    /// <summary>보여 줄 순서대로 늘어놓은 덱의 카드.</summary>
+    [Parameter, EditorRequired] public required IReadOnlyList<Card> Cards { get; set; }
+    [Parameter, EditorRequired] public required IReadOnlyList<string> Energies { get; set; }
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    /// <param name="Url">PNG의 blob: 주소. 다 쓰면 놓아 주어야 합니다.</param>
+    /// <param name="Missing">그림을 불러오지 못한 카드 수.</param>
+    private sealed record DeckImage(string Url, int Missing);
+
+    private ElementReference _dialog;
+    private DeckImage? _image;
+    private bool _failed, _disposed;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        await JS.InvokeVoidAsync("pocketCards.showDialog", _dialog);
+        try
+        {
+            _image = await JS.InvokeAsync<DeckImage>("pocketCards.deckImage",
+                Cards.Select(Texts.Name).ToArray(), Cards.Select(c => Images.Urls(c, large: false).ToArray()).ToArray(),
+                Energies.ToArray(), Energies.Select(ElementIcon.ShapeOf).ToArray());
+        }
+        catch (JSException ex)
+        {
+            Logger.LogError(ex, "덱 일람을 만들지 못했습니다.");
+            _failed = true;
+        }
+        // 그리는 동안 창을 닫았으면 바로 놓아 줍니다.
+        if (_disposed) await DisposeAsync();
+        else StateHasChanged();
+    }
+
+    private async Task Close() => await JS.InvokeVoidAsync("pocketCards.closeDialog", _dialog);
+
+    public async ValueTask DisposeAsync()
+    {
+        _disposed = true;
+        if (_image is null) return;
+        var url = _image.Url;
+        _image = null;
+        await JS.InvokeVoidAsync("URL.revokeObjectURL", url);
+    }
+}

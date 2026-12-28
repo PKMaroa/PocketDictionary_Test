@@ -5,14 +5,8 @@
         <span class="combo-text">@Summary</span>
         @if (Shown.Count > 1) { <b>@Shown.Count</b> }
     </button>
-    @* 위치는 app.js가 버튼에 맞춥니다. 닫았다 열면 검색어 없이 전체 목록부터 보여 줍니다. *@
-    <div id="@_listId" class="combo-list" popover @ontoggle="() => _query = string.Empty">
-        @if (SearchText is not null)
-        {
-            <div class="combo-search">
-                <input type="search" placeholder="@SearchText" aria-label="@SearchText" autocomplete="off" @bind="_query" @bind:event="oninput" />
-            </div>
-        }
+    @* 위치는 app.js가 버튼에 맞춥니다. *@
+    <div id="@_listId" class="combo-list" popover>
         @* 고른 것은 맨 위에 모읍니다. 트리는 모양이 바뀌지 않게 아래에도 그대로 둡니다. *@
         @if (Shown.Count > 0)
         {
@@ -21,23 +15,22 @@
                 @foreach (var option in Shown) { @Choice(option) }
             </div>
         }
-        @foreach (var (title, options) in Sections())
+        @foreach (var (value, name) in Options)
         {
-            if (title is not null) { <p @key="title" class="combo-group">@title</p> }
-            foreach (var (value, name) in options)
+            if (Parent is null)
             {
-                if (Parent is null) { @Choice((value, name)) }
-                else if (Ancestors(value).All(_expanded.Contains))
-                {
-                    var expanded = _expanded.Contains(value);
-                    <div @key="value" class="tree-row" style="--level: @Ancestors(value).Count()">
-                        @if (ChildrenOf(value).Any())
-                        {
-                            <button type="button" aria-expanded="@(expanded ? "true" : "false")" aria-label="@name @(expanded ? "접기" : "펼치기")" @onclick="() => Expand(value)">@(expanded ? "−" : "+")</button>
-                        }
-                        @Choice((value, name))
-                    </div>
-                }
+                if (!Selected.Contains(value)) { @Choice((value, name)) }
+            }
+            else if (Ancestors(value).All(_expanded.Contains))
+            {
+                var expanded = _expanded.Contains(value);
+                <div @key="value" class="tree-row" style="--level: @Ancestors(value).Count()">
+                    @if (ChildrenOf(value).Any())
+                    {
+                        <button type="button" aria-expanded="@(expanded ? "true" : "false")" aria-label="@name @(expanded ? "접기" : "펼치기")" @onclick="() => Expand(value)">@(expanded ? "−" : "+")</button>
+                    }
+                    @Choice((value, name))
+                </div>
             }
         }
         <button type="button" class="link" disabled="@(Selected.Count == 0)" @onclick="() => Change([])">선택 해제</button>
@@ -46,7 +39,6 @@
 
 @code {
     private readonly string _listId = $"list-{Guid.NewGuid():N}";
-    private string _query = "";
     private readonly HashSet<string> _expanded = [];
 
     [Parameter, EditorRequired] public required string Label { get; set; }
@@ -55,14 +47,8 @@
     [Parameter] public EventCallback<IReadOnlySet<string>> SelectedChanged { get; set; }
     [Parameter] public bool ShowElementIcon { get; set; }
 
-    /// <summary>값의 분류. 지정하면 분류마다 제목을 붙입니다.</summary>
-    [Parameter] public Func<string, string>? Group { get; set; }
-
     /// <summary>상위 값(맨 위는 null). 지정하면 +, −로 펼치는 트리가 되고, 상위 값을 고르거나 해제하면 하위 값도 모두 따라갑니다.</summary>
     [Parameter] public Func<string, string?>? Parent { get; set; }
-
-    /// <summary>지정하면 목록 위에 이 안내 글이 적힌 검색창이 생깁니다.</summary>
-    [Parameter] public string? SearchText { get; set; }
 
     private RenderFragment<(string Value, string Name)> Choice => option =>
         @<label @key="option.Value" class="@(IsPartial(option.Value) ? "partial" : null)">
@@ -95,19 +81,6 @@
     private List<(string Code, string Name)> Shown => Options.Where(o => Selected.Contains(o.Code) && !(ParentOf(o.Code) is { } parent && Selected.Contains(parent))).ToList();
 
     private string Summary => Selected.Count == 0 ? "전체" : string.Join(", ", Shown.Select(o => o.Name));
-
-    private IEnumerable<(string? Title, IEnumerable<(string Code, string Name)> Options)> Sections()
-    {
-        var query = CardFilter.Normalize(_query);
-        var found = Options.Where(o => query.Length == 0 || Matches(o.Name) || (Group is not null && Matches(Group(o.Code)))).ToList();
-        if (found.Count == 0) yield return ("검색 결과가 없습니다", []);
-        if (Parent is null) found.RemoveAll(o => Selected.Contains(o.Code));
-
-        if (Group is null) yield return (null, found);
-        else foreach (var group in found.GroupBy(o => Group(o.Code))) yield return (group.Key, group);
-
-        bool Matches(string text) => CardFilter.Normalize(text).Contains(query, StringComparison.Ordinal);
-    }
 
     private Task Toggle(string value)
     {
