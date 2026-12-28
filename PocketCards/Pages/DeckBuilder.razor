@@ -73,10 +73,6 @@ else
                 <p class="deck-total @(_deck.IsFull ? "full" : null)"><strong>@_deck.Count</strong> / @Deck.MaxCards</p>
                 <button type="button" class="help-button" aria-label="덱 빌드 사용 방법" title="사용 방법" aria-haspopup="dialog" @onclick="() => _helpOpen = true">?</button>
             </div>
-            <button type="button" class="btn primary deck-import-button" aria-haspopup="dialog" @onclick="() => _importOpen = true">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 20h2" /></svg>
-                2차원 코드로 불러오기
-            </button>
             <p class="deck-message @(_messageIsError ? "error" : null)" role="status">@_message</p>
             <ol class="deck-slots" aria-label="덱에 든 카드">
                 @foreach (var (card, index) in _deck.Sorted(Texts.Name).Select((c, i) => (c, i)))
@@ -120,6 +116,7 @@ else
                 <div class="deck-outputs">
                     <button type="button" class="btn" disabled="@(!IsDeckComplete)" aria-haspopup="dialog" @onclick="() => _listOpen = true">덱 일람</button>
                     <button type="button" class="btn primary" disabled="@(!IsDeckComplete)" aria-haspopup="dialog" @onclick="OpenQrAsync">2차원 코드 만들기</button>
+                    <button type="button" class="btn primary" aria-haspopup="dialog" @onclick="() => _importOpen = true">2차원 코드로 불러오기</button>
                 </div>
             </section>
             <ul class="deck-rules">
