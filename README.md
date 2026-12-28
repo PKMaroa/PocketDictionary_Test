@@ -41,7 +41,7 @@ Visual Studio 2022에서 `PocketCards.sln`을 열고 F5를 누릅니다. 명령�
 | TCGdex에 없는 한국어 글 | 카드 그림을 읽어 옮긴 `PocketCards/json/card-texts.ko_KR.json` |
 | 9개 언어 카드 이미지 | 구글 드라이브. `PocketCards/json/image-map.json`으로 카드와 연결 |
 | 예비 이미지(영문) | [pokemon-tcg-exchange](https://github.com/flibustier/pokemon-tcg-exchange) |
-| QR 읽기 | [jsQR](https://github.com/cozmo/jsQR) 1.4.0 (Apache-2.0), `PocketCards/wwwroot/lib/jsqr` |
+| QR 읽기 | [jsQR](https://github.com/cozmo/jsQR) 1.4.0 (Apache-2.0), `PocketCards/wwwroot/lib/jsqr`. 게임 화면의 점 모양 코드는 `js/deck-qr.js`가 네모 칸으로 바꿔 넘김 |
 
 `DataBuilder`가 이 자료를 합쳐 `PocketCards/wwwroot/data`의 JSON을 만듭니다. 직접 고치지 말고 다시 만드세요.
 

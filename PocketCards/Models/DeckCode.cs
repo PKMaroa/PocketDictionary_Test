@@ -18,7 +18,7 @@ public static class DeckCode
     public const int MaxEnergyTypes = 3;
 
     /// <summary>
-    /// 에너지 코드. 초(5)와 악(7)은 실제 게임 코드로 확인했고, 나머지는 같은 순서로 정한 것입니다.
+    /// 에너지 코드. 물(3), 초(5), 악(7)은 실제 게임 코드로 확인했고, 나머지는 같은 순서로 정한 것입니다.
     /// </summary>
     public static readonly IReadOnlyList<(string Element, byte Code)> EnergyCodes =
     [

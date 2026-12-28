@@ -1,3 +1,5 @@
+const version = new URL(document.currentScript.src).search;
+
 window.pocketCards = {
     // 터치 화면에서는 키보드가 창을 가리므로 마우스를 쓸 때만 검색창(data-focus)에 바로 입력하게 합니다.
     showDialog: dialog => {
@@ -93,44 +95,31 @@ window.pocketCards = {
     },
     // 창이 열려 있는 동안 고르거나 붙여 넣은 이미지에서 QR을 읽어 component(DeckImportDialog)에 알립니다. 이미지는 밖으로 보내지 않습니다.
     watchQr: (dialog, component) => {
-        const source = new URL('lib/jsqr/jsQR.js', document.baseURI).href;
         // QR을 읽는 스크립트는 이 창을 쓸 때만 받습니다. 실패하면 다음 이미지에서 다시 받습니다.
-        const library = () => window.jsQR ? Promise.resolve() : new Promise((resolve, reject) => {
-            const script = document.createElement('script');
-            script.src = source;
-            script.onload = resolve;
-            script.onerror = () => { script.remove(); reject(); };
-            document.head.append(script);
+        const script = path => new Promise((resolve, reject) => {
+            const element = document.createElement('script');
+            element.src = new URL(path, document.baseURI).href;
+            element.onload = resolve;
+            element.onerror = () => { element.remove(); reject(); };
+            document.head.append(element);
         });
+        const library = async () => {
+            if (!window.jsQR) await script('lib/jsqr/jsQR.js');
+            // 배포할 때 app.js 주소에 붙는 버전을 함께 써서 예전 파일이 남지 않게 합니다.
+            if (!window.readDeckQr) await script(`js/deck-qr.js${version}`);
+        };
         const open = file => new Promise((resolve, reject) => {
             const image = new Image(), url = URL.createObjectURL(file);
             image.onload = () => { URL.revokeObjectURL(url); resolve(image); };
             image.onerror = () => { URL.revokeObjectURL(url); reject(); };
             image.src = url;
         });
-        // 큰 사진과 작은 캡처를 모두 읽도록 크기를 바꿔 가며 찾습니다. 코드에 딱 맞게 자른 그림도 읽도록 둘레에 흰 여백을 둡니다.
-        const scan = image => {
-            const { naturalWidth: w, naturalHeight: h } = image, longest = Math.max(w, h);
-            for (const side of new Set([1400, 900, 2200, 600].map(s => Math.min(s, longest * 3)))) {
-                const scale = side / longest, margin = Math.round(side * .06), canvas = document.createElement('canvas');
-                canvas.width = Math.round(w * scale) + margin * 2;
-                canvas.height = Math.round(h * scale) + margin * 2;
-                const g = canvas.getContext('2d', { willReadFrequently: true });
-                g.fillStyle = '#fff';
-                g.fillRect(0, 0, canvas.width, canvas.height);
-                g.drawImage(image, margin, margin, canvas.width - margin * 2, canvas.height - margin * 2);
-                const pixels = g.getImageData(0, 0, canvas.width, canvas.height);
-                const code = jsQR(pixels.data, pixels.width, pixels.height);
-                if (code?.data) return code.data;
-            }
-            return null;
-        };
         const read = async file => {
             let image;
             try { image = await open(file); } catch { return ['image', null]; }
             if (!image.naturalWidth || !image.naturalHeight) return ['image', null];
             try { await library(); } catch { return ['failed', null]; }
-            const text = scan(image);
+            const text = readDeckQr(image);
             return text ? ['ok', text] : ['none', null];
         };
         let latest = 0;

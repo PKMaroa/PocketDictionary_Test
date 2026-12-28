@@ -130,6 +130,7 @@ static string FindRoot()
             ["MDL-008", "필터 선택지", "Model", "PocketCards/Models/FilterOptions.cs", "팩 트리, 키워드(분류), 후퇴 에너지, HP·데미지 범위. 팩 펼치기/맨 위 값만 남기기", "REQ-002, REQ-016"],
             ["MDL-009", "(주소 처리)", "Logic", "PocketCards/Pages/Home.razor ReadUri/Navigate", "쿼리 문자열 ↔ CardFilter 변환. 인터페이스 정의서의 URL 파라미터 참조", "REQ-007"],
             ["JS-001", "브라우저 연동 스크립트", "JavaScript", "PocketCards/wwwroot/js/app.js", "window.pocketCards: dialog 열기/닫기, 스크롤, localStorage 읽기/쓰기, confirm, 덱 일람 그림 그리기, 이미지 클립보드 복사, QR 이미지 읽기. 콤보 목록 위치 맞춤", "REQ-005, REQ-013, REQ-018, REQ-029"],
+            ["JS-002", "덱 QR 읽기", "JavaScript", "PocketCards/wwwroot/js/deck-qr.js", "이미지에서 덱 QR을 읽음(게임 화면의 점 모양 코드와 일반 QR). 불러오기 창에서 이미지를 고를 때만 내려받음", "REQ-033"],
             ["CFG-001", "앱 시작", "Config", "PocketCards/Program.cs", "루트 컴포넌트, HttpClient, 서비스 등록(CardCatalog, CardImages, CardTexts, IDeckStorage)", "-"],
             ["BAT-001", "데이터 생성 주 프로그램", "Batch", "DataBuilder/Program.cs", "원본 다운로드 → 병합(Merge) → 검사(Validate) → 글·키워드·지목 생성 → JSON 쓰기 → 결과 보고. 실패 시 기존 파일 유지, 종료 코드 1", "REQ-020"],
             ["BAT-002", "원본 형식", "Batch", "DataBuilder/Sources.cs", "원본 JSON 형식(NameSource, DetailSource, KeywordRule 등)과 직렬화 옵션", "REQ-020"],
@@ -158,7 +159,8 @@ static string FindRoot()
             ["SVC-005", "QR 생성 (DeckCodePng)", "덱 코드 문자열", "QRCoder로 버전 9, 오류 정정 H, 모듈당 8px PNG를 만든다.", "data:image/png;base64,…", "게임 카메라 인식 확인됨(사용자 확인)"],
             ["JS-001", "이미지 복사 (copyImage)", "data: 또는 blob: 주소", "fetch로 Blob을 만들어 ClipboardItem('image/png')으로 navigator.clipboard.write 한다. Safari를 위해 Blob을 Promise로 넘긴다.", "성공 여부(bool)", "지원하지 않는 브라우저·비보안(http) 주소는 false → '복사하지 못했습니다'"],
             ["JS-001", "덱 일람 그리기 (deckImage)", "카드 이름, 카드별 이미지 주소 목록, 에너지, 에너지 모양", "1) 카드 이미지를 CORS로 받는다. 실패하거나 10초 안에 오지 않으면 다음 주소로 넘어간다. 같은 카드는 한 번만 받는다.\n2) 캔버스에 제목, 에너지, 카드 5열을 그린다.\n3) PNG로 바꿔 blob: 주소를 만든다.", "{ url, missing }", "못 받은 카드는 이름으로 대신하고 장수를 안내"],
-            ["JS-001", "QR 이미지 읽기 (watchQr)", "불러오기 창, 결과를 받을 컴포넌트", "1) 파일 선택과 붙여넣기에서 이미지를 받는다.\n2) jsQR을 처음 한 번만 내려받는다.\n3) 둘레에 흰 여백을 두고 크기를 바꿔 가며(긴 쪽 1400, 900, 2200, 600px) QR을 찾는다.\n4) 결과를 OnQrRead로 알린다. 그사이 다른 이미지를 골랐거나 창을 닫았으면 버린다.", "ok / none / image / failed와 문자열", "이미지를 외부로 보내지 않음"],
+            ["JS-001", "QR 이미지 읽기 (watchQr)", "불러오기 창, 결과를 받을 컴포넌트", "1) 파일 선택과 붙여넣기에서 이미지를 받는다.\n2) jsQR과 deck-qr.js를 처음 한 번만 내려받는다.\n3) deck-qr.js의 readDeckQr로 QR을 읽는다.\n4) 결과를 OnQrRead로 알린다. 그사이 다른 이미지를 골랐거나 창을 닫았으면 버린다.", "ok / none / image / failed와 문자열", "이미지를 외부로 보내지 않음"],
+            ["JS-002", "점 모양 QR 읽기 (readDeckQr)", "이미지", "크기를 바꿔 가며(긴 쪽 1400, 900, 2200, 600px) 둘레에 흰 여백을 두고 다음을 시도한다.\n1) 주변 평균보다 어두운 곳을 가려낸다.\n2) 세 모서리 사각형(1:1:3:1:1)으로 코드 위치와 칸 크기를 구한다.\n3) 칸마다 가운데 다섯 곳을 보고 점이 있는지 정한다.\n4) 네모 칸 QR로 다시 그려 jsQR로 해석한다.\n5) 실패하면 원본 이미지를 jsQR로 바로 읽는다.", "QR 문자열 또는 null", "게임 화면의 코드는 점 모양이라 jsQR만으로 읽지 못함"],
             ["CMP-020", "덱 코드 해석 (Parse)", "QR 문자열", "DeckCode.Decode로 카드 ID와 에너지를 얻는다. 카드 ID마다 처음 나온 일러스트를 골라 덱 규칙(20장, 같은 이름 2장)대로 넣는다. 목록에 없거나 규칙에 맞지 않는 카드 수와 모르는 에너지 코드는 따로 알린다.", "ImportedDeck 또는 null", "형식이 다르거나 아는 카드가 없으면 덱 코드가 아니라고 안내"],
             ["PG-SCR-002", "덱 불러오기 (LoadDeckAsync)", "localStorage deck, deck-energies", "저장된 카드 ID마다 목록에 있으면 규칙대로 넣는다. 에너지는 코드표에 있는 것만 3개까지. 빠진 것이 있으면 정리된 덱을 다시 저장한다.", "덱, 덱 에너지", "저장소를 막은 브라우저는 빈 덱"],
             ["PG-SCR-001", "주소 읽기 (ReadUri) / 쓰기 (Navigate)", "쿼리 문자열 / CardFilter", "읽기: 쿼리 값을 CardFilter로 바꾸고 팩은 하위 값까지 펼친다. 쓰기: 조건이 바뀌면 replace로, 카드를 열면 push로 주소를 바꾼다. 팩은 맨 위 값만 적는다.", "CardFilter / 주소", "직접 바꾼 주소는 다시 읽지 않음(입력 중 검색어 보호). 다른 페이지로 갈 때도 무시"],
@@ -372,7 +374,7 @@ static string FindRoot()
             yield return ["정렬(sort)", c == "" ? "(빈 값)" : c, n, c == "hp" ? "예전 주소와 호환을 위해 코드 유지" : ""];
         foreach (var (c, n) in new[] { ("ko_KR", "대한민국 (한국어)"), ("en_US", "미국 (English)"), ("ja_JP", "일본 (日本語)"), ("zh_TW", "대만 (繁體中文)"), ("fr_FR", "프랑스 (Français)"), ("de_DE", "독일 (Deutsch)"), ("es_ES", "스페인 (Español)"), ("it_IT", "이탈리아 (Italiano)"), ("pt_BR", "브라질 (Português)") })
             yield return ["카드 국가(language)", c, n, c == "ko_KR" ? "기본값" : ""];
-        foreach (var (c, n, v) in new[] { ("1", "grass", "추정"), ("2", "fire", "추정"), ("3", "water", "추정"), ("4", "lightning", "추정"), ("5", "psychic", "확인됨(인계 예시)"), ("6", "fighting", "추정"), ("7", "darkness", "확인됨(사용자 샘플)"), ("8", "metal", "추정") })
+        foreach (var (c, n, v) in new[] { ("1", "grass", "추정"), ("2", "fire", "추정"), ("3", "water", "확인됨(게임 화면 샘플)"), ("4", "lightning", "추정"), ("5", "psychic", "확인됨(인계 예시)"), ("6", "fighting", "추정"), ("7", "darkness", "확인됨(사용자 샘플)"), ("8", "metal", "추정") })
             yield return ["덱 코드 에너지", c, n, v];
     }
 }
@@ -500,7 +502,8 @@ static string FindRoot()
             ["UT-035", "REQ-031", "키워드 분류", "K010, K129, K130 검색", "5종(이븐곰, 가라르산호르곤, 날뛰는우레, 아말도, 지라치) / 악식킹, 우렁찬꼬리 / 비버니, 네이티오", "같음", "통과", Today, "전체 카드에서 규칙과 저장 결과 차이 0"],
             ["UT-036", "REQ-032", "업데이트 내역·버전", "메뉴에서 열기, 주소로 바로 열기, 너비 390px", "최신순, 바닥글 버전과 일치, 가로 스크롤 없음", "같음", "통과", Today, ""],
             ["UT-037", "REQ-033", "QR 만들기 → 불러오기", "20장 덱의 QR을 만들어 다른 덱에서 불러오기", "카드와 에너지가 원래 덱과 같음", "같음", "통과", Today, "적용 전에는 덱이 바뀌지 않음"],
-            ["UT-038", "REQ-033", "게임 덱 코드 읽기", "인계 예시 코드의 QR을 스크린샷·JPG·작은 캡처·기울어진 큰 사진 크기로 읽기, 붙여넣기", "20장, 초 에너지", "같음. 여백 없이 자른 QR을 어두운 배경에 붙인 그림은 읽지 못함", "통과", Today, "합성한 그림. 게임 화면의 실제 스크린샷은 사용자 확인 필요"],
+            ["UT-038", "REQ-033", "게임 덱 코드 읽기", "인계 예시 코드의 QR을 스크린샷·JPG·작은 캡처·기울어진 큰 사진 크기로 읽기, 붙여넣기", "20장, 초 에너지", "같음. 여백 없이 자른 QR을 어두운 배경에 붙인 그림은 읽지 못함", "통과", Today, "합성한 그림"],
+            ["UT-040", "REQ-033", "게임 화면 스크린샷 읽기", "사용자가 준 게임 화면(점 모양·그라데이션·가운데 그림)의 원본, 1/4까지 축소, JPG, 자르기, 회전, 흐림 등 16가지", "20장, 물 에너지", "15가지 읽음. 심하게 흐린 그림(4px)만 읽지 못함", "통과", Today, "jsQR만으로는 18가지 전처리로도 읽지 못해 점 모양 읽기를 추가"],
             ["UT-039", "REQ-033", "잘못된 이미지", "다른 QR, 잘린 코드, QR 없는 그림, 이미지가 아닌 파일, 없는 카드·모르는 에너지, jsQR 차단", "이유를 안내하고 덱은 그대로", "같음", "통과", Today, "차단을 풀면 다시 읽힘"],
         ]);
     d.Note("테스트 결과", "수행일 '-'은 이번 문서 작성 이전 작업에서 수행한 항목입니다(정확한 일자 기록 없음). '결함'은 발견 후 조치한 항목입니다.");
