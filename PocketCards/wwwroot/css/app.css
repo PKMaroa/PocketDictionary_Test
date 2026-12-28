@@ -163,7 +163,8 @@ select:hover, .search input:hover, .keyword-panel [type=search]:hover, .range in
 .deck-remove { position: absolute; top: 4px; right: 4px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: rgb(21 23 28 / .75); color: #fff; font-weight: 700; line-height: 1; opacity: 0; transition: opacity .15s; }
 .deck-slot:hover .deck-remove, .deck-slot:focus-visible .deck-remove { opacity: 1; }
 @media (hover: none) { .deck-remove { opacity: 1; } }
-.deck-actions { display: flex; justify-content: space-between; gap: 12px; margin-top: 10px; }
+.deck-actions { display: flex; justify-content: flex-end; margin-top: 10px; }
+.deck-import-button { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 12px; }
 /* 덱 에너지와 2차원 코드 */
 .deck-code { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
 .deck-code h3 { font-size: .9375rem; font-weight: 700; }
