@@ -49,7 +49,7 @@ else
                     {
                         <li @key="card.Id">
                             <button type="button" class="tile" @onclick="() => Open(card)">
-                                <CardImage Card="card" />
+                                <CardArt Card="card" />
                                 <span class="tile-meta"><span class="set-name">@card.Set.Name</span><span>@Labels.RaritySymbol(card.Rarity)</span></span>
                             </button>
                         </li>

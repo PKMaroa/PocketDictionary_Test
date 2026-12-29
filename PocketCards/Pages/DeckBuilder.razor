@@ -46,7 +46,7 @@ else
                         <li @key="card.Id">
                             <button type="button" class="tile @(blocked ? "blocked" : null)" @onclick="() => AddAsync(card)"
                                     aria-label="@($"{Texts.Name(card)} ({card.Set.Name}): {T["덱에 넣기"]}{(copies > 0 ? $", {T["덱에 {0}장 있음", copies]}" : "")}")">
-                                <CardImage Card="card" />
+                                <CardArt Card="card" />
                                 @if (copies > 0) { <span class="deck-count" aria-hidden="true">@copies / @Deck.MaxCopies</span> }
                                 <span class="tile-meta"><span class="set-name">@card.Set.Name</span><span>@Labels.RaritySymbol(card.Rarity)</span></span>
                             </button>

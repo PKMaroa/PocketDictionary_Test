@@ -140,7 +140,7 @@ select:hover, .search input:hover, .keyword-panel [type=search]:hover, .range in
 .deck-hint { color: var(--muted); font-size: .875rem; }
 .deck-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 22px 16px; }
 .deck-grid .tile { position: relative; }
-.deck-grid .tile.blocked img, .deck-grid .tile.blocked .no-image { opacity: .4; }
+.deck-grid .tile.blocked .card-art { opacity: .4; }
 .deck-count { position: absolute; top: 8px; right: 8px; padding: 2px 8px; border-radius: 999px; background: var(--ink); color: #fff; font-size: .75rem; font-weight: 700; }
 
 .deck-panel {
@@ -347,8 +347,48 @@ select:hover, .search input:hover, .keyword-panel [type=search]:hover, .range in
 
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 28px 20px; margin: 0; padding: 0; list-style: none; }
 .tile { display: block; width: 100%; padding: 0; border: 0; border-radius: 10px; background: none; text-align: left; }
-.tile img { box-shadow: 0 1px 3px rgb(21 23 28 / .14); transition: transform .25s ease-out, box-shadow .25s ease-out; }
-.tile:hover img { transform: translateY(-4px); box-shadow: 0 14px 28px rgb(21 23 28 / .2); }
+.card-art { display: block; position: relative; isolation: isolate; border-radius: 4.5% / 3.2%; transition: transform .25s ease-out; }
+.card-art img { box-shadow: 0 1px 3px rgb(21 23 28 / .14); transition: box-shadow .25s ease-out; }
+.grid > li:hover { position: relative; z-index: 1; }
+.tile:hover .card-art { transform: translateY(-4px); }
+.tile:hover .card-art img { box-shadow: 0 14px 28px rgb(21 23 28 / .2); }
+
+/* 레어도별 빛 효과. 마우스를 올린 카드 한 장에만 나오고, 등급이 오를수록 더해집니다.
+   ◇◇◇◇ 빛줄기 → ☆ +은은한 빛 → ☆☆ 슈퍼 +무지개 막 → ☆☆ 스페셜 +반짝이 → ☆☆☆ +도는 무지개 테두리 → ♛ 금빛 전부.
+   ✸, ✸✸는 같은 방식의 은빛 반짝이입니다.
+   층: ::before 카드 뒤의 빛, .card-fx::before 색 막, .card-fx::after 빛줄기, i 반짝이 */
+@property --turn { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.fx {
+    --lift: -5px; --scale: 1; --shine: .45; --shine-time: 1s; --shine-count: 1;
+    --foil: none; --foil-power: 0; --foil-time: 6s; --spark: #fff; --spark-size: 74px; --spark-power: 0;
+    --aura: none; --aura-size: -4px; --aura-blur: 12px; --aura-power: 0;
+    --rainbow: #ff5f8f, #ffb84d, #fff26b, #5fe39a, #52c7ff, #9d7bff, #ff5f8f;
+    --stars: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M22 6q2 14 14 16q-12 2-14 16q-2-14-14-16q12-2 14-16zM74 34q1 9 9 10q-8 1-9 10q-1-9-9-10q8-1 9-10zM40 66q1.5 10 11 12q-9.5 2-11 12q-1.5-10-11-12q9.5-2 11-12zM88 80q1 6 6 7q-5 1-6 7q-1-6-6-7q5-1 6-7z'/%3E%3C/svg%3E");
+}
+.fx-rr { --shine: .85; }
+.fx-ar { --scale: 1.015; --shine: .88; --aura: linear-gradient(135deg, #8fd8ff, #b7f0cf); --aura-power: .75; }
+.fx-sr { --lift: -6px; --scale: 1.025; --shine: .9; --shine-time: 2.4s; --shine-count: infinite; --foil: linear-gradient(115deg, #52c7ff, #b38bff, #ff9ed2, #52c7ff); --foil-power: .4; --aura: linear-gradient(135deg, #52c7ff, #9d7bff); --aura-power: .85; }
+.fx-sar { --lift: -7px; --scale: 1.035; --shine: .92; --shine-time: 2.2s; --shine-count: infinite; --foil: linear-gradient(115deg, var(--rainbow)); --foil-power: .5; --foil-time: 5s; --spark-power: .85; --aura: linear-gradient(135deg, #ff7eb6, #9d7bff, #52c7ff); --aura-size: -6px; --aura-blur: 14px; --aura-power: .95; }
+.fx-im { --lift: -8px; --scale: 1.05; --shine: .95; --shine-time: 2s; --shine-count: infinite; --foil: linear-gradient(115deg, var(--rainbow)); --foil-power: .62; --foil-time: 3.5s; --spark-size: 62px; --spark-power: 1; --aura: conic-gradient(from var(--turn), var(--rainbow)); --aura-size: -8px; --aura-blur: 12px; --aura-power: 1; }
+.fx-ur { --lift: -9px; --scale: 1.07; --shine: 1; --shine-time: 1.7s; --shine-count: infinite; --foil: linear-gradient(115deg, #ffb300, #fff3b0, #ff9d00, #ffe066, #ffb300); --foil-power: .7; --foil-time: 2.6s; --spark: #fff6c9; --spark-size: 52px; --spark-power: 1; --aura: conic-gradient(from var(--turn), #ffb300, #fff7c2, #ff8a00, #ffe066, #fffbe0, #ffb300); --aura-size: -11px; --aura-blur: 11px; --aura-power: 1; }
+.fx-s { --lift: -6px; --scale: 1.025; --shine: .88; --spark-power: .8; --aura: linear-gradient(135deg, #dfe7f2, #a9bdd8); --aura-power: .9; }
+.fx-ssr { --lift: -7px; --scale: 1.04; --shine: .95; --shine-time: 2.2s; --shine-count: infinite; --foil: linear-gradient(115deg, #dff1ff, #b9a9ff, #ffffff, #9fe3ff, #dff1ff); --foil-power: .45; --foil-time: 4.5s; --spark-size: 58px; --spark-power: 1; --aura: conic-gradient(from var(--turn), #ffffff, #9fc4ff, #e6dcff, #8fe0ff, #ffffff); --aura-size: -7px; --aura-power: 1; }
+
+.card-fx { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
+.fx::before, .card-fx::before, .card-fx::after, .card-fx i::before, .card-fx i::after { position: absolute; opacity: 0; transition: opacity .25s ease-out; }
+@media (hover: hover) {
+    .tile:hover .fx { transform: translateY(var(--lift)) scale(var(--scale)); }
+    .tile:hover .fx::before { content: ""; z-index: -1; inset: var(--aura-size); border-radius: 6% / 4.3%; background: var(--aura); filter: blur(var(--aura-blur)); opacity: var(--aura-power); animation: fx-turn 4s linear infinite; }
+    .tile:hover .card-fx::before { content: ""; inset: 0; background: var(--foil) 0 0 / 300% 300%; mix-blend-mode: overlay; opacity: var(--foil-power); animation: fx-foil var(--foil-time) ease-in-out infinite alternate; }
+    .tile:hover .card-fx::after { content: ""; inset: -20% -60%; background: linear-gradient(110deg, transparent 40%, rgb(255 255 255 / .4) 47%, rgb(255 255 255 / .95) 49.5%, rgb(255 255 255 / .95) 50.5%, rgb(255 255 255 / .4) 53%, transparent 60%); opacity: var(--shine); transform: translateX(-60%); animation: fx-shine var(--shine-time) ease-in-out var(--shine-count) both; }
+    .tile:hover .card-fx i::before, .tile:hover .card-fx i::after { content: ""; inset: 0; background: var(--spark); -webkit-mask: var(--stars) 0 0 / var(--spark-size); mask: var(--stars) 0 0 / var(--spark-size); opacity: calc(var(--spark-power) * .7); animation: fx-twinkle 1.6s ease-in-out infinite alternate; }
+    .tile:hover .card-fx i::after { -webkit-mask-position: 31px 43px; mask-position: 31px 43px; animation-delay: -1.6s; }
+    .tile:hover .fx-ur img, .tile:hover .fx-ur .no-image { box-shadow: 0 0 0 2px #ffd34d, 0 18px 34px rgb(150 95 0 / .4); }
+}
+@keyframes fx-turn { to { --turn: 360deg; } }
+@keyframes fx-foil { to { background-position: 100% 100%; } }
+@keyframes fx-shine { from { transform: translateX(-60%); } 70%, to { transform: translateX(60%); } }
+@keyframes fx-twinkle { from { opacity: 0; } to { opacity: var(--spark-power); } }
 .tile-meta { display: flex; margin-top: 10px; justify-content: space-between; gap: 6px; color: var(--muted); font-size: .8125rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .set-name { overflow: hidden; text-overflow: ellipsis; }
 

@@ -61,6 +61,9 @@ public static class Labels
         ("es_ES", "스페인", "Español"), ("it_IT", "이탈리아", "Italiano"), ("pt_BR", "브라질", "Português"),
     ];
 
+    /// <summary>카드 목록에서 빛 효과가 있는 레어도인지. ◇◇◇◇부터 있습니다.</summary>
+    public static bool HasGlow(string rarity) => rarity is "RR" or "AR" or "SR" or "SAR" or "IM" or "UR" or "S" or "SSR";
+
     /// <summary>"☆☆ 슈퍼 레어"에서 기호만 돌려줍니다.</summary>
     public static string RaritySymbol(string rarity) => rarity == "AN" ? "" : Find(Rarities, rarity).Split(' ')[0];
 

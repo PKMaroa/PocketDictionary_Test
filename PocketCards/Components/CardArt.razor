@@ -1,0 +1,11 @@
+@* 카드 목록의 카드 그림. 마우스를 올리면 레어도에 맞는 빛 효과가 나옵니다. 효과의 모양은 app.css의 "레어도별 빛 효과"에 있습니다. *@
+<span class="card-art @Effect">
+    <CardImage Card="Card" />
+    @if (Effect is not null) { <span class="card-fx" aria-hidden="true"><i></i></span> }
+</span>
+
+@code {
+    [Parameter, EditorRequired] public required Card Card { get; set; }
+
+    private string? Effect => Labels.HasGlow(Card.Rarity) ? $"fx fx-{Card.Rarity.ToLowerInvariant()}" : null;
+}
