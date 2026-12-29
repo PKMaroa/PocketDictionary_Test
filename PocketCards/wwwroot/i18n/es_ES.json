@@ -119,6 +119,7 @@
   "내 덱 위쪽에 {0}자까지 적을 수 있습니다. 덱 일람과 2차원 코드 그림 위쪽에 나옵니다.": "Puedes escribir hasta {0} caracteres encima de tu baraja. El nombre aparece en la parte superior de la imagen de la baraja y de la del código QR.",
   "**카드 고르기**나 빈 칸을 누르고 덱에 든 카드에서 {0}장까지 고릅니다. 고른 순서대로 그림 위쪽에 나옵니다.": "Toca **Elegir cartas** o un hueco vacío y elige hasta {0} cartas de tu baraja. Aparecen en la parte superior de las imágenes en el orden elegido.",
   "대표 카드를 누르면 빠지고, 그 카드를 덱에서 모두 빼도 빠집니다. 제목과 대표 카드는 2차원 코드에 담기지 않아, 코드로 덱을 불러오면 둘 다 비워집니다.": "Toca una carta destacada para quitarla. También se quita si sacas todas sus copias de la baraja. El código QR no guarda el nombre ni las cartas destacadas, así que ambos se borran al cargar una baraja con un código.",
+  "카드 목록의 카드 이름 아래에 팩 이름을 보여 줍니다.": "La lista de cartas muestra el nombre del sobre debajo del nombre de cada carta.",
   "덱 제목과 대표 카드(3장까지)를 정할 수 있습니다. 덱 일람과 2차원 코드 그림 위쪽에 함께 나옵니다.": "Puedes poner nombre a la baraja y elegir hasta 3 cartas destacadas. Aparecen en la parte superior de la imagen de la baraja y de la del código QR.",
   "포켓 카드 사전": "Pocket Card Dex",
   "기술 에너지": "Energía de ataque",

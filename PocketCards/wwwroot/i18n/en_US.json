@@ -119,6 +119,7 @@
   "내 덱 위쪽에 {0}자까지 적을 수 있습니다. 덱 일람과 2차원 코드 그림 위쪽에 나옵니다.": "You can enter up to {0} characters above your deck. The name appears at the top of the deck image and the QR code image.",
   "**카드 고르기**나 빈 칸을 누르고 덱에 든 카드에서 {0}장까지 고릅니다. 고른 순서대로 그림 위쪽에 나옵니다.": "Tap **Choose cards** or an empty slot and pick up to {0} cards from your deck. They appear at the top of the images in the order you pick them.",
   "대표 카드를 누르면 빠지고, 그 카드를 덱에서 모두 빼도 빠집니다. 제목과 대표 카드는 2차원 코드에 담기지 않아, 코드로 덱을 불러오면 둘 다 비워집니다.": "Tap a featured card to remove it. It is also removed when you take every copy out of the deck. The QR code does not store the name or featured cards, so both are cleared when you load a deck from a code.",
+  "카드 목록의 카드 이름 아래에 팩 이름을 보여 줍니다.": "The card list shows the pack name below each card name.",
   "덱 제목과 대표 카드(3장까지)를 정할 수 있습니다. 덱 일람과 2차원 코드 그림 위쪽에 함께 나옵니다.": "You can set a deck name and up to 3 featured cards. They appear at the top of the deck image and the QR code image.",
   "포켓 카드 사전": "Pocket Card Dex",
   "기술 에너지": "Attack Energy",

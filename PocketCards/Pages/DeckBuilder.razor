@@ -49,6 +49,7 @@ else
                                 <CardImage Card="card" />
                                 @if (copies > 0) { <span class="deck-count" aria-hidden="true">@copies / @Deck.MaxCopies</span> }
                                 <span class="tile-meta"><span class="set-name">@Texts.Name(card)</span><span>@Labels.RaritySymbol(card.Rarity)</span></span>
+                                <span class="tile-pack set-name">@card.Set.Name</span>
                             </button>
                             <button type="button" class="detail-button" aria-haspopup="dialog" aria-label="@Texts.Name(card): @T["상세 정보"]" @onclick="() => OpenDetail(card, _results)">@T["상세"]</button>
                         </li>

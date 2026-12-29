@@ -119,6 +119,7 @@
   "내 덱 위쪽에 {0}자까지 적을 수 있습니다. 덱 일람과 2차원 코드 그림 위쪽에 나옵니다.": "Vous pouvez saisir jusqu’à {0} caractères au-dessus de votre deck. Le nom apparaît en haut de l’image du deck et de celle du QR code.",
   "**카드 고르기**나 빈 칸을 누르고 덱에 든 카드에서 {0}장까지 고릅니다. 고른 순서대로 그림 위쪽에 나옵니다.": "Touchez **Choisir** ou un emplacement vide, puis sélectionnez jusqu’à {0} cartes de votre deck. Elles apparaissent en haut des images dans l’ordre choisi.",
   "대표 카드를 누르면 빠지고, 그 카드를 덱에서 모두 빼도 빠집니다. 제목과 대표 카드는 2차원 코드에 담기지 않아, 코드로 덱을 불러오면 둘 다 비워집니다.": "Touchez une carte vedette pour la retirer. Elle est aussi retirée si vous enlevez tous ses exemplaires du deck. Le QR code ne contient ni le nom ni les cartes vedettes : les deux sont effacés quand vous importez un deck.",
+  "카드 목록의 카드 이름 아래에 팩 이름을 보여 줍니다.": "La liste des cartes affiche le nom du booster sous le nom de chaque carte.",
   "덱 제목과 대표 카드(3장까지)를 정할 수 있습니다. 덱 일람과 2차원 코드 그림 위쪽에 함께 나옵니다.": "Vous pouvez définir un nom de deck et jusqu’à 3 cartes vedettes. Ils apparaissent en haut de l’image du deck et de celle du QR code.",
   "포켓 카드 사전": "Pocket Card Dex",
   "기술 에너지": "Énergie d’attaque",
