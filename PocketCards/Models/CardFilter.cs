@@ -1,3 +1,6 @@
+using System.Globalization;
+using System.Text.RegularExpressions;
+
 namespace PocketCards.Models;
 
 /// <summary>항목마다 고른 값이 없으면 거르지 않고, 있으면 그중 하나라도 맞는 카드만 남깁니다.</summary>
@@ -6,6 +9,8 @@ public sealed class CardFilter
     private static readonly IReadOnlySet<string> None = new HashSet<string>();
 
     public string Query { get; set; } = "";
+    /// <summary>카드 이름의 글자 수(<see cref="CountLetters"/>). 0이면 거르지 않습니다.</summary>
+    public int NameLength { get; set; }
     /// <summary>시리즈("A"), 세트 코드("A1"), 그 안의 팩 ID("Charizard").</summary>
     public IReadOnlySet<string> Packs { get; set; } = None;
     public IReadOnlySet<string> Types { get; set; } = None;
@@ -36,7 +41,7 @@ public sealed class CardFilter
 
     /// <summary>값을 고른 항목 수.</summary>
     public int ActiveCount => new[] { Packs, Types, Elements, Stages, Rarities, Keywords, Retreats, Abilities, CostTotals }.Count(s => s.Count > 0)
-        + (HasHp ? 1 : 0) + (HasDamage ? 1 : 0) + (Costs.Count > 0 ? 1 : 0) + (HideReprints ? 1 : 0);
+        + (HasHp ? 1 : 0) + (HasDamage ? 1 : 0) + (Costs.Count > 0 ? 1 : 0) + (HideReprints ? 1 : 0) + (NameLength > 0 ? 1 : 0);
 
     private bool HasHp => HpMin is not null || HpMax is not null;
     private bool HasDamage => DamageMin is not null || DamageMax is not null;
@@ -49,7 +54,11 @@ public sealed class CardFilter
     public static string Normalize(string text) =>
         string.Concat(text.Where(c => !char.IsWhiteSpace(c))).ToLowerInvariant();
 
-    /// <param name="localName">선택한 언어의 카드 이름. 이 이름으로도 검색됩니다.</param>
+    /// <summary>띄어쓰기와 ex 카드의 ex를 뺀 이름의 글자 수. 언어에 따라 "이름 ex", "이름-ex", "이름ex"로 적혀 있습니다.</summary>
+    public static int CountLetters(string name, bool isEx) =>
+        new StringInfo(string.Concat((isEx ? Regex.Replace(name, "[ -]?ex$", "") : name).Where(c => !char.IsWhiteSpace(c)))).LengthInTextElements;
+
+    /// <param name="localName">선택한 언어의 카드 이름. 이 이름으로도 검색되고, 글자 수도 이 이름으로 셉니다.</param>
     public List<Card> Apply(IEnumerable<Card> cards, Func<Card, string> localName, out int missingDetails)
     {
         // 띄어쓰기로 나눈 단어가 모두 들어간 카드를 찾습니다.
@@ -61,6 +70,7 @@ public sealed class CardFilter
         var basic = cards.Where(c =>
             words.All(w => c.SearchKey.Contains(w, StringComparison.Ordinal)
                 || localName(c).Contains(w, StringComparison.OrdinalIgnoreCase))
+            && (NameLength == 0 || CountLetters(localName(c), c.IsEx) == NameLength)
             && (Packs.Count == 0 || Packs.Contains(c.Set.Series) || Packs.Contains(c.Set.Code) || c.PackIds.Any(Packs.Contains))
             && (Rarities.Count == 0 || Rarities.Contains(c.Rarity))
             && !(HideReprints && c.IsReprint)).ToList();

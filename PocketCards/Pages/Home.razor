@@ -115,7 +115,7 @@ else
         var query = System.Web.HttpUtility.ParseQueryString(new Uri(Navigation.Uri).Query);
         _filter = new CardFilter
         {
-            Query = query["q"] ?? "", Packs = Catalog.Options.ExpandPacks(Values("pack")), Types = FilterOptions.ExpandTypes(Values("type")),
+            Query = query["q"] ?? "", NameLength = Math.Clamp(Number("namelen") ?? 0, 0, 99), Packs = Catalog.Options.ExpandPacks(Values("pack")), Types = FilterOptions.ExpandTypes(Values("type")),
             Elements = Values("element"), Stages = Values("stage"), Rarities = Catalog.Options.ExpandRarities(Values("rarity")),
             Keywords = Values("keyword"), Retreats = Values("retreat"), Abilities = Values("ability"),
             CostTotals = Values("costtotal"), HideReprints = query["reprint"] == "no",
@@ -173,7 +173,7 @@ else
         static string? Joined(IReadOnlySet<string> values) => values.Count == 0 ? null : string.Join(',', values);
         var uri = Navigation.GetUriWithQueryParameters(Navigation.BaseUri, new Dictionary<string, object?>
         {
-            ["q"] = Value(_filter.Query), ["pack"] = Joined(Catalog.Options.TopPacks(_filter.Packs)),
+            ["q"] = Value(_filter.Query), ["namelen"] = _filter.NameLength > 0 ? _filter.NameLength : null, ["pack"] = Joined(Catalog.Options.TopPacks(_filter.Packs)),
             ["type"] = Joined(FilterOptions.TopTypes(_filter.Types)), ["element"] = Joined(_filter.Elements), ["stage"] = Joined(_filter.Stages),
             ["rarity"] = Joined(FilterOptions.TopRarities(_filter.Rarities)), ["keyword"] = Joined(_filter.Keywords),
             ["retreat"] = Joined(_filter.Retreats), ["ability"] = Joined(_filter.Abilities), ["cost"] = _filter.Costs.Count == 0 ? null : string.Join(',', _filter.Costs), ["costtotal"] = Joined(_filter.CostTotals), ["hpmin"] = _filter.HpMin, ["hpmax"] = _filter.HpMax,
@@ -182,6 +182,7 @@ else
         });
         if (uri == Navigation.Uri) return;
         _ownUri = uri;
+        ((IJSInProcessRuntime)JS).InvokeVoid("pocketCards.keepScroll");
         Navigation.NavigateTo(uri, replace: replace);
     }
 

@@ -3,7 +3,7 @@ using Microsoft.JSInterop;
 
 namespace PocketCards.Services;
 
-/// <summary>카드 효과(레어도별 빛 효과, 메가진화 연출)를 켜고 끄는 설정. 브라우저에 저장하고, 처음에는 켜져 있습니다.</summary>
+/// <summary>이펙트 효과(레어도별 빛 효과, 메가진화 연출)를 켜고 끄는 설정. 브라우저에 저장하고, 처음에는 켜져 있습니다.</summary>
 public sealed class SiteEffects
 {
     private const string StorageKey = "card-effects";

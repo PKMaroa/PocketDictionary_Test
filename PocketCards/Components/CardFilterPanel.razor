@@ -17,6 +17,11 @@
     </div>
     <div id="@_filtersId" class="filters @(_open ? "open" : null)">
         <KeywordFilter Options="Options.Keywords" Group="Options.KeywordGroup" Selected="Filter.Keywords" SelectedChanged="v => { Filter.Keywords = v; return Notify(); }" />
+        <label class="field">
+            <span>@T["이름 글자 수"]</span>
+            <span class="range"><input type="number" inputmode="numeric" min="0" max="@MaxNameLength" step="1" data-digits @bind:get="(int?)Filter.NameLength" @bind:set="SetNameLength" @bind:event="oninput" /></span>
+            <small>@T["0이면 거르지 않습니다. 띄어쓰기와 ex는 세지 않습니다."]</small>
+        </label>
         <FilterMultiSelect Label="@T["타입"]" Options="T.Options(Labels.Elements)" ShowElementIcon="true" Selected="Filter.Elements" SelectedChanged="v => { Filter.Elements = v; return Notify(); }" />
         <FilterMultiSelect Label="@T["팩"]" Options="Options.Packs" Parent="Options.PackParent" Selected="Filter.Packs" SelectedChanged="v => { Filter.Packs = v; return Notify(); }" />
         <FilterMultiSelect Label="@T["레어도"]" Options="Options.Rarities" Parent="Labels.RarityParent" Selected="Filter.Rarities" SelectedChanged="v => { Filter.Rarities = v; return Notify(); }" />
@@ -80,6 +85,15 @@
         // 초기화나 뒤로 가기로 조건이 통째로 바뀌면, 기다리던 입력이 새 조건을 덮어쓰지 않게 합니다.
         if (!ReferenceEquals(_shown, Filter)) _debounce?.Cancel();
         _shown = Filter;
+    }
+
+    private const int MaxNameLength = 99;
+
+    // 비우거나 잘못 적으면 0(거르지 않음)으로 되돌립니다.
+    private Task SetNameLength(int? value)
+    {
+        Filter.NameLength = Math.Clamp(value ?? 0, 0, MaxNameLength);
+        return ChangedAfterTyping();
     }
 
     private Task Notify()

@@ -239,7 +239,7 @@ select:hover, .search input:hover, .keyword-panel [type=search]:hover, .range in
 @media (hover: none) { .paste-hint { display: none; } }
 
 .deck-rules { margin: 14px 0 0; padding-left: 18px; color: var(--muted); font-size: .8125rem; line-height: 1.6; }
-/* 카드 효과 켜고 끄기 */
+/* 이펙트 효과 켜고 끄기 */
 .effects-switch { display: flex; flex: none; align-items: center; gap: 8px; min-height: 40px; font-size: .9375rem; font-weight: 600; white-space: nowrap; cursor: pointer; }
 .effects-switch input { width: 18px; height: 18px; margin: 0; accent-color: var(--ink); }
 .effects-icon { display: none; }
@@ -278,6 +278,8 @@ select:hover, .search input:hover, .keyword-panel [type=search]:hover, .range in
 .hp-field > .link, .energy-field > .link, .keyword-field > .link { position: absolute; top: -8px; right: 0; font-size: .8125rem; }
 .range { display: flex; align-items: center; gap: 8px; color: var(--muted); }
 .range input { flex: 1; min-width: 0; padding: 0 8px 0 14px; color: var(--ink); }
+.field > .range { margin: 0; font-weight: 400; }
+.field > .range + small { color: var(--muted); }
 .range + small { display: block; margin-top: 6px; }
 .filter-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 
@@ -725,7 +727,7 @@ footer { position: relative; padding: 24px 32px 32px; border-top: 1px solid var(
     footer { padding: 20px 16px 28px; }
 }
 @media (max-width: 820px) {
-    /* 좁은 화면: 첫 줄에 사이트 이름, 카드 효과, 언어 선택을, 둘째 줄에 페이지 메뉴를 둡니다. */
+    /* 좁은 화면: 첫 줄에 사이트 이름, 이펙트 효과, 언어 선택을, 둘째 줄에 페이지 메뉴를 둡니다. */
     .topbar { flex-wrap: wrap; height: auto; padding: 8px 16px; gap: 8px 12px; }
     .topbar h1 { flex: 0 1 auto; }
     .effects-switch { margin-left: auto; }
@@ -733,7 +735,7 @@ footer { position: relative; padding: 24px 32px 32px; border-top: 1px solid var(
     .main-nav a { flex: 1 1 auto; padding: 0 8px; }
 }
 @media (max-width: 640px) {
-    /* 휴대폰: 언어 이름이 잘리지 않게 "카드 효과"를 둘째 줄 메뉴 옆으로 옮기고 글자는 그림으로 줄입니다. 글자는 화면 낭독기만 읽습니다. */
+    /* 휴대폰: 언어 이름이 잘리지 않게 "이펙트 효과"를 둘째 줄 메뉴 옆으로 옮기고 글자는 그림으로 줄입니다. 글자는 화면 낭독기만 읽습니다. */
     .topbar > .language { flex: 1 1 140px; max-width: 206px; margin-left: auto; }
     .topbar { row-gap: 4px; }
     .main-nav { flex: 1 1 0; gap: 2px; width: auto; }

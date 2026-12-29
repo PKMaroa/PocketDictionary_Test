@@ -136,6 +136,8 @@ const prepareMega = async () => {
     } catch { return false; }
 };
 
+const scrollPage = window.scrollTo;
+
 window.pocketCards = {
     // 메가 진화 버튼이 있는 상세 창을 열면 미리 준비해 두어, 눌렀을 때 바로 시작합니다.
     prepareMega: () => { if (!matchMedia('(prefers-reduced-motion: reduce)').matches) prepareMega(); },
@@ -157,8 +159,10 @@ window.pocketCards = {
     },
     closeDialog: dialog => dialog?.close(),
     scrollToTop: element => element?.scrollTo(0, 0),
+    // Blazor는 주소가 바뀌면 다음에 그릴 때 scrollTo(0, 0)을 한 번 부릅니다. 같은 페이지에서 주소만 바꿀 때 그 한 번을 넘겨 보던 자리에 머뭅니다.
+    keepScroll: () => { window.scrollTo = () => { window.scrollTo = scrollPage; }; },
     // 좁은 화면에서는 필터가 카드 위에 있어, 올리면 고르던 필터가 움직이므로 그대로 둡니다.
-    showResultsTop: () => { if (matchMedia('(min-width: 901px)').matches) scrollTo(0, 0); },
+    showResultsTop: () => { if (matchMedia('(min-width: 901px)').matches) scrollPage.call(window, 0, 0); },
     // 저장소를 막아 둔 브라우저에서도 사이트는 동작해야 합니다.
     load: key => { try { return localStorage.getItem(key); } catch { return null; } },
     save: (key, value) => { try { localStorage.setItem(key, value); } catch { } },
@@ -335,3 +339,8 @@ window.pocketCards = {
         art.style.setProperty('--my', inside((e.clientY - box.top) / art.offsetHeight));
     }, { passive: true });
 })();
+
+// 숫자만 적는 칸(data-digits)에 부호, 소수점, 글자가 들어가지 않게 합니다.
+document.addEventListener('beforeinput', e => {
+    if (e.target.matches?.('[data-digits]') && /\D/.test(e.data ?? '')) e.preventDefault();
+});
