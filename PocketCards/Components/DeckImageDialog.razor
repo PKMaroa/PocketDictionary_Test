@@ -5,10 +5,20 @@
 @* 덱으로 만든 그림(덱 일람, 2차원 코드)을 보여 주고 복사·저장하게 하는 창. 그림은 창이 열린 뒤에 Create로 만듭니다. *@
 <dialog @ref="_dialog" class="card-dialog @Class" aria-labelledby="deck-image-title" @onclose="OnClose" @onclick="Close">
     <div class="deck-image-panel" @onclick:stopPropagation="true">
-        <h2 id="deck-image-title">@Title</h2>
+        <h2 id="deck-image-title" tabindex="-1" autofocus>@Title</h2>
+        <fieldset class="deck-templates">
+            <legend class="sr-only">@T["템플릿"]</legend>
+            @foreach (var (id, name) in Templates)
+            {
+                <label class="deck-template">
+                    <input type="radio" name="deck-template" value="@id" checked="@(id == _template)" @onchange="() => ChooseAsync(id)" />
+                    <span class="deck-template-look @id" aria-hidden="true"></span>@name
+                </label>
+            }
+        </fieldset>
         @if (_image is not null)
         {
-            <img src="@_image.Url" alt="@Alt" />
+            <img src="@_image.Url" alt="@Alt" class="@(_making ? "making" : null)" />
             @if (_image.Missing > 0) { <p class="note" role="alert">@T["카드 그림 {0}장을 불러오지 못해 이름으로 대신했습니다. 잠시 뒤 다시 열어 보세요.", _image.Missing]</p> }
             @if (Note is not null) { <p class="note">@Note</p> }
             <ImageActions Url="@_image.Url" FileName="@FileName" />
@@ -33,28 +43,60 @@
     [Parameter, EditorRequired] public required string Title { get; set; }
     [Parameter, EditorRequired] public required string Alt { get; set; }
     [Parameter, EditorRequired] public required string FileName { get; set; }
-    [Parameter, EditorRequired] public required Func<ValueTask<DeckImage>> Create { get; set; }
+    /// <summary>템플릿 이름을 받아 그림을 만듭니다.</summary>
+    [Parameter, EditorRequired] public required Func<string, ValueTask<DeckImage>> Create { get; set; }
     [Parameter] public string? Class { get; set; }
     [Parameter] public string? Note { get; set; }
     [Parameter] public EventCallback OnClose { get; set; }
 
+    /// <summary>장식 없는 템플릿.</summary>
+    public const string Simple = "simple";
+    private const string StorageKey = "deck-template";
+
+    // 그리는 방법은 js/deck-image.js에 있습니다. 맨 앞이 처음 쓰는 템플릿입니다.
+    private (string Id, string Name)[] Templates => [("mood", T["무드"]), ("holo", T["홀로그램"]), ("poster", T["포스터"]), (Simple, T["심플"])];
+
     private ElementReference _dialog;
     private DeckImage? _image;
-    private bool _failed, _disposed;
+    private string? _template;
+    private bool _making, _failed, _disposed;
+    private int _turn;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (!firstRender) return;
         await JS.InvokeVoidAsync("pocketCards.showDialog", _dialog);
-        try { _image = await Create(); }
-        catch (JSException ex)
+        var saved = await JS.InvokeAsync<string?>("pocketCards.load", StorageKey);
+        _template = Templates.Any(t => t.Id == saved) ? saved : Templates[0].Id;
+        await MakeAsync();
+    }
+
+    private async Task ChooseAsync(string template)
+    {
+        _template = template;
+        await JS.InvokeVoidAsync("pocketCards.save", StorageKey, template);
+        await MakeAsync();
+    }
+
+    // 새 그림이 다 될 때까지 앞 그림을 흐리게 두어 창의 크기가 흔들리지 않게 합니다. 그사이 다른 템플릿을 고르면 마지막에 고른 것만 보여 줍니다.
+    private async Task MakeAsync()
+    {
+        var turn = ++_turn;
+        (_making, _failed) = (true, false);
+        StateHasChanged();
+        DeckImage? made = null;
+        try { made = await Create(_template!); }
+        catch (JSException ex) { Logger.LogError(ex, "{Title} 그림을 만들지 못했습니다.", Title); }
+        // 그리는 동안 창을 닫았거나 다른 템플릿을 골랐으면 바로 놓아 줍니다.
+        if (_disposed || turn != _turn)
         {
-            Logger.LogError(ex, "{Title} 그림을 만들지 못했습니다.", Title);
-            _failed = true;
+            if (made is not null) await ReleaseAsync(made);
+            return;
         }
-        // 그리는 동안 창을 닫았으면 바로 놓아 줍니다.
-        if (_disposed) await DisposeAsync();
-        else StateHasChanged();
+        var before = _image;
+        (_image, _making, _failed) = (made, false, made is null);
+        StateHasChanged();
+        if (before is not null) await ReleaseAsync(before);
     }
 
     private async Task Close() => await JS.InvokeVoidAsync("pocketCards.closeDialog", _dialog);
@@ -63,8 +105,10 @@
     {
         _disposed = true;
         if (_image is null) return;
-        var url = _image.Url;
+        var image = _image;
         _image = null;
-        await JS.InvokeVoidAsync("URL.revokeObjectURL", url);
+        await ReleaseAsync(image);
     }
+
+    private ValueTask ReleaseAsync(DeckImage image) => JS.InvokeVoidAsync("URL.revokeObjectURL", image.Url);
 }
