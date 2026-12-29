@@ -173,7 +173,7 @@ select:hover, .search input:hover, .keyword-panel [type=search]:hover, .range in
 .deck-cover-row .deck-slot.empty:hover:not(:disabled) { border-color: var(--ink); color: var(--ink); }
 .deck-slots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
 .deck-slot { position: relative; display: block; width: 100%; padding: 0; border: 0; border-radius: 4.5% / 3.2%; background: none; }
-.deck-slot img, .deck-slot .no-image { display: block; width: 100%; height: auto; aspect-ratio: 367 / 512; border-radius: 4.5% / 3.2%; background: var(--line); }
+.deck-slot img, .deck-slot .no-image { display: block; width: 100%; height: auto; aspect-ratio: 367 / 512; border-radius: 4.5% / 3.2%; background-color: var(--line); }
 .deck-slot.empty { aspect-ratio: 367 / 512; border: 1.5px dashed #cdd2d9; background: var(--page); }
 .deck-remove { position: absolute; top: 4px; right: 4px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: rgb(21 23 28 / .75); color: #fff; font-weight: 700; line-height: 1; opacity: 0; transition: opacity .15s; }
 .deck-slot:hover .deck-remove, .deck-slot:focus-visible .deck-remove { opacity: 1; }
@@ -198,7 +198,6 @@ select:hover, .search input:hover, .keyword-panel [type=search]:hover, .range in
 .deck-grid li, .deck-slots li { position: relative; }
 .detail-button { position: absolute; right: 8px; bottom: 38px; min-height: 28px; padding: 0 10px; border: 1px solid var(--line); border-radius: 999px; background: rgb(255 255 255 / .94); font-size: .75rem; font-weight: 600; white-space: nowrap; }
 .detail-button:hover { border-color: var(--ink); background: var(--ink); color: #fff; }
-.deck-grid .detail-button { bottom: 58px; }
 .deck-slots .detail-button { right: 3px; bottom: 3px; min-height: 24px; padding: 0 7px; font-size: .6875rem; }
 .deck-edit { display: flex; flex: 1 0 100%; flex-wrap: wrap; gap: 8px; }
 .deck-edit p { flex: 1 0 100%; color: var(--muted); font-size: .875rem; }
@@ -233,7 +232,7 @@ select:hover, .search input:hover, .keyword-panel [type=search]:hover, .range in
 .file-button { position: relative; display: flex; align-items: center; justify-content: center; cursor: pointer; }
 .file-button:focus-within { outline: 2px solid var(--ink); outline-offset: 2px; }
 .deck-import-cards { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
-.deck-import-cards img, .deck-import-cards .no-image { display: block; width: 100%; height: auto; aspect-ratio: 367 / 512; border-radius: 4.5% / 3.2%; background: var(--line); }
+.deck-import-cards img, .deck-import-cards .no-image { display: block; width: 100%; height: auto; aspect-ratio: 367 / 512; border-radius: 4.5% / 3.2%; background-color: var(--line); }
 .deck-import-energies { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .deck-import-energies:empty { display: none; }
 @media (hover: none) { .paste-hint { display: none; } }
@@ -351,8 +350,6 @@ select:hover, .search input:hover, .keyword-panel [type=search]:hover, .range in
 .tile img { box-shadow: 0 1px 3px rgb(21 23 28 / .14); transition: transform .25s ease-out, box-shadow .25s ease-out; }
 .tile:hover img { transform: translateY(-4px); box-shadow: 0 14px 28px rgb(21 23 28 / .2); }
 .tile-meta { display: flex; margin-top: 10px; justify-content: space-between; gap: 6px; color: var(--muted); font-size: .8125rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.deck-grid .tile-meta { color: var(--ink); }
-.tile-pack { display: block; height: 20px; color: var(--muted); font-size: .75rem; line-height: 20px; white-space: nowrap; }
 .set-name { overflow: hidden; text-overflow: ellipsis; }
 
 .grid img, .card-large img, .no-image {
@@ -385,6 +382,7 @@ select:hover, .search input:hover, .keyword-panel [type=search]:hover, .range in
 }
 .no-image small { position: absolute; bottom: 5%; left: 9%; right: 9%; font-size: max(10px, 4.5cqi); line-height: 1.3; text-align: center; }
 @container (max-width: 140px) { .no-image small { display: none; } }
+.deck-grid .no-image small { display: none; } /* 상세 버튼에 가려집니다. */
 .prints .no-image { display: block; width: 100%; margin-bottom: 6px; aspect-ratio: 367 / 512; border-radius: 4.5% / 3.2%; }
 
 .more { display: block; min-width: 220px; margin: 40px auto 0; }

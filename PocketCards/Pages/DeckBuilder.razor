@@ -48,8 +48,7 @@ else
                                     aria-label="@($"{Texts.Name(card)} ({card.Set.Name}): {T["덱에 넣기"]}{(copies > 0 ? $", {T["덱에 {0}장 있음", copies]}" : "")}")">
                                 <CardImage Card="card" />
                                 @if (copies > 0) { <span class="deck-count" aria-hidden="true">@copies / @Deck.MaxCopies</span> }
-                                <span class="tile-meta"><span class="set-name">@Texts.Name(card)</span><span>@Labels.RaritySymbol(card.Rarity)</span></span>
-                                <span class="tile-pack set-name">@card.Set.Name</span>
+                                <span class="tile-meta"><span class="set-name">@card.Set.Name</span><span>@Labels.RaritySymbol(card.Rarity)</span></span>
                             </button>
                             <button type="button" class="detail-button" aria-haspopup="dialog" aria-label="@Texts.Name(card): @T["상세 정보"]" @onclick="() => OpenDetail(card, _results)">@T["상세"]</button>
                         </li>
