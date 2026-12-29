@@ -45,6 +45,9 @@ public sealed class Card
     public bool HasDetails => Info.Type is not null;
     public bool IsEx => Name.EndsWith(" ex", StringComparison.Ordinal);
 
+    /// <summary>메가진화 포켓몬 ex인지. 이름이 "메가"로 시작하는 메가니움은 메가진화가 아닙니다.</summary>
+    public bool IsMega => IsEx && Name.StartsWith("메가", StringComparison.Ordinal) && !Name.StartsWith("메가니움", StringComparison.Ordinal);
+
     /// <summary>종류 코드(Labels.Types). 포켓몬 ex는 일반 포켓몬과 나눕니다.</summary>
     public string? Kind => IsEx ? "ex" : Info.Type;
 

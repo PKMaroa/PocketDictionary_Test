@@ -1,11 +1,34 @@
-@* 카드 목록의 카드 그림. 마우스를 올리면 레어도에 맞는 빛 효과가 나옵니다. 효과의 모양은 app.css의 "레어도별 빛 효과"에 있습니다. *@
-<span class="card-art @Effect">
-    <CardImage Card="Card" />
-    @if (Effect is not null) { <span class="card-fx" aria-hidden="true"><i></i></span> }
+@* 레어도별 빛 효과가 있는 카드 그림. 카드 목록(Large=false)과 상세 창(Large=true)에서 마우스를 올리면 효과가 나옵니다.
+   상세 창의 메가진화 포켓몬은 메가진화 연출이 먼저 나오고 그 뒤에 카드가 나타납니다. 모양은 app.css의 "레어도별 빛 효과"와 "메가진화 연출"에 있습니다. *@
+<span class="card-art @(_ready ? Effect : null) @(Evolves ? "evolving" : null)">
+    <CardImage Card="Card" Large="Large" />
+    @if (_ready && Effect is not null) { <span class="card-fx" aria-hidden="true"><i></i><span class="card-glare"></span></span> }
+    @if (Evolves)
+    {
+        @if (From is not null) { <span class="mega-from" aria-hidden="true"><CardImage Card="From" Large="true" /></span> }
+        <span class="mega" aria-hidden="true"><i></i><i></i><i></i></span>
+    }
 </span>
 
 @code {
     [Parameter, EditorRequired] public required Card Card { get; set; }
+    [Parameter] public bool Large { get; set; }
+
+    /// <summary>메가진화하기 전의 카드. 연출이 시작될 때 보여 주다가 메가진화한 카드로 바꿉니다.</summary>
+    [Parameter] public Card? From { get; set; }
+
+    private bool _ready = true;
+
+    private bool Evolves => Large && Card.IsMega;
 
     private string? Effect => Labels.HasGlow(Card.Rarity) ? $"fx fx-{Card.Rarity.ToLowerInvariant()}" : null;
+
+    // 메가진화 연출이 끝날 때까지 레어도 효과를 미룹니다. 시간은 app.css의 mega-reveal에 맞춥니다.
+    protected override async Task OnInitializedAsync()
+    {
+        if (!Evolves) return;
+        _ready = false;
+        await Task.Delay(2100);
+        _ready = true;
+    }
 }

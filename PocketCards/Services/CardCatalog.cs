@@ -64,6 +64,9 @@ public sealed class CardCatalog(HttpClient http, CardTexts texts, UiText T)
         return result;
     }
 
+    /// <summary>이 카드에서 메가진화하는 포켓몬 ex. 리자드처럼 둘인 포켓몬도 있습니다. 일러스트가 여럿이면 처음 나온 것입니다.</summary>
+    public IReadOnlyList<Card> MegaEvolutions(Card card) => _distinct.Where(c => c.IsMega && c.Info.EvolvesFrom == card.Name).DistinctBy(c => c.Name).ToList();
+
     private static bool Mentions(Card from, Card to) => from.Info.Mentions?.Any(m =>
         m == Plain(to.Info.EnglishName) || to.Info.Attacks?.Any(a => m == $"{Plain(a.Name)} attack") == true) == true;
 

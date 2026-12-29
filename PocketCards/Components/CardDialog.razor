@@ -5,8 +5,8 @@
 <dialog @ref="_dialog" class="card-dialog @(Card.Info.Elements?.FirstOrDefault())" aria-labelledby="card-title" @onclose="OnClose" @onclick="Dismiss" @onkeydown="OnKeyDown">
     <div class="card-panel" @onclick:stopPropagation="true">
         @* 창을 열 때 아래쪽 버튼으로 스크롤되지 않게 그림 쪽에 초점을 둡니다. *@
-        <div class="card-stage" tabindex="-1" autofocus>
-            <div class="card-large" @key="Card.Id"><CardImage Card="Card" Large="true" /></div>
+        <div class="card-stage" tabindex="-1" autofocus @ref="_stage">
+            <div class="card-large" @key="Card.Id"><CardArt Card="Card" Large="true" From="@(Card == _evolved ? _evolvedFrom : null)" /></div>
         </div>
         <div class="card-info">
             <p class="card-number">@Card.Set.Name</p>
@@ -17,6 +17,18 @@
             @if (Texts.Name(Card) != Card.Name)
             {
                 <p class="korean" lang="ko">@Card.Name</p>
+            }
+            @if (_megas.Count > 0)
+            {
+                <div class="mega-buttons">
+                    @foreach (var mega in _megas)
+                    {
+                        <button type="button" class="btn mega-button" @key="mega.Id" aria-label="@T["메가 진화"]: @Texts.Name(mega)" @onclick="() => EvolveAsync(mega)">
+                            <img src="images/mega-mark.svg" alt="" width="370" height="450" />@T["메가 진화"]
+                            @if (_megas.Count > 1) { <small>@Texts.Name(mega)</small> }
+                        </button>
+                    }
+                </div>
             }
             <div class="effects">
             @if (Card.Info.Ability is not null)
@@ -110,10 +122,12 @@
     /// <summary>아래쪽 버튼 위에 더 넣을 내용. 덱 빌드에서 덱에 넣고 빼는 버튼을 넣습니다.</summary>
     [Parameter] public RenderFragment? Actions { get; set; }
 
-    private ElementReference _dialog;
+    private ElementReference _dialog, _stage;
     private IReadOnlyList<(Card Card, string Note)> _others = [], _sameName = [], _related = [];
     private IReadOnlyList<KeywordDto> _keywords = [];
     private Card? _shown;
+    private IReadOnlyList<Card> _megas = [];
+    private Card? _evolved, _evolvedFrom;
 
     private CardTextDto? _text;
 
@@ -124,6 +138,7 @@
         _others = WithRarity(Catalog.OtherPrints(Card));
         _sameName = WithRarity(Catalog.SameName(Card));
         _related = Catalog.Related(Card);
+        _megas = Catalog.MegaEvolutions(Card);
         _keywords = Catalog.KeywordsOf(Card).ToList();
 
         static List<(Card, string)> WithRarity(IEnumerable<Card> cards) => cards.Select(c => (c, Labels.RaritySymbol(c.Rarity))).ToList();
@@ -160,6 +175,14 @@
         "ArrowRight" => Go(Next),
         _ => Task.CompletedTask,
     };
+
+    // 누른 버튼이 사라지므로, 방향키가 계속 듣도록 초점을 그림 쪽으로 옮깁니다.
+    private async Task EvolveAsync(Card mega)
+    {
+        (_evolved, _evolvedFrom) = (mega, Card);
+        await _stage.FocusAsync(preventScroll: true);
+        await Go(mega);
+    }
 
     private Task Go(Card? card) => card is null ? Task.CompletedTask : OnNavigate.InvokeAsync(card);
 }

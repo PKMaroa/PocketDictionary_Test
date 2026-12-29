@@ -297,3 +297,20 @@ window.pocketCards = {
         observer.observe(list, { childList: true, subtree: true });
     }, true);
 })();
+
+// 빛 효과가 있는 카드는 마우스가 있는 쪽으로 기웁니다. 카드 안에서의 위치(0~1)만 넣고, 모양은 app.css의 .fx가 정합니다.
+(() => {
+    const still = matchMedia('(prefers-reduced-motion: reduce)');
+    const inside = v => Math.min(1, Math.max(0, v)).toFixed(3);
+    let last = null;
+    document.addEventListener('pointermove', e => {
+        const tile = e.pointerType === 'touch' || still.matches ? null : e.target.closest?.('.tile, .card-large');
+        const art = tile?.querySelector('.fx') ?? null;
+        if (last && last !== art) { last.style.removeProperty('--mx'); last.style.removeProperty('--my'); }
+        last = art;
+        if (!art) return;
+        const box = tile.getBoundingClientRect(); // 기울어진 그림이 아니라 움직이지 않는 바깥 틀을 기준으로 잽니다.
+        art.style.setProperty('--mx', inside((e.clientX - box.left) / art.offsetWidth));
+        art.style.setProperty('--my', inside((e.clientY - box.top) / art.offsetHeight));
+    }, { passive: true });
+})();
