@@ -64,8 +64,10 @@ public sealed class CardCatalog(HttpClient http, CardTexts texts, UiText T)
         return result;
     }
 
-    /// <summary>이 카드에서 메가진화하는 포켓몬 ex. 리자드처럼 둘인 포켓몬도 있습니다. 일러스트가 여럿이면 처음 나온 것입니다.</summary>
-    public IReadOnlyList<Card> MegaEvolutions(Card card) => _distinct.Where(c => c.IsMega && c.Info.EvolvesFrom == card.Name).DistinctBy(c => c.Name).ToList();
+    /// <summary>이 카드에서 메가진화하는 포켓몬 ex. 이름마다 일러스트가 다른 카드를 모두 묶습니다. 리자드처럼 이름이 둘인 포켓몬도 있습니다.
+    /// 하이클래스팩에 같은 일러스트로 다시 실린 카드는 뺍니다.</summary>
+    public IReadOnlyList<IReadOnlyList<Card>> MegaEvolutions(Card card) =>
+        Cards.Where(c => c.IsMega && !c.IsReprint && c.Info.EvolvesFrom == card.Name).GroupBy(c => c.Name).Select(g => g.ToList()).ToList();
 
     private static bool Mentions(Card from, Card to) => from.Info.Mentions?.Any(m =>
         m == Plain(to.Info.EnglishName) || to.Info.Attacks?.Any(a => m == $"{Plain(a.Name)} attack") == true) == true;
