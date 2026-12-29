@@ -1,13 +1,20 @@
+@inject IJSRuntime JS
+
 @* 레어도별 빛 효과가 있는 카드 그림. 카드 목록(Large=false)과 상세 창(Large=true)에서 마우스를 올리면 효과가 나옵니다.
-   상세 창의 메가진화 포켓몬은 메가진화 연출이 먼저 나오고 그 뒤에 카드가 나타납니다. 모양은 app.css의 "레어도별 빛 효과"와 "메가진화 연출"에 있습니다. *@
-<span class="card-art @(_ready ? Effect : null) @(Evolves ? "evolving" : null)">
-    <CardImage Card="Card" Large="Large" />
-    @if (_ready && Effect is not null) { <span class="card-fx" aria-hidden="true"><i></i><span class="card-glare"></span></span> }
-    @if (Evolves)
+   상세 창의 메가진화 포켓몬은 메가진화 연출이 먼저 나오고 그 뒤에 카드가 나타납니다. 모양은 app.css의 "레어도별 빛 효과", "메가진화 연출"과 js/mega.js에 있습니다.
+   상단 바의 "카드 효과"를 끄면 둘 다 나오지 않습니다. *@
+<span class="card-art @(ShowsGlow ? $"fx fx-{Card.Rarity.ToLowerInvariant()}" : null) @(_evolves ? "evolving" : null)" @ref="_art">
+    @if (_evolves)
     {
+        <span class="mega-card"><CardImage Card="Card" Large="true" /></span>
         @if (From is not null) { <span class="mega-from" aria-hidden="true"><CardImage Card="From" Large="true" /></span> }
         <span class="mega" aria-hidden="true"><i></i><i></i><i></i></span>
     }
+    else
+    {
+        <CardImage Card="Card" Large="Large" />
+    }
+    @if (ShowsGlow) { <span class="card-fx" aria-hidden="true"><i></i><span class="card-glare"></span></span> }
 </span>
 
 @code {
@@ -17,18 +24,25 @@
     /// <summary>메가진화하기 전의 카드. 연출이 시작될 때 보여 주다가 메가진화한 카드로 바꿉니다.</summary>
     [Parameter] public Card? From { get; set; }
 
-    private bool _ready = true;
+    [CascadingParameter] public required SiteEffects Effects { get; set; }
 
-    private bool Evolves => Large && Card.IsMega;
+    private ElementReference _art;
+    private bool _evolves, _ready;
 
-    private string? Effect => Labels.HasGlow(Card.Rarity) ? $"fx fx-{Card.Rarity.ToLowerInvariant()}" : null;
+    // 메가진화 연출이 끝날 때까지 빛 효과를 미룹니다.
+    private bool ShowsGlow => _ready && Effects.On && Labels.HasGlow(Card.Rarity);
 
-    // 메가진화 연출이 끝날 때까지 레어도 효과를 미룹니다. 시간은 app.css의 mega-reveal에 맞춥니다.
-    protected override async Task OnInitializedAsync()
+    protected override void OnInitialized()
     {
-        if (!Evolves) return;
-        _ready = false;
-        await Task.Delay(2100);
+        _evolves = Large && Card.IsMega && Effects.On;
+        _ready = !_evolves;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender || !_evolves) return;
+        await JS.InvokeVoidAsync("pocketCards.evolve", _art);
         _ready = true;
+        StateHasChanged();
     }
 }

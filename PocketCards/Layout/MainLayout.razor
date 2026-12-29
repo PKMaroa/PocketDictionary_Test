@@ -8,6 +8,10 @@
         <NavLink href="deck">@T["덱 빌드"]</NavLink>
         <NavLink href="updates">@T["업데이트 내역"]</NavLink>
     </nav>
+    <label class="effects-switch" title="@T["카드에 마우스를 올렸을 때의 빛 효과와 메가진화 연출을 켜고 끕니다."]">
+        <input type="checkbox" checked="@Effects.On" @onchange="e => Effects.ChangeAsync(e.Value is true)" />
+        <span class="effects-name">@T["카드 효과"]</span><span class="effects-icon" aria-hidden="true">✨</span>
+    </label>
     <LanguagePicker />
 </header>
 
@@ -25,6 +29,7 @@
 
 @code {
     [CascadingParameter] public required UiText T { get; set; }
+    [CascadingParameter] public required SiteEffects Effects { get; set; }
 
     // PocketCards.csproj의 <Version> 값입니다.
     private static readonly string? Version = typeof(MainLayout).Assembly.GetName().Version?.ToString();

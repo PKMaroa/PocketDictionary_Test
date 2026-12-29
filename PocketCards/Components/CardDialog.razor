@@ -114,6 +114,7 @@
 
 @code {
     [Parameter, EditorRequired] public required Card Card { get; set; }
+    [CascadingParameter] public required SiteEffects Effects { get; set; }
     [Parameter] public Card? Previous { get; set; }
     [Parameter] public Card? Next { get; set; }
     [Parameter] public EventCallback<Card> OnNavigate { get; set; }
@@ -163,6 +164,7 @@
         if (firstRender) await JS.InvokeVoidAsync("pocketCards.showDialog", _dialog);
         // 아래쪽 목록에서 다른 카드를 고르면 그 카드의 처음부터 보여 줍니다.
         else if (_shown != Card) await JS.InvokeVoidAsync("pocketCards.scrollToTop", _dialog);
+        if (_shown != Card && Effects.On && _megas.Count > 0) await JS.InvokeVoidAsync("pocketCards.prepareMega");
         _shown = Card;
     }
 

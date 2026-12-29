@@ -119,7 +119,36 @@ const painter = (width, height, background) => {
     };
 };
 
+// 필요할 때만 받는 스크립트. 배포할 때 app.js 주소에 붙는 버전(version)을 함께 쓰면 예전 파일이 남지 않습니다.
+const script = path => new Promise((resolve, reject) => {
+    const element = document.createElement('script');
+    element.src = new URL(path, document.baseURI).href;
+    element.onload = resolve;
+    element.onerror = () => { element.remove(); reject(); };
+    document.head.append(element);
+});
+
+// 메가진화 연출을 그래픽 카드로 그릴 수 있는지. 처음 부를 때 mega.js를 받아 준비합니다.
+const prepareMega = async () => {
+    try {
+        if (!window.megaEvolution) await script(`js/mega.js${version}`);
+        return megaEvolution.prepare();
+    } catch { return false; }
+};
+
 window.pocketCards = {
+    // 메가 진화 버튼이 있는 상세 창을 열면 미리 준비해 두어, 눌렀을 때 바로 시작합니다.
+    prepareMega: () => { if (!matchMedia('(prefers-reduced-motion: reduce)').matches) prepareMega(); },
+    // 메가진화 연출을 시작하고 끝날 때까지 기다립니다. data-mega를 적기 전에는 CSS 애니메이션이 첫 장면에서 멈춰 있습니다.
+    evolve: async art => {
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const drawn = await prepareMega();
+        if (!art?.isConnected) return;
+        art.dataset.mega = drawn ? 'gl' : 'css';
+        const clock = art.querySelector('.mega').getAnimations()[0];
+        if (drawn && clock) await megaEvolution.play(art, clock);
+        else await clock?.finished.catch(() => { });
+    },
     // 터치 화면에서는 키보드가 창을 가리므로 마우스를 쓸 때만 검색창(data-focus)에 바로 입력하게 합니다.
     showDialog: dialog => {
         if (!dialog || dialog.open) return;
@@ -183,16 +212,8 @@ window.pocketCards = {
     // 창이 열려 있는 동안 고르거나 붙여 넣은 이미지에서 QR을 읽어 component(DeckImportDialog)에 알립니다. 이미지는 밖으로 보내지 않습니다.
     watchQr: (dialog, component) => {
         // QR을 읽는 스크립트는 이 창을 쓸 때만 받습니다. 실패하면 다음 이미지에서 다시 받습니다.
-        const script = path => new Promise((resolve, reject) => {
-            const element = document.createElement('script');
-            element.src = new URL(path, document.baseURI).href;
-            element.onload = resolve;
-            element.onerror = () => { element.remove(); reject(); };
-            document.head.append(element);
-        });
         const library = async () => {
             if (!window.jsQR) await script('lib/jsqr/jsQR.js');
-            // 배포할 때 app.js 주소에 붙는 버전을 함께 써서 예전 파일이 남지 않게 합니다.
             if (!window.readDeckQr) await script(`js/deck-qr.js${version}`);
         };
         const open = file => new Promise((resolve, reject) => {
