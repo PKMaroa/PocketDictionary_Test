@@ -1,0 +1,41 @@
+@inject CardTexts Texts
+@inject IJSRuntime JS
+
+@* 덱에 든 카드에서 대표 카드를 고르는 창. 누르는 대로 바로 반영됩니다. *@
+<dialog @ref="_dialog" class="card-dialog deck-cover-dialog" aria-labelledby="deck-cover-title" @onclose="OnClose" @onclick="Close">
+    <div class="deck-image-panel" @onclick:stopPropagation="true">
+        @* 첫 카드에 초점 테두리가 생기면 고른 카드처럼 보이므로 제목에 초점을 둡니다. *@
+        <h2 id="deck-cover-title" tabindex="-1" autofocus>@T["대표 카드 고르기"] <small>@Deck.Covers.Count / @Deck.MaxCovers</small></h2>
+        <p class="note">@T["덱에 든 카드에서 {0}장까지 고릅니다. 고른 순서대로 놓이고, 다시 누르면 빠집니다.", Deck.MaxCovers]</p>
+        <ul class="deck-cover-options">
+            @foreach (var card in Deck.Sorted(Texts.Name).Distinct())
+            {
+                var order = Deck.Covers.TakeWhile(c => c != card).Count() + 1;
+                var on = order <= Deck.Covers.Count;
+                <li @key="card.Id">
+                    <button type="button" class="deck-slot @(on ? "on" : null)" aria-pressed="@(on ? "true" : "false")" aria-label="@($"{Texts.Name(card)} ({card.Set.Name})")"
+                            disabled="@(!on && Deck.Covers.Count >= Deck.MaxCovers)" @onclick="() => OnToggle.InvokeAsync(card)">
+                        <CardImage Card="card" />
+                        @if (on) { <span class="deck-count" aria-hidden="true">@order</span> }
+                    </button>
+                </li>
+            }
+        </ul>
+        <button type="button" class="btn primary" @onclick="Close">@T["닫기"]</button>
+    </div>
+</dialog>
+
+@code {
+    [Parameter, EditorRequired] public required Deck Deck { get; set; }
+    [Parameter] public EventCallback<Card> OnToggle { get; set; }
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    private ElementReference _dialog;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender) await JS.InvokeVoidAsync("pocketCards.showDialog", _dialog);
+    }
+
+    private async Task Close() => await JS.InvokeVoidAsync("pocketCards.closeDialog", _dialog);
+}

@@ -13,6 +13,112 @@ const startTexts = {
     pt_BR: ['Carregando as cartas', 'Ocorreu um erro.', 'Recarregar'],
 };
 
+// 덱 그림(덱 일람, 2차원 코드)을 그리는 도구.
+const cardHeight = width => Math.round(width * 512 / 367);
+const fontOf = (weight, size) => `${weight} ${size}px "Pretendard Variable", "Malgun Gothic", sans-serif`;
+// 캔버스에 그린 뒤 파일로 뽑으려면 CORS로 받아야 합니다. 10초 안에 응답이 없으면 실패로 봅니다.
+const loadImage = url => new Promise((resolve, reject) => {
+    const image = new Image();
+    const timer = setTimeout(() => { image.src = ''; reject(new Error('시간 초과')); }, 10000);
+    image.crossOrigin = 'anonymous';
+    image.referrerPolicy = 'no-referrer';
+    image.onload = () => { clearTimeout(timer); resolve(image); };
+    image.onerror = () => { clearTimeout(timer); reject(new Error('그림을 받지 못했습니다.')); };
+    image.src = url;
+});
+// sources는 카드마다 차례로 시도할 그림 주소입니다. 모두 실패한 카드는 null입니다. 그림에 쓸 글자의 글꼴도 함께 준비합니다.
+const loadCards = async (sources, letters) => {
+    const loadFirst = async urls => { for (const url of urls) try { return await loadImage(url); } catch { } return null; };
+    // 같은 카드 2장은 한 번만 받습니다.
+    const loading = new Map();
+    for (const urls of sources) if (!loading.has(urls[0])) loading.set(urls[0], loadFirst(urls));
+    const images = await Promise.all(sources.map(urls => loading.get(urls[0])));
+    await document.fonts.load(fontOf(700, 24), letters).catch(() => { });
+    return images;
+};
+const painter = (width, height, background) => {
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const g = canvas.getContext('2d');
+    g.fillStyle = background;
+    g.fillRect(0, 0, width, height);
+    g.textBaseline = 'middle';
+    const text = (value, x, y, weight, size, color, align = 'left', max) => {
+        g.font = fontOf(weight, size);
+        g.fillStyle = color;
+        g.textAlign = align;
+        g.fillText(value, x, y, max);
+    };
+    // 띄어쓰기에서 줄을 바꾸고, 한 단어가 한 줄보다 길면 글자 사이에서 바꿉니다.
+    const wrap = (value, max) => {
+        const lines = [];
+        let line = '';
+        for (const letter of value) {
+            if (!line || g.measureText(line + letter).width <= max) { line += letter; continue; }
+            const space = letter === ' ' ? line.length : line.lastIndexOf(' ');
+            lines.push(space > 0 ? line.slice(0, space) : line);
+            line = ((space > 0 ? line.slice(space + 1) : '') + letter).trimStart();
+        }
+        return [...lines, line];
+    };
+    return {
+        height, text,
+        image: (image, x, y) => g.drawImage(image, x, y),
+        // 조금 줄여 한 줄에 들어가면 한 줄로, 아니면 maxLines줄에 들어가는 가장 큰 글자로 씁니다. 가장 작은 크기로도 넘치면 마지막 줄을 눌러 담습니다.
+        fit: (value, max, sizes, maxLines) => {
+            const tries = sizes.map(size => {
+                g.font = fontOf(800, size);
+                return { size, lines: wrap(value, max) };
+            });
+            const { size, lines: all } = tries.slice(0, -1).find(t => t.lines.length === 1) ?? tries.find(t => t.lines.length <= maxLines) ?? tries.at(-1);
+            const lines = all.length > maxLines ? [...all.slice(0, maxLines - 1), all.slice(maxLines - 1).join(' ')] : all;
+            return { lines, size, max, height: Math.round(lines.length * size * 1.25) };
+        },
+        lines: ({ lines, size, max }, x, y, align) => lines.forEach((line, i) => text(line, x, y + (i + .5) * size * 1.25, 800, size, '#15171c', align, max)),
+        // 그림을 받지 못한 카드는 이름을 적은 회색 칸으로 둡니다.
+        card: (image, name, x, y, w) => {
+            const h = cardHeight(w);
+            g.save();
+            g.beginPath();
+            g.roundRect(x, y, w, h, w * .045);
+            if (image) {
+                g.clip();
+                g.drawImage(image, x, y, w, h);
+            } else {
+                g.fillStyle = '#e2e5ea';
+                g.fill();
+                text(name, x + w / 2, y + h / 2, 700, 24, '#15171c', 'center', w - 24);
+            }
+            g.restore();
+        },
+        // 에너지 색은 화면과 같은 CSS 값을 씁니다.
+        energies: (energies, shapes, left, y, size) => {
+            const probe = document.body.appendChild(document.createElement('span'));
+            energies.forEach((energy, i) => {
+                const x = left + i * (size + 12);
+                probe.className = energy;
+                g.fillStyle = getComputedStyle(probe).getPropertyValue('--element');
+                g.beginPath();
+                g.arc(x + size / 2, y + size / 2, size / 2, 0, Math.PI * 2);
+                g.fill();
+                g.save();
+                g.translate(x + size * .17, y + size * .17);
+                g.scale(size * .66 / 24, size * .66 / 24);
+                g.fillStyle = '#fff';
+                g.fill(new Path2D(shapes[i]), 'evenodd');
+                g.restore();
+            });
+            probe.remove();
+        },
+        toUrl: async () => {
+            const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+            if (!blob) throw new Error('PNG를 만들지 못했습니다.');
+            return URL.createObjectURL(blob);
+        },
+    };
+};
+
 window.pocketCards = {
     // 터치 화면에서는 키보드가 창을 가리므로 마우스를 쓸 때만 검색창(data-focus)에 바로 입력하게 합니다.
     showDialog: dialog => {
@@ -35,83 +141,44 @@ window.pocketCards = {
         bar.querySelector('.reload').textContent = reload;
     },
     confirm: message => window.confirm(message),
-    // 덱 일람 그림을 그려 blob: 주소와, 불러오지 못한 카드 그림 수를 돌려줍니다. sources는 카드마다 차례로 시도할 그림 주소입니다.
-    deckImage: async (names, sources, energies, shapes, title, siteName) => {
-        const cols = 5, cardW = 280, cardH = Math.round(cardW * 512 / 367), gap = 16, pad = 36, head = 104, foot = 64;
+    // 덱 일람 그림. covers는 대표 카드가 names에서 몇 번째인지입니다. 대표 카드가 있으면 위쪽 왼쪽에 제목과 덱 에너지, 오른쪽에 대표 카드를 크게 둡니다.
+    deckImage: async (names, sources, covers, energies, shapes, title, siteName) => {
+        const images = await loadCards(sources, title + siteName + names.join(''));
+        const cols = 5, cardW = 280, cardH = cardHeight(cardW), gap = 16, pad = 36, foot = 64, coverW = 230, icon = covers.length ? 56 : 48;
+        const head = covers.length ? pad * 2 + cardHeight(coverW) : 104;
+        const width = pad * 2 + cols * cardW + (cols - 1) * gap;
         const rows = Math.ceil(names.length / cols);
-        const canvas = document.createElement('canvas');
-        canvas.width = pad * 2 + cols * cardW + (cols - 1) * gap;
-        canvas.height = head + rows * cardH + (rows - 1) * gap + foot;
-        const g = canvas.getContext('2d');
-        const font = (weight, size) => `${weight} ${size}px "Pretendard Variable", "Malgun Gothic", sans-serif`;
-        const text = (value, x, y, color, align = 'left', width) => { g.fillStyle = color; g.textAlign = align; g.fillText(value, x, y, width); };
-        const box = (x, y) => { g.beginPath(); g.roundRect(x, y, cardW, cardH, cardW * .045); };
+        const p = painter(width, head + rows * cardH + (rows - 1) * gap + foot, '#f5f6f8');
 
-        // 캔버스에 그린 뒤 파일로 뽑으려면 CORS로 받아야 합니다. 응답이 없으면 다음 주소로 넘어갑니다.
-        const load = url => new Promise((resolve, reject) => {
-            const image = new Image();
-            const timer = setTimeout(() => { image.src = ''; reject(); }, 10000);
-            image.crossOrigin = 'anonymous';
-            image.referrerPolicy = 'no-referrer';
-            image.onload = () => { clearTimeout(timer); resolve(image); };
-            image.onerror = () => { clearTimeout(timer); reject(); };
-            image.src = url;
-        });
-        const loadFirst = async urls => { for (const url of urls) try { return await load(url); } catch { } return null; };
-        // 같은 카드 2장은 한 번만 받습니다.
-        const loading = new Map();
-        const images = await Promise.all(sources.map(urls => {
-            if (!loading.has(urls[0])) loading.set(urls[0], loadFirst(urls));
-            return loading.get(urls[0]);
-        }));
-        await document.fonts.load(font(700, 24), `${title} ${siteName}${names.join('')}`).catch(() => { });
-
-        g.fillStyle = '#f5f6f8';
-        g.fillRect(0, 0, canvas.width, canvas.height);
-        g.textBaseline = 'middle';
-        g.font = font(800, 40);
-        text(title, pad, head / 2, '#15171c');
-
-        // 덱 에너지는 오른쪽 위에 둡니다. 색은 화면과 같은 CSS 값을 씁니다.
-        const probe = document.body.appendChild(document.createElement('span'));
-        const size = 48;
-        energies.forEach((energy, i) => {
-            const x = canvas.width - pad - (energies.length - i) * (size + 12) + 12, y = (head - size) / 2;
-            probe.className = energy;
-            g.fillStyle = getComputedStyle(probe).getPropertyValue('--element');
-            g.beginPath();
-            g.arc(x + size / 2, y + size / 2, size / 2, 0, Math.PI * 2);
-            g.fill();
-            g.save();
-            g.translate(x + size * .17, y + size * .17);
-            g.scale(size * .66 / 24, size * .66 / 24);
-            g.fillStyle = '#fff';
-            g.fill(new Path2D(shapes[i]), 'evenodd');
-            g.restore();
-        });
-        probe.remove();
-
-        images.forEach((image, i) => {
-            const x = pad + i % cols * (cardW + gap), y = head + Math.floor(i / cols) * (cardH + gap);
-            g.save();
-            box(x, y);
-            if (image) {
-                g.clip();
-                g.drawImage(image, x, y, cardW, cardH);
-            } else {
-                g.fillStyle = '#e2e5ea';
-                g.fill();
-                g.font = font(700, 24);
-                text(names[i], x + cardW / 2, y + cardH / 2, '#15171c', 'center', cardW - 24);
-            }
-            g.restore();
-        });
-        g.font = font(600, 22);
-        text(siteName, canvas.width - pad, canvas.height - foot / 2, '#626873', 'right');
-
-        const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
-        if (!blob) throw new Error('PNG를 만들지 못했습니다.');
-        return { url: URL.createObjectURL(blob), missing: images.filter(image => !image).length };
+        const coversW = covers.length * (coverW + gap), energiesW = energies.length * (icon + 12) - 12;
+        covers.forEach((n, i) => p.card(images[n], names[n], width - pad - coversW + gap + i * (coverW + gap), pad, coverW));
+        if (covers.length) {
+            const lines = p.fit(title, width - pad * 2 - coversW - 24, [60, 52, 44, 36], 2);
+            const top = (head - lines.height - 24 - icon) / 2;
+            p.lines(lines, pad, top);
+            p.energies(energies, shapes, pad, top + lines.height + 24, icon);
+        } else {
+            const lines = p.fit(title, width - pad * 2 - energiesW - 24, [40, 34], 1);
+            p.lines(lines, pad, (head - lines.height) / 2);
+            p.energies(energies, shapes, width - pad - energiesW, (head - icon) / 2, icon);
+        }
+        images.forEach((image, i) => p.card(image, names[i], pad + i % cols * (cardW + gap), head + Math.floor(i / cols) * (cardH + gap), cardW));
+        p.text(siteName, width - pad, p.height - foot / 2, 600, 22, '#626873', 'right');
+        return { url: await p.toUrl(), missing: images.filter(image => !image).length };
+    },
+    // 2차원 코드 그림. 위에서부터 제목, 대표 카드, 코드를 가운데에 놓습니다. 게임이 읽을 수 있게 코드는 만든 크기 그대로 흰 바탕에 그립니다.
+    qrImage: async (qr, names, sources, title, siteName) => {
+        const [code, images] = await Promise.all([loadImage(qr), loadCards(sources, title + siteName + names.join(''))]);
+        const width = 720, pad = 40, gap = 16, coverW = 200, foot = 56;
+        const measure = painter(1, 1, '#fff').fit(title, width - pad * 2, [48, 42, 36], 2);
+        const titleH = title ? measure.height + 20 : 0, coversH = names.length ? cardHeight(coverW) + 8 : 0;
+        const p = painter(width, pad + titleH + coversH + code.naturalHeight + foot, '#fff');
+        if (title) p.lines(measure, width / 2, pad, 'center');
+        const left = (width - names.length * (coverW + gap) + gap) / 2;
+        images.forEach((image, i) => p.card(image, names[i], left + i * (coverW + gap), pad + titleH, coverW));
+        p.image(code, (width - code.naturalWidth) / 2, pad + titleH + coversH);
+        p.text(siteName, width / 2, p.height - foot / 2, 600, 20, '#626873', 'center');
+        return { url: await p.toUrl(), missing: images.filter(image => !image).length };
     },
     // 창이 열려 있는 동안 고르거나 붙여 넣은 이미지에서 QR을 읽어 component(DeckImportDialog)에 알립니다. 이미지는 밖으로 보내지 않습니다.
     watchQr: (dialog, component) => {

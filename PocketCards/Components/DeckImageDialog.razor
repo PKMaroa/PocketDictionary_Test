@@ -1,0 +1,70 @@
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+@inject ILogger<DeckImageDialog> Logger
+
+@* 덱으로 만든 그림(덱 일람, 2차원 코드)을 보여 주고 복사·저장하게 하는 창. 그림은 창이 열린 뒤에 Create로 만듭니다. *@
+<dialog @ref="_dialog" class="card-dialog @Class" aria-labelledby="deck-image-title" @onclose="OnClose" @onclick="Close">
+    <div class="deck-image-panel" @onclick:stopPropagation="true">
+        <h2 id="deck-image-title">@Title</h2>
+        @if (_image is not null)
+        {
+            <img src="@_image.Url" alt="@Alt" />
+            @if (_image.Missing > 0) { <p class="note" role="alert">@T["카드 그림 {0}장을 불러오지 못해 이름으로 대신했습니다. 잠시 뒤 다시 열어 보세요.", _image.Missing]</p> }
+            @if (Note is not null) { <p class="note">@Note</p> }
+            <ImageActions Url="@_image.Url" FileName="@FileName" />
+        }
+        else if (_failed)
+        {
+            <p class="message" role="alert">@T["그림을 만들지 못했습니다. 닫았다가 다시 열어 보세요."]</p>
+        }
+        else
+        {
+            <div class="message" role="status"><div class="loader" aria-hidden="true"></div><p>@T["그림을 만드는 중입니다"]</p></div>
+        }
+        <button type="button" class="btn primary" @onclick="Close">@T["닫기"]</button>
+    </div>
+</dialog>
+
+@code {
+    /// <param name="Url">PNG의 blob: 주소. 다 쓰면 놓아 주어야 합니다. data: 주소여도 됩니다.</param>
+    /// <param name="Missing">그림을 불러오지 못한 카드 수.</param>
+    public sealed record DeckImage(string Url, int Missing);
+
+    [Parameter, EditorRequired] public required string Title { get; set; }
+    [Parameter, EditorRequired] public required string Alt { get; set; }
+    [Parameter, EditorRequired] public required string FileName { get; set; }
+    [Parameter, EditorRequired] public required Func<ValueTask<DeckImage>> Create { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter] public string? Note { get; set; }
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    private ElementReference _dialog;
+    private DeckImage? _image;
+    private bool _failed, _disposed;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        await JS.InvokeVoidAsync("pocketCards.showDialog", _dialog);
+        try { _image = await Create(); }
+        catch (JSException ex)
+        {
+            Logger.LogError(ex, "{Title} 그림을 만들지 못했습니다.", Title);
+            _failed = true;
+        }
+        // 그리는 동안 창을 닫았으면 바로 놓아 줍니다.
+        if (_disposed) await DisposeAsync();
+        else StateHasChanged();
+    }
+
+    private async Task Close() => await JS.InvokeVoidAsync("pocketCards.closeDialog", _dialog);
+
+    public async ValueTask DisposeAsync()
+    {
+        _disposed = true;
+        if (_image is null) return;
+        var url = _image.Url;
+        _image = null;
+        await JS.InvokeVoidAsync("URL.revokeObjectURL", url);
+    }
+}

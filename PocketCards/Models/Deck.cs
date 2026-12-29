@@ -19,8 +19,17 @@ public sealed class Deck
 {
     public const int MaxCards = 20;
     public const int MaxCopies = 2;
+    public const int MaxCovers = 3;
+    public const int MaxTitleLength = 30;
 
     private readonly List<Card> _cards = [];
+    private readonly List<Card> _covers = [];
+
+    /// <summary>덱 일람과 2차원 코드 그림에 적는 제목. 비어 있어도 됩니다.</summary>
+    public string Title { get; set; } = "";
+
+    /// <summary>그림 위쪽에 보여 줄 대표 카드. 덱에 든 카드에서 고른 순서대로입니다.</summary>
+    public IReadOnlyList<Card> Covers => _covers;
 
     public IReadOnlyList<Card> Cards => _cards;
 
@@ -49,9 +58,26 @@ public sealed class Deck
         return result;
     }
 
-    public bool Remove(Card card) => _cards.Remove(card);
+    /// <summary>1장을 뺍니다. 덱에 더 남아 있지 않으면 대표 카드에서도 빠집니다.</summary>
+    public bool Remove(Card card)
+    {
+        if (!_cards.Remove(card)) return false;
+        if (!_cards.Contains(card)) _covers.Remove(card);
+        return true;
+    }
 
-    public void Clear() => _cards.Clear();
+    /// <summary>카드와 대표 카드를 모두 뺍니다. 제목은 남습니다.</summary>
+    public void Clear()
+    {
+        _cards.Clear();
+        _covers.Clear();
+    }
+
+    /// <summary>대표 카드로 고르거나 고른 것을 뺍니다. 덱에 없는 카드이거나 이미 <see cref="MaxCovers"/>장이면 그대로입니다.</summary>
+    public void ToggleCover(Card card)
+    {
+        if (!_covers.Remove(card) && _covers.Count < MaxCovers && _cards.Contains(card)) _covers.Add(card);
+    }
 
     /// <summary>보여 줄 순서: 포켓몬, 포켓몬 ex, 트레이너스 순으로, 그 안에서는 이름순. 같은 카드는 붙어 있습니다.</summary>
     public IEnumerable<Card> Sorted(Func<Card, string> localName) => _cards

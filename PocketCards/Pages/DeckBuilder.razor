@@ -2,6 +2,7 @@
 @inject CardCatalog Catalog
 @inject SiteLanguage Language
 @inject CardTexts Texts
+@inject CardImages Images
 @inject IDeckStorage Storage
 @inject IJSRuntime JS
 @inject ILogger<DeckBuilder> Logger
@@ -70,6 +71,31 @@ else
                 <button type="button" class="help-button" aria-label="@T["덱 빌드 사용 방법"]" title="@T["사용 방법"]" aria-haspopup="dialog" @onclick="() => _helpOpen = true">?</button>
             </div>
             <p class="deck-message @(_messageIsError ? "error" : null)" role="status">@_message</p>
+            @* 덱 제목과 대표 카드. 덱 일람과 2차원 코드 그림 위쪽에 나옵니다. *@
+            <div class="deck-cover">
+                <label class="deck-name">
+                    <span>@T["덱 제목"]</span>
+                    <input type="text" maxlength="@Deck.MaxTitleLength" autocomplete="off" placeholder="@T["덱 제목을 입력하세요"]" @bind="_deck.Title" @bind:event="oninput" @bind:after="SaveAsync" />
+                </label>
+                <div class="deck-cover-row" role="group" aria-label="@T["대표 카드"]">
+                    <div>
+                        <span>@T["대표 카드"] <small>@_deck.Covers.Count / @Deck.MaxCovers</small></span>
+                        <button type="button" class="btn" disabled="@(_deck.Count == 0)" aria-haspopup="dialog" @onclick="() => _coverOpen = true">@T["카드 고르기"]</button>
+                    </div>
+                    @foreach (var card in _deck.Covers)
+                    {
+                        <button type="button" @key="card.Id" class="deck-slot" title="@T["눌러서 빼기"]" aria-label="@($"{Texts.Name(card)}: {T["대표 카드에서 빼기"]}")" @onclick="() => ToggleCoverAsync(card)">
+                            <CardImage Card="card" />
+                            <span class="deck-remove" aria-hidden="true">−</span>
+                        </button>
+                    }
+                    @for (var i = _deck.Covers.Count; i < Deck.MaxCovers; i++)
+                    {
+                        <button type="button" class="deck-slot empty" disabled="@(_deck.Count == 0)" aria-haspopup="dialog" aria-label="@T["대표 카드 고르기"]" @onclick="() => _coverOpen = true">+</button>
+                    }
+                </div>
+            </div>
+
             <ol class="deck-slots" aria-label="@T["덱에 든 카드"]">
                 @foreach (var (card, index) in _deck.Sorted(Texts.Name).Select((c, i) => (c, i)))
                 {
@@ -111,7 +137,7 @@ else
                 </ul>
                 <div class="deck-outputs">
                     <button type="button" class="btn" disabled="@(!IsDeckComplete)" aria-haspopup="dialog" @onclick="() => _listOpen = true">@T["덱 일람"]</button>
-                    <button type="button" class="btn primary" disabled="@(!IsDeckComplete)" aria-haspopup="dialog" @onclick="OpenQrAsync">@T["2차원 코드 만들기"]</button>
+                    <button type="button" class="btn primary" disabled="@(!IsDeckComplete)" aria-haspopup="dialog" @onclick="() => _qrOpen = true">@T["2차원 코드 만들기"]</button>
                     <button type="button" class="btn primary" aria-haspopup="dialog" @onclick="() => _importOpen = true">@T["2차원 코드로 불러오기"]</button>
                 </div>
             </section>
@@ -125,22 +151,21 @@ else
         </aside>
     </div>
 
-    <dialog @ref="_qrDialog" class="card-dialog qr-dialog" aria-labelledby="qr-title" @onclick="CloseQrAsync">
-        <div class="qr-panel" @onclick:stopPropagation="true">
-            <h2 id="qr-title">@T["덱 2차원 코드"]</h2>
-            @if (_qrImage is not null)
-            {
-                <img src="@_qrImage" alt="@T["덱 2차원 코드"]" width="300" height="300" />
-                <p class="note">@T["게임의 덱 화면에서 2차원 코드를 읽어 덱을 불러올 수 있습니다. 일러스트와 레어도는 코드에 담기지 않습니다."]</p>
-                <ImageActions Url="@_qrImage" FileName="deck-qr.png" />
-            }
-            <button type="button" class="btn primary qr-close" @onclick="CloseQrAsync">@T["닫기"]</button>
-        </div>
-    </dialog>
+    @if (_qrOpen)
+    {
+        <DeckImageDialog Title="@T["덱 2차원 코드"]" Alt="@($"{T["덱 2차원 코드"]} {_deck.Title}".Trim())" FileName="deck-qr.png" Class="@(HasCover ? "qr-dialog with-cover" : "qr-dialog")" Create="CreateQrAsync"
+                         Note="@T["게임의 덱 화면에서 2차원 코드를 읽어 덱을 불러올 수 있습니다. 일러스트와 레어도는 코드에 담기지 않습니다."]" OnClose="() => _qrOpen = false" />
+    }
 
-    @if (_listOpen) { <DeckListDialog Cards="_deck.Sorted(Texts.Name).ToList()" Energies="DeckCode.EnergyCodes.Select(e => e.Element).Where(_energies.Contains).ToList()" OnClose="() => _listOpen = false" /> }
+    @if (_listOpen)
+    {
+        <DeckImageDialog Title="@T["덱 일람"]" Alt="@($"{T["덱 일람"]} {_deck.Title}: {string.Join(", ", _deck.Sorted(Texts.Name).Select(Texts.Name))}")" FileName="deck-list.png" Class="deck-list-dialog" Create="CreateListAsync"
+                         OnClose="() => _listOpen = false" />
+    }
 
-    @if (_importOpen) { <DeckImportDialog HasDeck="_deck.Count > 0 || _energies.Count > 0" OnApply="ImportAsync" OnClose="() => _importOpen = false" /> }
+    @if (_coverOpen) { <DeckCoverDialog Deck="_deck" OnToggle="ToggleCoverAsync" OnClose="() => _coverOpen = false" /> }
+
+    @if (_importOpen) { <DeckImportDialog HasDeck="_deck.Count > 0 || _energies.Count > 0 || _deck.Title.Length > 0" OnApply="ImportAsync" OnClose="() => _importOpen = false" /> }
 
     @if (_detail is not null)
     {
@@ -163,14 +188,12 @@ else
 
     private readonly Deck _deck = new();
     private readonly HashSet<string> _energies = [];
-    private ElementReference _qrDialog;
-    private string? _qrImage;
     private CardFilter _filter = new();
     private List<Card> _results = [];
     private int _visible = PageSize;
     private string _message = "";
     private string? _language;
-    private bool _messageIsError, _loaded, _loadFailed, _helpOpen, _listOpen, _importOpen;
+    private bool _messageIsError, _loaded, _loadFailed, _helpOpen, _qrOpen, _listOpen, _coverOpen, _importOpen;
 
     // 상세 창에 연 카드와, 이전/다음으로 넘길 목록(카드 목록 또는 덱).
     private Card? _detail;
@@ -205,6 +228,9 @@ else
             if (Catalog.Find(id) is { } card) _deck.Add(card);
         foreach (var energy in saved.Energies)
             if (DeckCode.EnergyCodes.Any(e => e.Element == energy) && _energies.Count < DeckCode.MaxEnergyTypes) _energies.Add(energy);
+        foreach (var id in saved.CoverIds.Distinct())
+            if (Catalog.Find(id) is { } card) _deck.ToggleCover(card);
+        _deck.Title = saved.Title;
         if (_deck.Count < saved.CardIds.Count || _energies.Count < saved.Energies.Count) await SaveAsync();
     }
 
@@ -217,14 +243,33 @@ else
         await SaveAsync();
     }
 
-    private async Task OpenQrAsync()
+    private bool HasCover => _deck.Covers.Count > 0 || !string.IsNullOrWhiteSpace(_deck.Title);
+
+    private async Task ToggleCoverAsync(Card card)
     {
-        if (!IsDeckComplete) return;
-        _qrImage = QrImages.DeckCodePng(DeckCode.Encode(_deck.Sorted(Texts.Name).Select(c => c.Info), _energies));
-        await JS.InvokeVoidAsync("pocketCards.showDialog", _qrDialog);
+        _deck.ToggleCover(card);
+        await SaveAsync();
     }
 
-    private async Task CloseQrAsync() => await JS.InvokeVoidAsync("pocketCards.closeDialog", _qrDialog);
+    // 제목도 대표 카드도 없으면 코드만 있는 그림입니다.
+    private ValueTask<DeckImageDialog.DeckImage> CreateQrAsync()
+    {
+        var qr = QrImages.DeckCodePng(DeckCode.Encode(_deck.Sorted(Texts.Name).Select(c => c.Info), _energies));
+        return HasCover
+            ? JS.InvokeAsync<DeckImageDialog.DeckImage>("pocketCards.qrImage", qr, _deck.Covers.Select(Texts.Name).ToArray(), SourcesOf(_deck.Covers), _deck.Title.Trim(), T["포켓 카드 사전"])
+            : ValueTask.FromResult(new DeckImageDialog.DeckImage(qr, 0));
+    }
+
+    private ValueTask<DeckImageDialog.DeckImage> CreateListAsync()
+    {
+        var cards = _deck.Sorted(Texts.Name).ToList();
+        var energies = DeckCode.EnergyCodes.Select(e => e.Element).Where(_energies.Contains).ToArray();
+        var title = _deck.Title.Trim();
+        return JS.InvokeAsync<DeckImageDialog.DeckImage>("pocketCards.deckImage", cards.Select(Texts.Name).ToArray(), SourcesOf(cards), _deck.Covers.Select(c => cards.IndexOf(c)).ToArray(),
+            energies, energies.Select(ElementIcon.ShapeOf).ToArray(), title.Length > 0 ? title : T["덱 일람"], T["포켓 카드 사전"]);
+    }
+
+    private string[][] SourcesOf(IEnumerable<Card> cards) => cards.Select(c => Images.Urls(c, large: false).ToArray()).ToArray();
 
     private void OpenDetail(Card card, IReadOnlyList<Card> list)
     {
@@ -314,11 +359,12 @@ else
         await SaveAsync();
     }
 
-    // 2차원 코드에서 읽은 덱으로 바꿉니다. 에너지도 코드에 든 것만 남깁니다.
+    // 2차원 코드에서 읽은 덱으로 바꿉니다. 에너지도 코드에 든 것만 남기고, 코드에 없는 제목과 대표 카드는 비웁니다.
     private async Task ImportAsync(DeckImportDialog.ImportedDeck imported)
     {
         _deck.Clear();
         _energies.Clear();
+        _deck.Title = "";
         foreach (var card in imported.Cards) _deck.Add(card);
         _energies.UnionWith(imported.Energies);
         Show(T["2차원 코드에서 카드 {0}장을 불러왔습니다.", _deck.Count]);
@@ -331,5 +377,5 @@ else
         _messageIsError = error;
     }
 
-    private Task SaveAsync() => Storage.SaveAsync(new SavedDeck(_deck.Cards.Select(c => c.Id).ToList(), _energies.ToList()));
+    private Task SaveAsync() => Storage.SaveAsync(new SavedDeck(_deck.Cards.Select(c => c.Id).ToList(), _energies.ToList(), _deck.Title, _deck.Covers.Select(c => c.Id).ToList()));
 }
