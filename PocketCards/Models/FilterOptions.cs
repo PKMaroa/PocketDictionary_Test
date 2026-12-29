@@ -58,6 +58,8 @@ public sealed class FilterOptions
     public HashSet<string> ExpandPacks(IReadOnlySet<string> packs) => Expand(Packs, PackParent, packs);
     public HashSet<string> TopPacks(IReadOnlySet<string> packs) => Top(PackParent, packs);
     public HashSet<string> ExpandRarities(IReadOnlySet<string> rarities) => Expand(Rarities, Labels.RarityParent, rarities);
+    public static HashSet<string> ExpandTypes(IReadOnlySet<string> types) => Expand(Labels.Types, Labels.TypeParent, types);
+    public static HashSet<string> TopTypes(IReadOnlySet<string> types) => Top(Labels.TypeParent, types);
     public static HashSet<string> TopRarities(IReadOnlySet<string> rarities) => Top(Labels.RarityParent, rarities);
 
     /// <summary>주소에는 맨 위에 고른 값만 적으므로, 읽을 때 그 아래를 모두 채웁니다. 목록에 없는 값은 화면에서 해제할 수 없으므로 뺍니다.</summary>

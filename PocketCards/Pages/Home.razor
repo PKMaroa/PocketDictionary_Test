@@ -115,7 +115,7 @@ else
         var query = System.Web.HttpUtility.ParseQueryString(new Uri(Navigation.Uri).Query);
         _filter = new CardFilter
         {
-            Query = query["q"] ?? "", Packs = Catalog.Options.ExpandPacks(Values("pack")), Types = Values("type"),
+            Query = query["q"] ?? "", Packs = Catalog.Options.ExpandPacks(Values("pack")), Types = FilterOptions.ExpandTypes(Values("type")),
             Elements = Values("element"), Stages = Values("stage"), Rarities = Catalog.Options.ExpandRarities(Values("rarity")),
             Keywords = Values("keyword"), Retreats = Values("retreat"), Abilities = Values("ability"),
             CostTotals = Values("costtotal"), HideReprints = query["reprint"] == "no",
@@ -174,7 +174,7 @@ else
         var uri = Navigation.GetUriWithQueryParameters(Navigation.BaseUri, new Dictionary<string, object?>
         {
             ["q"] = Value(_filter.Query), ["pack"] = Joined(Catalog.Options.TopPacks(_filter.Packs)),
-            ["type"] = Joined(_filter.Types), ["element"] = Joined(_filter.Elements), ["stage"] = Joined(_filter.Stages),
+            ["type"] = Joined(FilterOptions.TopTypes(_filter.Types)), ["element"] = Joined(_filter.Elements), ["stage"] = Joined(_filter.Stages),
             ["rarity"] = Joined(FilterOptions.TopRarities(_filter.Rarities)), ["keyword"] = Joined(_filter.Keywords),
             ["retreat"] = Joined(_filter.Retreats), ["ability"] = Joined(_filter.Abilities), ["cost"] = _filter.Costs.Count == 0 ? null : string.Join(',', _filter.Costs), ["costtotal"] = Joined(_filter.CostTotals), ["hpmin"] = _filter.HpMin, ["hpmax"] = _filter.HpMax,
             ["dmgmin"] = _filter.DamageMin, ["dmgmax"] = _filter.DamageMax,

@@ -24,7 +24,7 @@
             <input type="checkbox" checked="@Filter.HideReprints" @onchange="() => { Filter.HideReprints = !Filter.HideReprints; return Notify(); }" />
             @T["하이클래스팩 중복 카드 제외"]
         </label>
-        <FilterMultiSelect Label="@T["종류"]" Options="T.Options(Labels.Types)" Selected="Filter.Types" SelectedChanged="v => { Filter.Types = v; return Notify(); }" />
+        <FilterMultiSelect Label="@T["종류"]" Options="T.Options(Labels.Types)" Parent="Labels.TypeParent" Selected="Filter.Types" SelectedChanged="v => { Filter.Types = v; return Notify(); }" />
         <FilterMultiSelect Label="@T["진화 단계"]" Options="T.Options(Labels.Stages)" Selected="Filter.Stages" SelectedChanged="v => { Filter.Stages = v; return Notify(); }" />
         <div class="field hp-field" role="group" aria-label="@T["HP"]">
             <span>@T["HP"]</span>

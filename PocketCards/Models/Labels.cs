@@ -9,12 +9,21 @@ public static class Labels
         ("fighting", "격투"), ("darkness", "악"), ("metal", "강철"), ("dragon", "드래곤"), ("colorless", "무색"),
     ];
 
-    public static readonly IReadOnlyList<(string Code, string Name)> Types =
+    // 묶음(pokemons, trainers)은 필터의 트리에서만 씁니다. "pokemon"은 예전 주소와 맞추려고 일반 포켓몬으로 그대로 둡니다.
+    private static readonly (string Code, string Name, string? Parent)[] TypeTree =
     [
-        ("pokemon", "포켓몬(일반)"), ("ex", "포켓몬 ex"),
-        ("supporter", "서포트"), ("item", "아이템"),
-        ("tool", "포켓몬의 도구"), ("stadium", "스타디움"), ("fossil", "화석"),
+        ("pokemons", "포켓몬", null),
+        ("pokemon", "포켓몬(일반)", "pokemons"), ("ex", "포켓몬 ex", "pokemons"),
+        ("trainers", "트레이너스", null),
+        ("supporter", "서포트", "trainers"), ("item", "아이템", "trainers"),
+        ("tool", "포켓몬의 도구", "trainers"), ("stadium", "스타디움", "trainers"), ("fossil", "화석", "trainers"),
     ];
+
+    /// <summary>종류 필터의 선택지. 묶음 바로 뒤에 그 안의 종류가 옵니다.</summary>
+    public static readonly IReadOnlyList<(string Code, string Name)> Types = TypeTree.Select(t => (t.Code, t.Name)).ToArray();
+
+    /// <summary>종류가 들어 있는 묶음. 묶음이면 null입니다.</summary>
+    public static string? TypeParent(string code) => TypeTree.FirstOrDefault(t => t.Code == code).Parent;
 
     public static readonly IReadOnlyList<(string Code, string Name)> Stages =
         [("basic", "기본"), ("1", "1진화"), ("2", "2진화")];
