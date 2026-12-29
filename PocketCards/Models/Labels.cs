@@ -1,6 +1,6 @@
 namespace PocketCards.Models;
 
-/// <summary>데이터 코드값과 화면에 보이는 한국어 이름. 모르는 코드는 그대로 표시합니다.</summary>
+/// <summary>데이터 코드값과 한국어 이름. 화면에는 UiText로 번역해 보여 줍니다. 모르는 코드는 그대로 표시합니다.</summary>
 public static class Labels
 {
     public static readonly IReadOnlyList<(string Code, string Name)> Elements =
@@ -21,11 +21,35 @@ public static class Labels
 
     public static readonly IReadOnlyList<(string Code, string Name)> Abilities = [("yes", "있음"), ("no", "없음")];
 
-    public static readonly IReadOnlyList<(string Code, string Name)> Rarities =
+    // 묶음(normal, special, shiny)은 필터의 트리에서만 쓰고, 카드에는 그 아래 값만 들어 있습니다.
+    private static readonly (string Code, string Name, string? Parent)[] RarityTree =
     [
-        ("C", "◇"), ("U", "◇◇"), ("R", "◇◇◇"), ("RR", "◇◇◇◇"),
-        ("AR", "☆ 아트 레어"), ("SR", "☆☆ 슈퍼 레어"), ("SAR", "☆☆ 스페셜 아트"), ("IM", "☆☆☆ 이머시브"),
-        ("S", "✸ 색이 다른"), ("SSR", "✸✸ 색이 다른"), ("UR", "♛ 크라운"), ("AN", "특별 카드"),
+        ("normal", "일반 일러스트", null),
+        ("C", "◇", "normal"), ("U", "◇◇", "normal"), ("R", "◇◇◇", "normal"), ("RR", "◇◇◇◇", "normal"),
+        ("special", "특별 일러스트", null),
+        ("AR", "☆ 아트 레어", "special"), ("SR", "☆☆ 슈퍼 레어", "special"), ("SAR", "☆☆ 스페셜 아트", "special"),
+        ("IM", "☆☆☆ 이머시브", "special"), ("UR", "♛ 크라운", "special"),
+        ("shiny", "색이 다른 포켓몬", null),
+        ("S", "✸ 색이 다른", "shiny"), ("SSR", "✸✸ 색이 다른", "shiny"),
+        ("AN", "특별 카드", null),
+    ];
+
+    /// <summary>레어도 필터의 선택지. 묶음 바로 뒤에 그 안의 레어도가 옵니다.</summary>
+    public static readonly IReadOnlyList<(string Code, string Name)> Rarities = RarityTree.Select(r => (r.Code, r.Name)).ToArray();
+
+    /// <summary>레어도가 들어 있는 묶음. 묶음이면 null입니다.</summary>
+    public static string? RarityParent(string code) => RarityTree.FirstOrDefault(r => r.Code == code).Parent;
+
+    /// <summary>카드 정렬. 빈 값은 최신순입니다. "hp"는 예전 주소와 맞추려고 그대로 둡니다. 공격력은 카드에서 가장 센 기술의 데미지입니다.</summary>
+    public static readonly IReadOnlyList<(string Code, string Name)> Sorts =
+        [("", "최신순"), ("old", "오래된순"), ("name", "이름순"), ("hp", "HP 높은순"), ("hplow", "HP 낮은순"), ("dmg", "공격력 높은순"), ("dmglow", "공격력 낮은순")];
+
+    /// <summary>고를 수 있는 언어. 나라 이름은 화면 언어로 번역하고, 언어 이름은 그 언어로 적어 누구나 자기 언어를 찾을 수 있게 합니다.</summary>
+    public static readonly IReadOnlyList<(string Code, string Country, string Name)> Languages =
+    [
+        ("ko_KR", "대한민국", "한국어"), ("en_US", "미국", "English"), ("ja_JP", "일본", "日本語"),
+        ("zh_TW", "대만", "繁體中文"), ("fr_FR", "프랑스", "Français"), ("de_DE", "독일", "Deutsch"),
+        ("es_ES", "스페인", "Español"), ("it_IT", "이탈리아", "Italiano"), ("pt_BR", "브라질", "Português"),
     ];
 
     /// <summary>"☆☆ 슈퍼 레어"에서 기호만 돌려줍니다.</summary>

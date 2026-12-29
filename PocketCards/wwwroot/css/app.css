@@ -30,7 +30,12 @@ body {
     color: var(--ink);
     font: 400 15px/1.55 "Pretendard Variable", Pretendard, "Malgun Gothic", system-ui, sans-serif;
     word-break: keep-all;
+    overflow-wrap: break-word;
 }
+/* 띄어쓰기가 없는 언어는 글자 사이에서 줄을 바꾸고, 한자 모양이 맞는 글꼴을 씁니다. */
+:lang(ja) body, :lang(zh) body { word-break: normal; }
+:lang(ja) body { font-family: "Pretendard Variable", Pretendard, "Hiragino Sans", "Yu Gothic UI", Meiryo, system-ui, sans-serif; }
+:lang(zh) body { font-family: "Pretendard Variable", Pretendard, "PingFang TC", "Microsoft JhengHei UI", system-ui, sans-serif; }
 
 h1, h2, h3, p { margin: 0; }
 a { color: inherit; }
@@ -86,7 +91,7 @@ select:hover, .search input:hover, .keyword-panel [type=search]:hover, .range in
     border-bottom: 1px solid var(--line);
     background: var(--surface);
 }
-.topbar h1 { font-size: 1.25rem; font-weight: 800; letter-spacing: -.02em; white-space: nowrap; }
+.topbar h1 { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 1.25rem; font-weight: 800; letter-spacing: -.02em; white-space: nowrap; }
 .topbar h1 a { text-decoration: none; }
 
 /* 상단 바의 페이지 메뉴(카드 검색 / 덱 빌드). 지금 보고 있는 페이지는 검게 칠합니다. */
@@ -217,8 +222,8 @@ select:hover, .search input:hover, .keyword-panel [type=search]:hover, .range in
 @media (hover: none) { .paste-hint { display: none; } }
 
 .deck-rules { margin: 14px 0 0; padding-left: 18px; color: var(--muted); font-size: .8125rem; line-height: 1.6; }
-.language { position: relative; }
-.language select { width: 184px; height: 40px; }
+.language { position: relative; flex: 0 1 auto; min-width: 0; }
+.language select { width: 212px; height: 40px; }
 .language small { position: absolute; top: 48px; right: 0; width: 230px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: #b3261e; }
 
 .layout { display: grid; grid-template-columns: clamp(280px, 25vw, 360px) minmax(0, 1fr); align-items: start; }
@@ -237,6 +242,7 @@ select:hover, .search input:hover, .keyword-panel [type=search]:hover, .range in
 /* 왼쪽 영역이 좁은 넓은 화면에서는 초기화 버튼이 검색창 아랫줄을 채웁니다. */
 .search-row { display: flex; flex-wrap: wrap; gap: 8px; }
 .filter-reset { flex: 1; padding: 0 16px; white-space: nowrap; }
+.filter-reset .short { display: none; }
 .search { position: relative; display: block; flex: 1 0 100%; }
 .filter-panel.collapsible .search { flex: 1; min-width: 0; }
 .search svg { position: absolute; left: 14px; top: 12px; width: 20px; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; }
@@ -276,6 +282,12 @@ select:hover, .search input:hover, .keyword-panel [type=search]:hover, .range in
 .combo.active .combo-text { font-weight: 600; }
 .combo b, .filter-toggle b { flex: none; min-width: 20px; padding: 0 6px; border-radius: 999px; background: var(--ink); color: #fff; font-size: .75rem; line-height: 20px; text-align: center; }
 
+/* 콤보박스 옆에 놓이는 체크 버튼 하나짜리 필터 */
+.check-field { display: flex; align-self: end; align-items: center; gap: 10px; min-height: 44px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); line-height: 1.35; cursor: pointer; transition: border-color .15s; }
+.check-field:hover { border-color: #b4bac4; }
+.check-field:has(:checked) { border-color: var(--ink); font-weight: 600; }
+.check-field input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--ink); }
+
 .combo-list {
     position: fixed;
     inset: auto;
@@ -305,7 +317,7 @@ select:hover, .search input:hover, .keyword-panel [type=search]:hover, .range in
 
 .summary { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; }
 .summary strong { margin-right: 2px; font-size: 1.5rem; font-weight: 700; letter-spacing: -.02em; }
-.summary .field { width: 150px; margin-left: auto; }
+.summary .field { flex: none; width: auto; min-width: 150px; margin-left: auto; } /* 언어마다 글 길이가 달라 가장 긴 항목에 맞춥니다. */
 .summary .field > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .summary select { height: 40px; }
 .link { padding: 8px 0; border: 0; background: none; color: var(--muted); text-decoration: underline; text-underline-offset: 4px; }
@@ -445,6 +457,7 @@ select:hover, .search input:hover, .keyword-panel [type=search]:hover, .range in
 .energy-draft .btn { width: 100%; margin-top: 12px; }
 .energy-costs { margin-top: 22px; }
 .energy-costs h3 { font-size: .9375rem; font-weight: 600; }
+.energy-costs h3 b { margin-left: 4px; }
 .energy-close { position: sticky; bottom: 0; margin: 20px -28px 0; padding: 14px 28px 24px; border-top: 1px solid var(--line); background: var(--surface); }
 .energy-close p { margin: 0 0 10px; }
 .energy-close .btn { width: 100%; }
@@ -496,7 +509,7 @@ select:hover, .search input:hover, .keyword-panel [type=search]:hover, .range in
 .help-body .chip { display: inline-flex; align-items: center; gap: 5px; padding: 1px 8px; white-space: nowrap; }
 .help-steps { margin: 0; padding-left: 20px; }
 .help-steps li + li { margin-top: 6px; }
-.help-steps li > b:first-child { margin-right: 6px; }
+.help-steps li > strong:first-child { margin-right: 6px; }
 .help-rules { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .help-rules > div { padding: 16px 18px; border: 1px solid var(--line); border-radius: 12px; }
 .help-rules p { margin-top: 8px; font-size: .9375rem; }
@@ -525,7 +538,8 @@ footer { position: relative; padding: 24px 32px 32px; border-top: 1px solid var(
     :root { --bar: 56px; }
     .topbar { padding: 0 16px; }
     .topbar h1 { font-size: 1.125rem; }
-    .language select { width: 164px; }
+    .topbar h1 { flex: none; }
+    .language select { width: 206px; max-width: 100%; }
     .layout { grid-template-columns: minmax(0, 1fr); }
     .sidebar { position: static; height: auto; padding: 14px 16px; border-right: 0; border-bottom: 1px solid var(--line); }
     .search-row { flex-wrap: nowrap; }
@@ -549,8 +563,9 @@ footer { position: relative; padding: 24px 32px 32px; border-top: 1px solid var(
 }
 @media (max-width: 640px) {
     /* 휴대폰: 첫 줄에 사이트 이름과 언어 선택, 둘째 줄에 페이지 메뉴를 반씩 나눠 둡니다. */
-    .topbar { flex-wrap: wrap; height: auto; padding: 8px 16px; row-gap: 8px; }
-    .topbar > .language { margin-left: auto; }
+    .topbar { flex-wrap: wrap; height: auto; padding: 8px 16px; gap: 8px 12px; }
+    .topbar > .language { flex: 1 1 140px; max-width: 206px; margin-left: auto; }
+    .energy-chips .chip-toggle { padding: 0 4px; font-size: .75rem; letter-spacing: -.02em; }
     .main-nav { order: 3; width: 100%; margin: 0; }
     .main-nav a { flex: 1 1 auto; padding: 0 8px; }
     .updates { padding: 24px 16px 40px; }
@@ -571,7 +586,8 @@ footer { position: relative; padding: 24px 32px 32px; border-top: 1px solid var(
     .keyword-options fieldset { grid-template-columns: 1fr 1fr; gap: 2px; }
     .keyword-options label { padding: 4px 6px; }
     .keyword-foot { padding: 12px 20px 18px; }
-    .filter-reset span { display: none; }
+    .filter-reset .full { display: none; }
+    .filter-reset .short { display: inline; }
     .deck-list-panel { padding: 20px; }
     .deck-import-panel { padding: 20px 20px 6px; }
     .help-head { padding: 14px 20px; }

@@ -1,29 +1,24 @@
 @page "/"
 @implements IDisposable
 @inject CardCatalog Catalog
-@inject CardImages Images
+@inject SiteLanguage Language
 @inject CardTexts Texts
 @inject NavigationManager Navigation
 @inject IJSRuntime JS
 @inject ILogger<Home> Logger
 
-<PageTitle>@(_selected is null ? "포켓 카드 사전" : $"{Texts.Name(_selected)} - 포켓 카드 사전")</PageTitle>
-
-@* 상단 바는 MainLayout에 있고, 언어 선택만 그 오른쪽 끝에 넣습니다. *@
-<SectionContent SectionName="@MainLayout.TopbarEnd">
-    @if (_loaded) { <LanguagePicker Changed="Search" /> }
-</SectionContent>
+<PageTitle>@(_selected is null ? "" : $"{Texts.Name(_selected)} - ")@T["포켓 카드 사전"]</PageTitle>
 
 @if (_loadFailed)
 {
     <div class="message" role="alert">
-        <p>카드 정보를 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 시도해 주세요.</p>
-        <button type="button" class="btn primary" @onclick="LoadAsync">다시 시도</button>
+        <p>@T["카드 정보를 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 시도해 주세요."]</p>
+        <button type="button" class="btn primary" @onclick="LoadAsync">@T["다시 시도"]</button>
     </div>
 }
 else if (!_loaded)
 {
-    <div class="message" role="status"><div class="loader" aria-hidden="true"></div><p>카드 정보를 불러오는 중입니다</p></div>
+    <div class="message" role="status"><div class="loader" aria-hidden="true"></div><p>@T["카드 정보를 불러오는 중입니다"]</p></div>
 }
 else
 {
@@ -32,20 +27,20 @@ else
             <CardFilterPanel Filter="_filter" Changed="Changed" Reset="Reset" />
         </search>
 
-        <section class="results" aria-label="조회 결과">
+        <section class="results" aria-label="@T["조회 결과"]">
             <div class="summary">
-                <p role="status"><strong>@_results.Count.ToString("N0")</strong>장</p>
-                <FilterSelect Label="정렬" EmptyText="최신순" Options="CardFilter.SortOptions" Value="@_filter.Sort" ValueChanged="v => { _filter.Sort = v; Changed(); }" />
-                <button type="button" class="help-button" aria-label="사용 방법" title="사용 방법" aria-haspopup="dialog" @onclick="() => _helpOpen = true">?</button>
+                <p role="status"><Rich Text="@T["**{0:N0}**장", _results.Count]" /></p>
+                <FilterSelect Label="@T["정렬"]" Options="T.Options(Labels.Sorts)" Value="@_filter.Sort" ValueChanged="v => { _filter.Sort = v; Changed(); }" />
+                <button type="button" class="help-button" aria-label="@T["사용 방법"]" title="@T["사용 방법"]" aria-haspopup="dialog" @onclick="() => _helpOpen = true">?</button>
             </div>
             @if (_missingDetails > 0)
             {
-                <p class="note">상세 정보가 아직 없는 새 카드 @(_missingDetails)장은 이 조건으로 찾을 수 없어 제외했습니다.</p>
+                <p class="note">@T["상세 정보가 아직 없는 새 카드 {0}장은 이 조건으로 찾을 수 없어 제외했습니다.", _missingDetails]</p>
             }
 
             @if (_results.Count == 0)
             {
-                <p class="message">조건에 맞는 카드가 없습니다. 이름을 짧게 줄이거나 필터를 초기화해 보세요.</p>
+                <p class="message">@T["조건에 맞는 카드가 없습니다. 이름을 짧게 줄이거나 필터를 초기화해 보세요."]</p>
             }
             else
             {
@@ -63,7 +58,7 @@ else
                 @if (_visible < _results.Count)
                 {
                     <button type="button" class="btn more" @onclick="() => _visible += PageSize">
-                        더 보기 <small>@((_results.Count - _visible).ToString("N0"))장 남음</small>
+                        @T["더 보기"] <small>@T["{0:N0}장 남음", _results.Count - _visible]</small>
                     </button>
                 }
             }
@@ -90,6 +85,7 @@ else
     private bool _loaded, _loadFailed, _helpOpen;
 
     private string? _ownUri;
+    private string? _language;
 
     protected override async Task OnInitializedAsync()
     {
@@ -102,7 +98,7 @@ else
         _loadFailed = false;
         try
         {
-            await Task.WhenAll(Catalog.LoadAsync(), LanguagePicker.InitializeAsync(Images, Texts));
+            await Language.LoadCardsAsync();
             ReadUri();
             _loaded = true;
         }
@@ -120,9 +116,9 @@ else
         _filter = new CardFilter
         {
             Query = query["q"] ?? "", Packs = Catalog.Options.ExpandPacks(Values("pack")), Types = Values("type"),
-            Elements = Values("element"), Stages = Values("stage"), Rarities = Values("rarity"),
+            Elements = Values("element"), Stages = Values("stage"), Rarities = Catalog.Options.ExpandRarities(Values("rarity")),
             Keywords = Values("keyword"), Retreats = Values("retreat"), Abilities = Values("ability"),
-            CostTotals = Values("costtotal"),
+            CostTotals = Values("costtotal"), HideReprints = query["reprint"] == "no",
             Costs = Values("cost").Select(c => EnergyCost.Format(EnergyCost.Parse(c))).Where(c => c.Length > 0).Distinct().ToArray(),
             HpMin = Number("hpmin"), HpMax = Number("hpmax"), DamageMin = Number("dmgmin"), DamageMax = Number("dmgmax"), Sort = query["sort"] ?? "",
         };
@@ -133,8 +129,15 @@ else
         int? Number(string key) => int.TryParse(query[key], out var value) ? value : null;
     }
 
+    // 언어를 바꾸면 카드 이름이 달라지므로 다시 찾습니다.
+    protected override void OnParametersSet()
+    {
+        if (_loaded && _language != T.Language) Search();
+    }
+
     private void Search()
     {
+        _language = T.Language;
         var before = _results;
         _results = _filter.Apply(Catalog.Cards, Texts.Name, out _missingDetails);
         // 카드를 열고 닫을 때처럼 결과가 그대로면 "더 보기"로 펼친 상태를 유지합니다.
@@ -172,10 +175,10 @@ else
         {
             ["q"] = Value(_filter.Query), ["pack"] = Joined(Catalog.Options.TopPacks(_filter.Packs)),
             ["type"] = Joined(_filter.Types), ["element"] = Joined(_filter.Elements), ["stage"] = Joined(_filter.Stages),
-            ["rarity"] = Joined(_filter.Rarities), ["keyword"] = Joined(_filter.Keywords),
+            ["rarity"] = Joined(FilterOptions.TopRarities(_filter.Rarities)), ["keyword"] = Joined(_filter.Keywords),
             ["retreat"] = Joined(_filter.Retreats), ["ability"] = Joined(_filter.Abilities), ["cost"] = _filter.Costs.Count == 0 ? null : string.Join(',', _filter.Costs), ["costtotal"] = Joined(_filter.CostTotals), ["hpmin"] = _filter.HpMin, ["hpmax"] = _filter.HpMax,
             ["dmgmin"] = _filter.DamageMin, ["dmgmax"] = _filter.DamageMax,
-            ["sort"] = Value(_filter.Sort), ["card"] = card?.Id,
+            ["reprint"] = _filter.HideReprints ? "no" : null, ["sort"] = Value(_filter.Sort), ["card"] = card?.Id,
         });
         if (uri == Navigation.Uri) return;
         _ownUri = uri;

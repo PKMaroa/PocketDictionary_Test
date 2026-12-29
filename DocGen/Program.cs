@@ -1,4 +1,4 @@
-﻿using System.Text.Json;
+using System.Text.Json;
 using ClosedXML.Excel;
 using PocketCards.Models;
 
@@ -7,10 +7,14 @@ using PocketCards.Models;
 //       dotnet run --project DocGen -- <폴더>  (다른 폴더에 만들기)
 // 문서 내용은 이 파일에 직접 적혀 있습니다. 코드가 바뀌면 해당 표와 Today, Doc의 문서 버전·기준 코드, 개정 이력을 함께 고치세요.
 // 버전별 업데이트 내역은 여기가 아니라 PocketCards/wwwroot/updates.json에 적습니다(사이트의 "업데이트 내역" 화면과 공용).
+//       dotnet run --project DocGen -- --translations  (화면 글 번역만 검사)
+if (!Translations.Check(FindRoot())) throw new InvalidDataException("화면 글의 번역을 먼저 고쳐 주세요(PocketCards/wwwroot/i18n).");
+if (args.Contains("--translations")) return;
+
 var outDir = args.Length > 0 ? args[0] : Path.Combine(FindRoot(), "산출물");
 Directory.CreateDirectory(outDir);
 
-const string Today = "2026-12-28";
+const string Today = "2026-12-29";
 
 static string FindRoot()
 {
@@ -27,11 +31,11 @@ static string FindRoot()
         [11, 10, 24, 70, 9, 16, 14, 26],
         [
             ["REQ-001", "카드 검색", "카드 이름 검색", "한국어·영어 이름, 선택한 국가(언어)의 이름, 수록 번호(예: A1-1)의 일부로 검색한다. 띄어 쓴 단어는 모두 포함된 카드만 찾는다(AND).", "상", "완료(배포)", "SCR-001", "PG-SCR-001, CMP-011, MDL-002"],
-            ["REQ-002", "카드 검색", "다중 필터", "키워드, 타입, 팩(시리즈>세트>팩 트리), 레어도, 종류, 진화 단계, HP 범위, 기술 데미지 범위, 후퇴 에너지, 특성, 기술 에너지(개수), 기술 에너지 필터를 제공한다. 같은 필터 안은 OR, 다른 필터끼리는 AND.", "상", "완료(배포)", "SCR-001", "CMP-011, MDL-002, MDL-009"],
+            ["REQ-002", "카드 검색", "다중 필터", "키워드, 타입, 팩(시리즈>세트>팩 트리), 레어도(트리), 종류, 진화 단계, HP 범위, 기술 데미지 범위, 후퇴 에너지, 특성, 기술 에너지(개수), 기술 에너지 필터를 제공한다. 같은 필터 안은 OR, 다른 필터끼리는 AND.", "상", "완료(배포)", "SCR-001", "CMP-011, MDL-002, MDL-009"],
             ["REQ-003", "카드 검색", "기술 데미지 필터 규칙", "데미지가 없는 기술은 0으로 본다. 기술이 여러 개인 카드는 최소값을 가장 약한 기술과, 최대값을 가장 강한 기술과 비교한다. 50+, 30× 같은 데미지는 앞의 숫자로 본다.", "상", "완료(배포)", "SCR-001", "MDL-001, MDL-002"],
             ["REQ-004", "카드 검색", "정렬", "최신순(기본), 오래된순, 이름순, HP 높은순·낮은순, 공격력 높은순·낮은순. 공격력은 카드에서 가장 센 기술의 데미지. HP·기술이 없는 카드는 항상 맨 뒤.", "중", "완료(배포)", "SCR-001, SCR-004", "MDL-002"],
             ["REQ-005", "카드 검색", "카드 상세 창", "카드를 누르면 상세 창에 기술, 특성, 키워드, 다른 일러스트, 이름이 같은 카드, 관련 카드(진화·효과 지목)를 보여 준다. ← → 키로 앞뒤 카드 이동.", "상", "완료(배포)", "SCR-002", "CMP-001, CMP-002, SVC-001"],
-            ["REQ-006", "공통", "카드 국가(언어) 변경", "9개 국가(한국어, 영어, 일본어, 대만, 프랑스, 독일, 스페인, 이탈리아, 브라질)의 카드 이미지와 글로 바꿔 본다. 고른 국가는 브라우저에 저장한다.", "중", "완료(배포)", "공통 상단 바", "CMP-010, SVC-002, SVC-003"],
+            ["REQ-006", "공통", "카드 국가(언어) 변경", "모든 화면의 상단 바에서 9개 국가(한국어, 영어, 일본어, 대만, 프랑스, 독일, 스페인, 이탈리아, 브라질)의 카드 이미지와 글로 바꿔 본다. 고른 국가는 브라우저에 저장한다.", "중", "완료(배포)", "공통 상단 바", "CMP-010, SVC-002, SVC-003, SVC-007"],
             ["REQ-007", "카드 검색", "검색 조건 주소 공유", "검색 조건과 열어 둔 카드를 주소(쿼리 문자열)에 담아 공유·새로고침·뒤로 가기가 되게 한다.", "중", "완료(배포)", "SCR-001", "PG-SCR-001, MDL-009"],
             ["REQ-008", "공통", "대체 카드 이미지", "카드 이미지를 불러오지 못하면 회색 대체 카드 그림과 카드 이름, 안내 문구를 보여 준다.", "중", "완료(배포)", "SCR-001, SCR-004", "CMP-009"],
             ["REQ-009", "카드 검색", "사용 방법 팝업(카드 검색)", "필터 사용법, 정렬, 상세 창, 공유 방법을 설명하는 팝업을 제공한다.", "하", "완료(배포)", "SCR-003", "CMP-013, CMP-015, CMP-016, CMP-014"],
@@ -59,8 +63,11 @@ static string FindRoot()
             ["REQ-031", "데이터", "기절·트래쉬·HP 키워드 구분", "'즉시 기절'은 효과로 기절시키는 카드만, 상대 배틀 포켓몬을 트래쉬하면 '필드 트래쉬'(K129), 남은 HP를 특정 수치로 만들면 'HP 조작'(K130)으로 나눈다.", "상", "완료(배포)", "SCR-008", "BAT-005"],
             ["REQ-032", "공통", "버전 관리와 업데이트 내역", "사이트 버전을 네 자리로 관리하고 바닥글에 표시한다. '업데이트 내역' 화면에 최신순으로 보여 주고, 버전별 문서를 산출물/업데이트내역에 만든다. 앞 세 자리의 기준은 미정.", "중", "완료(배포)", "SCR-010", "PG-SCR-003, PG-LAY-001"],
             ["REQ-033", "덱 빌드", "2차원 코드로 덱 불러오기", "덱 QR이 보이는 이미지를 고르거나 붙여 넣으면 카드와 덱 에너지를 읽어 미리 보여 주고, 확인하면 지금 덱을 바꾼다. 이미지는 브라우저 안에서만 읽는다. 카메라 스캔은 제외.", "상", "완료(배포)", "SCR-011", "CMP-020, MDL-006, JS-001"],
+            ["REQ-034", "공통", "하이클래스팩 중복 카드 제외", "하이클래스팩(영어 세트 이름이 'Deluxe Pack'으로 시작)에 이전 세트와 같은 일러스트로 다시 실린 카드를 뺀다. 하이클래스팩에서 처음 나온 특별 일러스트는 빼지 않는다. 카드 검색과 덱 빌드에서 쓴다.", "상", "완료(미배포)", "SCR-001, SCR-004", "BAT-001, CMP-011, MDL-002"],
+            ["REQ-035", "공통", "레어도 트리", "레어도를 일반 일러스트(◇~◇◇◇◇), 특별 일러스트(☆~☆☆☆, ♛), 색이 다른 포켓몬(✸, ✸✸)으로 묶고 그 아래에 레어도를 둔다. 어느 묶음에도 들지 않는 특별 카드(AN)는 맨 아래에 따로 둔다.", "중", "완료(미배포)", "SCR-001, SCR-004", "MDL-004, MDL-008, CMP-007"],
+            ["REQ-036", "공통", "화면 글 번역", "고른 국가의 언어로 메뉴, 필터, 버튼, 안내, 사용 방법, 업데이트 내역, 세트·팩·키워드 이름이 나온다(9개 언어). 번역을 받지 못하면 언어를 바꾸지 않고 안내한다.", "상", "완료(미배포)", "모든 화면", "SVC-006, SVC-007, CMP-010, TB-008, DOC-002"],
         ]);
-    d.Note("요구사항 목록", "상태 기준: '완료(배포)' = 정식 사이트(pocket-dictionary.com)와 테스트 사이트에 반영됨. REQ-025까지는 2026-12-26(커밋 8e22fd6), REQ-026부터는 2026-12-28(사이트 버전 1.0.0.2, 커밋 6246bca)에 배포.");
+    d.Note("요구사항 목록", "상태 기준: '완료(배포)' = 정식 사이트(pocket-dictionary.com)와 테스트 사이트에 반영됨. REQ-025까지는 2026-12-26(커밋 8e22fd6), REQ-026부터 REQ-033까지는 2026-12-28(사이트 버전 1.0.0.2, 커밋 6246bca)에 배포. '완료(미배포)' = 구현과 시험을 마치고 테스트 사이트에만 올린 것(사이트 버전 1.0.0.3).");
     d.Save(Path.Combine(outDir, "01_요구사항정의서.xlsx"));
 }
 
@@ -84,14 +91,14 @@ static string FindRoot()
             ["운영 환경", "캐시 정책", "사이트는 Cache-Control: max-age=0, must-revalidate. 사용자 도메인은 Cloudflare 브라우저 캐시 TTL을 \"기존 헤더 준수\"로 설정. _framework 파일은 이름에 해시가 들어 있음"],
             ["저장소", "본 저장소", "PKMaroa/PocketDictionary_Project (비공개) → Cloudflare Pages 배포"],
             ["저장소", "테스트 저장소", "PKMaroa/PocketDictionary_Test (공개) → GitHub Pages 배포"],
-            ["브라우저 저장", "localStorage", "card-language(카드 국가), deck(덱 카드), deck-energies(덱 에너지). 상세는 테이블 정의서 참조."],
+            ["브라우저 저장", "localStorage", "card-language(국가·언어), deck(덱 카드), deck-energies(덱 에너지). 상세는 테이블 정의서 참조."],
         ]);
 
     d.Table("프로그램 목록", "프로그램 목록",
         ["프로그램 ID", "프로그램명", "유형", "파일 경로", "주요 기능", "관련 요구사항"],
         [12, 22, 12, 46, 62, 18],
         [
-            ["PG-LAY-001", "공통 레이아웃", "Layout", "PocketCards/Layout/MainLayout.razor", "상단 바(사이트 이름, 주 메뉴 '카드 검색'/'덱 빌드'/'업데이트 내역', 화면별 오른쪽 영역 SectionOutlet), 본문, 바닥글(사이트 버전 표시)", "REQ-010, REQ-032"],
+            ["PG-LAY-001", "공통 레이아웃", "Layout", "PocketCards/Layout/MainLayout.razor", "상단 바(사이트 이름, 주 메뉴 '카드 검색'/'덱 빌드'/'업데이트 내역', 국가 선택), 본문, 바닥글(사이트 버전 표시). 언어가 바뀌면 모든 화면을 다시 그림", "REQ-010, REQ-032, REQ-036"],
             ["PG-SCR-001", "카드 검색 화면", "Page", "PocketCards/Pages/Home.razor (@page \"/\")", "카드 데이터 로딩, 필터 패널, 검색 결과 목록(30장씩 더 보기), 정렬, 필터 초기화, 상세 창 열기, 주소(쿼리) 읽기/쓰기, 뒤로 가기 처리", "REQ-001~009"],
             ["PG-SCR-002", "덱 빌드 화면", "Page", "PocketCards/Pages/DeckBuilder.razor (@page \"/deck\")", "카드 찾기(필터·정렬), 덱 넣기/빼기/비우기, 덱 에너지 선택·자동 추가, 덱 조건 점검, QR 창(이미지 복사·저장), 덱 일람과 카드 상세 창 열기, 사용 방법, 덱 저장/불러오기", "REQ-011~019, REQ-029, REQ-030"],
             ["PG-SCR-003", "업데이트 내역 화면", "Page", "PocketCards/Pages/Updates.razor (@page \"/updates\")", "updates.json을 읽어 버전별 업데이트 내역을 최신순으로 표시", "REQ-032"],
@@ -101,38 +108,43 @@ static string FindRoot()
             ["CMP-004", "타입 아이콘", "Component", "PocketCards/Components/ElementIcon.razor", "타입(에너지)별 원형 SVG 아이콘. 덱 일람 그림도 같은 모양(ShapeOf)을 씀", "REQ-002, REQ-029"],
             ["CMP-005", "기술 에너지 필터", "Component", "PocketCards/Components/EnergyCostFilter.razor", "에너지 종류·개수 조건을 만들어 필터로 묶는 창", "REQ-002"],
             ["CMP-006", "에너지 나열", "Component", "PocketCards/Components/EnergyParts.razor", "\"불꽃 2, 무색 1\"처럼 에너지 종류와 개수를 아이콘으로 나열", "REQ-002"],
-            ["CMP-007", "다중 선택 필터", "Component", "PocketCards/Components/FilterMultiSelect.razor", "체크박스 목록 팝오버. 트리(Parent) 지원", "REQ-002"],
+            ["CMP-007", "다중 선택 필터", "Component", "PocketCards/Components/FilterMultiSelect.razor", "체크박스 목록 팝오버. 트리(Parent) 지원(팩, 레어도)", "REQ-002, REQ-035"],
             ["CMP-008", "단일 선택", "Component", "PocketCards/Components/FilterSelect.razor", "select 상자(정렬 등)", "REQ-004"],
             ["CMP-009", "카드 이미지", "Component", "PocketCards/Components/CardImage.razor", "선택 국가의 드라이브 이미지 → 대체 소스 → 회색 대체 카드 순으로 표시", "REQ-008"],
-            ["CMP-010", "국가 선택", "Component", "PocketCards/Components/LanguagePicker.razor", "상단 바의 카드 국가 select. 이미지 목록·글을 불러온 뒤 화면에 변경을 알림", "REQ-006"],
-            ["CMP-011", "카드 필터 패널", "Component", "PocketCards/Components/CardFilterPanel.razor", "검색창 + 필터 초기화 + 필터 12종. 카드 검색과 덱 빌드가 공용. 글자 입력은 200ms 지연 후 반영. Collapsible이면 '필터' 버튼으로 펼침", "REQ-002, REQ-016"],
+            ["CMP-010", "국가 선택", "Component", "PocketCards/Components/LanguagePicker.razor", "상단 바의 국가 select. SiteLanguage로 언어를 바꾸고, 실패하면 안내하고 이전 국가를 유지", "REQ-006, REQ-036"],
+            ["CMP-011", "카드 필터 패널", "Component", "PocketCards/Components/CardFilterPanel.razor", "검색창 + 필터 초기화 + 필터 12종 + 하이클래스팩 중복 카드 제외 체크. 카드 검색과 덱 빌드가 공용. 글자 입력은 200ms 지연 후 반영. Collapsible이면 '필터' 버튼으로 펼침", "REQ-002, REQ-016, REQ-034"],
             ["CMP-012", "사용 방법 창 틀", "Component", "PocketCards/Components/HelpFrame.razor", "dialog 틀(제목, 닫기, 본문 ChildContent)", "REQ-009, REQ-019"],
             ["CMP-013", "사용 방법(카드 검색)", "Component", "PocketCards/Components/HelpDialog.razor", "카드 검색 화면 사용 방법 내용", "REQ-009"],
             ["CMP-014", "사용 방법(덱 빌드)", "Component", "PocketCards/Components/DeckHelpDialog.razor", "덱 빌드 화면 사용 방법 내용", "REQ-019"],
             ["CMP-015", "필터 설명", "Component", "PocketCards/Components/FilterHelp.razor", "필터 조합 규칙과 필터별 사용법(두 사용 방법 창 공용)", "REQ-009, REQ-019"],
-            ["CMP-016", "정렬 설명", "Component", "PocketCards/Components/SortHelp.razor", "정렬 종류 설명(두 사용 방법 창 공용)", "REQ-004"],
+            ["CMP-016", "목록 설명", "Component", "PocketCards/Components/ListHelp.razor", "정렬과 더 보기 설명(두 사용 방법 창 공용)", "REQ-004"],
             ["CMP-017", "키워드 필터", "Component", "PocketCards/Components/KeywordFilter.razor", "키워드 선택 창(검색, 분류별 체크박스, 선택한 키워드)과 적용한 키워드 목록. 창을 닫을 때 적용", "REQ-026"],
             ["CMP-018", "이미지 복사·저장 버튼", "Component", "PocketCards/Components/ImageActions.razor", "PNG를 클립보드에 복사하거나 파일로 저장(QR, 덱 일람 공용)", "REQ-018, REQ-029"],
             ["CMP-019", "덱 일람 창", "Component", "PocketCards/Components/DeckListDialog.razor", "덱의 카드와 에너지를 그림 한 장으로 만들어 표시. 창을 닫으면 그림을 메모리에서 지움", "REQ-029"],
             ["CMP-020", "덱 불러오기 창", "Component", "PocketCards/Components/DeckImportDialog.razor", "덱 QR 이미지를 골라 읽고 카드와 에너지를 미리 보여 준 뒤 내 덱에 적용", "REQ-033"],
-            ["SVC-001", "카드 목록 서비스", "Service", "PocketCards/Services/CardCatalog.cs", "data/*.json 로딩, 수록 카드(Card) 구성, 세트·팩 이름 번역, 검색 필터 선택지(Options) 생성, 다른 일러스트/같은 이름/관련 카드 조회", "REQ-001~005"],
-            ["SVC-002", "카드 이미지 서비스", "Service", "PocketCards/Services/CardImages.cs", "국가별 이미지 목록(images/{언어}.json) 로딩, 고른 국가 저장(localStorage card-language)", "REQ-006, REQ-008"],
+            ["CMP-021", "사용 방법 항목", "Component", "PocketCards/Components/HelpItem.razor", "사용 방법 창의 항목 하나(이름, 설명 줄, 도움말)", "REQ-009, REQ-019"],
+            ["CMP-022", "표시가 있는 글", "Component", "PocketCards/Components/Rich.razor", "번역 글 안의 **굵은 글씨**, [[칩]], [[fire:불꽃]](아이콘이 있는 칩)을 화면 요소로 바꿔 표시", "REQ-036"],
+            ["CMP-023", "컴포넌트 기반", "Component", "PocketCards/UiComponent.cs", "모든 컴포넌트의 부모. 번역 글을 꺼내는 T를 받음(_Imports.razor의 @inherits)", "REQ-036"],
+            ["SVC-001", "카드 목록 서비스", "Service", "PocketCards/Services/CardCatalog.cs", "data/*.json 로딩, 수록 카드(Card) 구성, 고른 언어로 세트·팩·키워드 이름 바꾸기(Localize), 검색 필터 선택지(Options) 생성, 다른 일러스트/같은 이름/관련 카드 조회", "REQ-001~005"],
+            ["SVC-002", "카드 이미지 서비스", "Service", "PocketCards/Services/CardImages.cs", "국가별 이미지 목록(images/{언어}.json) 로딩과 이미지 주소", "REQ-006, REQ-008"],
             ["SVC-003", "카드 글 서비스", "Service", "PocketCards/Services/CardTexts.cs", "국가별 카드 이름·기술·효과(texts/{언어}.json). 그 언어 글이 없으면 null", "REQ-006"],
             ["SVC-004", "덱 저장소", "Service", "PocketCards/Services/DeckStorage.cs", "IDeckStorage 인터페이스와 localStorage 구현(LocalDeckStorage). 나중에 로그인 저장소로 바꿀 수 있게 분리", "REQ-013"],
             ["SVC-005", "QR 이미지", "Service", "PocketCards/Services/QrImages.cs", "문자열을 QR(버전 9, 오류 정정 H) PNG data: 주소로 생성", "REQ-017"],
+            ["SVC-006", "화면 글", "Service", "PocketCards/Services/UiText.cs", "한국어 원문을 키로 고른 언어의 글을 돌려줌(T[\"…\"]). 값 끼우기, 단수·복수, 같은 한국어를 자리마다 다르게 옮기는 구분을 지원. 번역이 없으면 한국어", "REQ-036"],
+            ["SVC-007", "사이트 언어", "Service", "PocketCards/Services/SiteLanguage.cs", "화면 글, 카드 이미지, 카드 글, 세트·키워드 이름의 언어를 한꺼번에 바꾸고 고른 국가를 저장(localStorage card-language)", "REQ-006, REQ-036"],
             ["MDL-001", "수록 카드", "Model", "PocketCards/Models/Card.cs", "Card(수록 카드 한 장), CardSet, Pack. 종류(Kind), 데미지 범위(DamageRange), 데미지 숫자 해석(Damage)", "REQ-003"],
-            ["MDL-002", "검색 조건", "Model", "PocketCards/Models/CardFilter.cs", "검색 조건 보관, 필터 적용(Apply), 정렬, 활성 필터 수, 정렬 선택지(SortOptions)", "REQ-001~004"],
-            ["MDL-003", "기술 에너지 조건", "Model", "PocketCards/Models/EnergyCost.cs", "에너지 조건 문자열(예: fire2.colorless1) 해석·형식화·일치 판단. 기술에 필요한 에너지 전체 개수(Totals, Total)", "REQ-002, REQ-028"],
-            ["MDL-004", "코드·표시 이름", "Model", "PocketCards/Models/Labels.cs", "타입·종류·진화 단계·레어도·특성 코드와 한국어 표시 이름", "REQ-002"],
+            ["MDL-002", "검색 조건", "Model", "PocketCards/Models/CardFilter.cs", "검색 조건 보관, 필터 적용(Apply), 정렬, 활성 필터 수, 하이클래스팩 중복 카드 제외(HideReprints)", "REQ-001~004, REQ-034"],
+            ["MDL-003", "기술 에너지 조건", "Model", "PocketCards/Models/EnergyCost.cs", "에너지 조건 문자열(예: fire2.colorless1) 해석·형식화·일치 판단. 기술에 필요한 에너지 전체 개수(MaxTotal, Total)", "REQ-002, REQ-028"],
+            ["MDL-004", "코드·표시 이름", "Model", "PocketCards/Models/Labels.cs", "타입·종류·진화 단계·레어도·특성·정렬·국가 코드와 한국어 표시 이름, 레어도 트리(RarityTree, RarityParent)", "REQ-002, REQ-035"],
             ["MDL-005", "덱", "Model", "PocketCards/Models/Deck.cs", "덱 규칙(20장, 같은 이름 2장), 넣기/빼기 결과(DeckAddResult), 기본 포켓몬 여부, 보여 줄 순서", "REQ-011, REQ-012"],
             ["MDL-006", "덱 코드", "Model", "PocketCards/Models/DeckCode.cs", "덱 ↔ 게임 덱 코드(Base64) 인코딩/디코딩, 에너지 코드표", "REQ-017"],
             ["MDL-007", "사이트 데이터 형식", "Model", "PocketCards/Models/SiteData.cs", "JSON DTO(CardDto, PrintDto, SetDto, KeywordDto, UpdateDto 등)와 SiteJsonContext. DataBuilder, DocGen과 공유", "REQ-020"],
-            ["MDL-008", "필터 선택지", "Model", "PocketCards/Models/FilterOptions.cs", "팩 트리, 키워드(분류), 후퇴 에너지, HP·데미지 범위. 팩 펼치기/맨 위 값만 남기기", "REQ-002, REQ-016"],
+            ["MDL-008", "필터 선택지", "Model", "PocketCards/Models/FilterOptions.cs", "팩 트리, 레어도 트리, 키워드(분류), 후퇴 에너지, HP·데미지 범위. 트리 펼치기/맨 위 값만 남기기", "REQ-002, REQ-016, REQ-035"],
             ["MDL-009", "(주소 처리)", "Logic", "PocketCards/Pages/Home.razor ReadUri/Navigate", "쿼리 문자열 ↔ CardFilter 변환. 인터페이스 정의서의 URL 파라미터 참조", "REQ-007"],
-            ["JS-001", "브라우저 연동 스크립트", "JavaScript", "PocketCards/wwwroot/js/app.js", "window.pocketCards: dialog 열기/닫기, 스크롤, localStorage 읽기/쓰기, confirm, 덱 일람 그림 그리기, 이미지 클립보드 복사, QR 이미지 읽기. 콤보 목록 위치 맞춤", "REQ-005, REQ-013, REQ-018, REQ-029"],
+            ["JS-001", "브라우저 연동 스크립트", "JavaScript", "PocketCards/wwwroot/js/app.js", "window.pocketCards: dialog 열기/닫기, 스크롤, localStorage 읽기/쓰기, confirm, 덱 일람 그림 그리기, 이미지 클립보드 복사, QR 이미지 읽기, 문서 언어와 시작·오류 글의 언어(setLanguage). 콤보 목록 위치 맞춤", "REQ-005, REQ-013, REQ-018, REQ-029"],
             ["JS-002", "덱 QR 읽기", "JavaScript", "PocketCards/wwwroot/js/deck-qr.js", "이미지에서 덱 QR을 읽음(게임 화면의 점 모양 코드와 일반 QR). 불러오기 창에서 이미지를 고를 때만 내려받음", "REQ-033"],
-            ["CFG-001", "앱 시작", "Config", "PocketCards/Program.cs", "루트 컴포넌트, HttpClient, 서비스 등록(CardCatalog, CardImages, CardTexts, IDeckStorage)", "-"],
-            ["BAT-001", "데이터 생성 주 프로그램", "Batch", "DataBuilder/Program.cs", "원본 다운로드 → 병합(Merge) → 검사(Validate) → 글·키워드·지목 생성 → JSON 쓰기 → 결과 보고. 실패 시 기존 파일 유지, 종료 코드 1", "REQ-020"],
+            ["CFG-001", "앱 시작", "Config", "PocketCards/Program.cs", "루트 컴포넌트, HttpClient, 서비스 등록(UiText, SiteLanguage, CardCatalog, CardImages, CardTexts, IDeckStorage), 시작할 때 저장된 언어 적용", "-"],
+            ["BAT-001", "데이터 생성 주 프로그램", "Batch", "DataBuilder/Program.cs", "원본 다운로드 → 병합(Merge, 하이클래스팩 중복 표시 포함) → 검사(Validate) → 글·키워드·지목 생성 → JSON 쓰기 → 결과 보고. 실패 시 기존 파일 유지, 종료 코드 1", "REQ-020"],
             ["BAT-002", "원본 형식", "Batch", "DataBuilder/Sources.cs", "원본 JSON 형식(NameSource, DetailSource, KeywordRule 등)과 직렬화 옵션", "REQ-020"],
             ["BAT-003", "다국어 글 생성", "Batch", "DataBuilder/CardTextBuilder.cs", "TCGdex 카드 파일에서 국가별 글을 만들고, 없는 카드는 card-texts.{언어}.json으로 보충", "REQ-006"],
             ["BAT-004", "TS 리터럴 해석기", "Batch", "DataBuilder/TsLiteral.cs", "TCGdex TypeScript 카드 파일의 객체 리터럴만 읽는 작은 해석기", "REQ-006"],
@@ -141,15 +153,16 @@ static string FindRoot()
             ["BAT-007", "드라이브 이미지 목록", "Batch", "DataBuilder/DriveImages.cs", "image-map.json으로 국가별 '세트-번호 → 드라이브 파일 ID' 표 생성(파일이 없으면 생략)", "REQ-006"],
             ["BAT-008", "실행 옵션", "Batch", "dotnet run --project DataBuilder [-- --images]", "--images: 한국어 외 국가의 드라이브 이미지 목록도 새로 만듦", "REQ-006"],
             ["DEP-001", "배포 워크플로", "CI/CD", ".github/workflows/deploy.yml", "cloudflare 작업(본 저장소에서만) / github-pages 작업(본 저장소 외에서만: base href 변경, 테스트 배너, 404.html). 두 작업 모두 css·js 주소에 커밋 번호(?v=)를 붙임", "REQ-020~022, REQ-025"],
-            ["DOC-001", "산출물 생성", "Tool", "DocGen/Program.cs", "산출물 엑셀 6종과 버전별 업데이트 내역 생성. updates.json과 프로젝트의 버전이 다르면 중단", "REQ-032"],
+            ["DOC-001", "산출물 생성", "Tool", "DocGen/Program.cs", "산출물 엑셀 6종과 버전별 업데이트 내역 생성. updates.json과 프로젝트의 버전이 다르거나 화면 글 번역이 빠졌으면 중단", "REQ-032"],
+            ["DOC-002", "번역 검사", "Tool", "DocGen/Translations.cs", "코드의 화면 글과 i18n 번역 파일을 비교해 빠진 번역과 표시({0}, **, [[ ]])가 다른 번역을 찾음. dotnet run --project DocGen -- --translations", "REQ-036"],
         ]);
 
     d.Table("프로그램 상세", "주요 처리 로직",
         ["프로그램 ID", "처리명", "입력", "처리 내용", "출력", "예외·비고"],
         [12, 22, 24, 72, 24, 34],
         [
-            ["SVC-001", "카드 데이터 로딩 (LoadAsync)", "data/cards.json, prints.json, sets.json, keywords.json", "1) 4개 파일을 동시에 받는다.\n2) 영문→한국어 이름표로 팩 이름을 번역한다.\n3) 한 글자 키(A, B, C)를 시리즈로 보고, 시리즈에 속하지 않은 세트는 출시일 당시 시리즈에 넣는다.\n4) prints 한 건마다 Card(Id=세트-번호)를 만들고 CardDto를 연결한다.\n5) 세트 목록에 없는 세트의 카드도 임시 세트로 보여 준다.\n6) 필터 선택지(FilterOptions)를 만든다.", "Cards, Sets, Keywords, Options", "이미 로딩했으면 다시 받지 않음. 실패하면 화면에 '다시 시도' 표시"],
-            ["MDL-002", "필터 적용 (Apply)", "CardFilter, 카드 목록, 국가별 이름 함수", "1) 기본 조건(검색어, 팩, 레어도)을 거른다.\n2) 상세 조건이 쓰이면 상세 정보가 없는 카드 수를 센다(안내 문구용).\n3) 종류, 타입, 진화 단계, 키워드, HP, 데미지, 후퇴, 특성, 기술 에너지(개수)와 기술 에너지 조건을 AND로 적용한다(각 필터 안은 OR). 두 기술 에너지 조건은 한 기술이 모두 맞아야 한다.\n4) 정렬한다.", "결과 카드 목록, 상세 정보 없는 카드 수", "HP·후퇴·특성·데미지 조건을 쓰면 트레이너스는 제외됨"],
+            ["SVC-001", "카드 데이터 로딩 (LoadAsync)", "data/cards.json, prints.json, sets.json, keywords.json", "1) 4개 파일을 동시에 받는다.\n2) 고른 언어로 세트·팩·키워드 이름을 정한다.\n3) 한 글자 키(A, B, C)를 시리즈로 보고, 시리즈에 속하지 않은 세트는 출시일 당시 시리즈에 넣는다.\n4) prints 한 건마다 Card(Id=세트-번호)를 만들고 CardDto를 연결한다.\n5) 세트 목록에 없는 세트의 카드도 임시 세트로 보여 준다.\n6) 필터 선택지(FilterOptions)를 만든다.", "Cards, Sets, Keywords, Options", "이미 로딩했으면 다시 받지 않음. 실패하면 화면에 '다시 시도' 표시"],
+            ["MDL-002", "필터 적용 (Apply)", "CardFilter, 카드 목록, 국가별 이름 함수", "1) 기본 조건(검색어, 팩, 레어도, 하이클래스팩 중복 카드 제외)을 거른다.\n2) 상세 조건이 쓰이면 상세 정보가 없는 카드 수를 센다(안내 문구용).\n3) 종류, 타입, 진화 단계, 키워드, HP, 데미지, 후퇴, 특성, 기술 에너지(개수)와 기술 에너지 조건을 AND로 적용한다(각 필터 안은 OR). 두 기술 에너지 조건은 한 기술이 모두 맞아야 한다.\n4) 정렬한다.", "결과 카드 목록, 상세 정보 없는 카드 수", "HP·후퇴·특성·데미지 조건을 쓰면 트레이너스는 제외됨"],
             ["MDL-001", "데미지 범위 (DamageRange)", "카드의 기술 목록", "기술마다 데미지 문자열 앞의 숫자를 읽는다(없으면 0). 그중 최소값과 최대값을 구해 캐시한다.", "(Min, Max) 또는 null", "기술이 없는 카드는 null"],
             ["MDL-002", "정렬", "Sort 코드", "(빈 값)=최신순(출시일 내림차순), old=오래된순, name=선택 국가 이름순, hp/hplow=HP 높은/낮은순, dmg/dmglow=가장 센 기술 데미지 높은/낮은순. 같은 값이면 최신 세트 → 번호 순.", "정렬된 목록", "HP·기술이 없는 카드는 맨 뒤. HP·공격력 정렬은 상세 정보가 있는 카드만"],
             ["MDL-005", "덱에 넣기 (Add)", "Card", "1) 덱이 20장이면 Full.\n2) 한국어 카드 이름(NameKey)이 같은 카드가 이미 2장이면 TooManyCopies.\n3) 아니면 넣고 Ok.", "DeckAddResult", "피카츄와 피카츄 ex는 이름이 달라 별개"],
@@ -163,9 +176,12 @@ static string FindRoot()
             ["JS-002", "점 모양 QR 읽기 (readDeckQr)", "이미지", "크기를 바꿔 가며(긴 쪽 1400, 900, 2200, 600px) 둘레에 흰 여백을 두고 다음을 시도한다.\n1) 주변 평균보다 어두운 곳을 가려낸다.\n2) 세 모서리 사각형(1:1:3:1:1)으로 코드 위치와 칸 크기를 구한다.\n3) 칸마다 가운데 다섯 곳을 보고 점이 있는지 정한다.\n4) 네모 칸 QR로 다시 그려 jsQR로 해석한다.\n5) 실패하면 원본 이미지를 jsQR로 바로 읽는다.", "QR 문자열 또는 null", "게임 화면의 코드는 점 모양이라 jsQR만으로 읽지 못함"],
             ["CMP-020", "덱 코드 해석 (Parse)", "QR 문자열", "DeckCode.Decode로 카드 ID와 에너지를 얻는다. 카드 ID마다 처음 나온 일러스트를 골라 덱 규칙(20장, 같은 이름 2장)대로 넣는다. 목록에 없거나 규칙에 맞지 않는 카드 수와 모르는 에너지 코드는 따로 알린다.", "ImportedDeck 또는 null", "형식이 다르거나 아는 카드가 없으면 덱 코드가 아니라고 안내"],
             ["PG-SCR-002", "덱 불러오기 (LoadDeckAsync)", "localStorage deck, deck-energies", "저장된 카드 ID마다 목록에 있으면 규칙대로 넣는다. 에너지는 코드표에 있는 것만 3개까지. 빠진 것이 있으면 정리된 덱을 다시 저장한다.", "덱, 덱 에너지", "저장소를 막은 브라우저는 빈 덱"],
-            ["PG-SCR-001", "주소 읽기 (ReadUri) / 쓰기 (Navigate)", "쿼리 문자열 / CardFilter", "읽기: 쿼리 값을 CardFilter로 바꾸고 팩은 하위 값까지 펼친다. 쓰기: 조건이 바뀌면 replace로, 카드를 열면 push로 주소를 바꾼다. 팩은 맨 위 값만 적는다.", "CardFilter / 주소", "직접 바꾼 주소는 다시 읽지 않음(입력 중 검색어 보호). 다른 페이지로 갈 때도 무시"],
+            ["PG-SCR-001", "주소 읽기 (ReadUri) / 쓰기 (Navigate)", "쿼리 문자열 / CardFilter", "읽기: 쿼리 값을 CardFilter로 바꾸고 팩과 레어도는 하위 값까지 펼친다. 쓰기: 조건이 바뀌면 replace로, 카드를 열면 push로 주소를 바꾼다. 팩과 레어도는 맨 위 값만 적는다.", "CardFilter / 주소", "직접 바꾼 주소는 다시 읽지 않음(입력 중 검색어 보호). 다른 페이지로 갈 때도 무시"],
             ["CMP-011", "입력 지연 반영", "검색어, HP·데미지 입력", "입력할 때마다 200ms 타이머를 새로 시작하고, 멈추면 Changed를 한 번 부른다. 조건 객체가 통째로 바뀌면(초기화·뒤로 가기) 기다리던 타이머를 취소한다.", "Changed 콜백", "-"],
             ["BAT-001", "데이터 병합 (Merge)", "cards.ko.json, ptcgp-data 카드 파일", "이미지 이름에서 카드 ID(PK_/TR_ + 6자리)를 뽑아 수록 카드(PrintDto)를 만들고, 세트-번호로 상세 정보를 찾아 CardDto를 만든다. 프로모 표기(P-A=PROMO-A)와 SP1 뮤 번호 차이를 맞춘다.", "cards, prints", "카드 ID를 못 찾으면 중단"],
+            ["BAT-001", "하이클래스팩 중복 표시 (MarkReprints)", "prints, sets", "1) 영어 이름이 'Deluxe Pack'으로 시작하는 세트를 하이클래스팩으로 본다.\n2) 일러스트마다 키를 정한다. 기본 일러스트(이미지 이름에 _10_)는 카드 ID, 그 밖에는 이미지 이름 전체.\n3) 먼저 나온 세트에 같은 키가 있으면 reprint=true를 붙인다.", "표시한 prints", "레어도나 테두리만 다르고 그림이 같으면 중복. 2026-12-29 기준 A4b 353장, B4b 402장 표시, 53장은 남음"],
+            ["SVC-007", "언어 바꾸기 (ChangeAsync)", "국가 코드", "1) 화면 글, 이미지 목록, 카드 글을 함께 받는다.\n2) 모두 받은 뒤에 한꺼번에 바꾼다.\n3) 고른 국가를 저장하고 문서 언어를 바꾼다.\n4) 모든 화면을 다시 그린다.", "-", "하나라도 받지 못하면 예외가 나고 언어는 그대로. 검색 조건과 덱은 유지"],
+            ["SVC-006", "화면 글 찾기 (T)", "한국어 원문, 끼울 값", "고른 언어의 번역을 찾는다. '단수||복수'면 수에 맞는 쪽을 쓰고, 원문 끝의 '#구분'은 한국어 화면에서 지운다.", "그 언어의 글", "번역이 없으면 한국어 원문"],
             ["BAT-001", "데이터 검사 (Validate)", "cards, prints, sets, 이전 prints.json", "빈 값, 세트-번호 중복, 출시일 형식, 상세 정보 없는 카드 20% 초과, 이전보다 카드 수 2% 넘게 감소 여부를 검사한다.", "통과/예외", "실패 시 기존 파일을 건드리지 않고 종료 코드 1"],
         ]);
     d.Save(Path.Combine(outDir, "02_프로그램설계서.xlsx"));
@@ -178,7 +194,7 @@ static string FindRoot()
         ["화면 ID", "화면명", "유형", "주소 / 호출 위치", "설명", "프로그램 ID"],
         [10, 26, 10, 30, 62, 16],
         [
-            ["COM-001", "공통 상단 바", "공통", "모든 화면", "사이트 이름(누르면 카드 검색), 주 메뉴(카드 검색/덱 빌드/업데이트 내역, 현재 화면 강조), 카드 국가 선택", "PG-LAY-001, CMP-010"],
+            ["COM-001", "공통 상단 바", "공통", "모든 화면", "사이트 이름(누르면 카드 검색), 주 메뉴(카드 검색/덱 빌드/업데이트 내역, 현재 화면 강조), 국가 선택(화면 글과 카드가 그 언어로 바뀜)", "PG-LAY-001, CMP-010"],
             ["SCR-001", "카드 검색", "화면", "/ (쿼리 문자열로 조건 전달)", "왼쪽 필터 영역 + 오른쪽 카드 목록. 휴대폰에서는 필터가 위에 접혀 있음", "PG-SCR-001"],
             ["SCR-002", "카드 상세 창", "팝업", "SCR-001에서 카드 클릭 (?card=세트-번호), SCR-004의 '상세' 버튼", "카드 이미지와 상세 정보, 관련 카드 목록", "CMP-001"],
             ["SCR-003", "사용 방법(카드 검색)", "팝업", "SCR-001의 ? 버튼", "카드 검색 사용 방법", "CMP-013"],
@@ -202,7 +218,8 @@ static string FindRoot()
             ["SCR-001", "필터 영역", "키워드", "버튼 → 팝업", "N", "효과 키워드 250개(규칙 130 + 특정 카드·기술 120). SCR-008에서 고르고, 적용한 키워드를 버튼 바로 아래에 나열. ×로 하나씩 빼기, 선택 해제 링크", "주소 keyword"],
             ["SCR-001", "필터 영역", "타입", "다중 선택(아이콘)", "N", "풀~무색 10종", "주소 element"],
             ["SCR-001", "필터 영역", "팩", "다중 선택(트리)", "N", "시리즈 > 세트 > 팩. 상위 선택 시 하위 모두 선택. 프로모는 시리즈 맨 아래", "주소 pack(맨 위 값만)"],
-            ["SCR-001", "필터 영역", "레어도", "다중 선택", "N", "◇ ~ ♛, 특별 카드", "주소 rarity"],
+            ["SCR-001", "필터 영역", "레어도", "다중 선택(트리)", "N", "일반 일러스트(◇~◇◇◇◇) / 특별 일러스트(☆~☆☆☆, ♛) / 색이 다른 포켓몬(✸, ✸✸) / 특별 카드. 상위 선택 시 하위 모두 선택", "주소 rarity(맨 위 값만)"],
+            ["SCR-001", "필터 영역", "하이클래스팩 중복 카드 제외", "체크박스", "N", "체크하면 하이클래스팩에 같은 일러스트로 다시 실린 카드를 뺌. 하이클래스팩에서 처음 나온 일러스트는 남김", "주소 reprint=no"],
             ["SCR-001", "필터 영역", "종류", "다중 선택", "N", "포켓몬(일반), 포켓몬 ex, 서포트, 아이템, 포켓몬의 도구, 스타디움, 화석", "주소 type"],
             ["SCR-001", "필터 영역", "진화 단계", "다중 선택", "N", "기본, 1진화, 2진화", "주소 stage"],
             ["SCR-001", "필터 영역", "HP", "숫자 범위", "N", "최소~최대(10 단위). 자리표시자에 데이터 최소·최대값. 최소>최대면 경고", "주소 hpmin, hpmax"],
@@ -229,7 +246,7 @@ static string FindRoot()
         ]);
     d.Table("SCR-004 덱 빌드", "SCR-004 덱 빌드 — 화면 항목", H, W,
         [
-            ["SCR-004", "카드 찾기", "검색창 / 필터 버튼", "검색 입력·버튼", "N", "SCR-001과 같은 검색창, 필터 초기화, 필터 12종. 필터는 화면 너비와 관계없이 '필터' 버튼으로 펼치며 여러 열로 배치", "CMP-011(Collapsible)"],
+            ["SCR-004", "카드 찾기", "검색창 / 필터 버튼", "검색 입력·버튼", "N", "SCR-001과 같은 검색창, 필터 초기화, 필터 12종, 하이클래스팩 중복 카드 제외. 필터는 화면 너비와 관계없이 '필터' 버튼으로 펼치며 여러 열로 배치", "CMP-011(Collapsible)"],
             ["SCR-004", "카드 찾기", "결과 장수 / 정렬", "텍스트·select", "-", "SCR-001과 동일한 정렬 7종", "주소에는 저장하지 않음"],
             ["SCR-004", "카드 찾기", "카드 목록", "그리드(타일)", "-", "누르면 덱에 1장 넣기. 덱에 든 카드는 'n / 2' 배지. 더 넣을 수 없는 카드는 흐리게", ""],
             ["SCR-004", "카드 찾기 / 내 덱", "상세", "버튼", "-", "카드 그림 오른쪽 아래. SCR-002를 열고, 그 창에서 덱에 넣기·빼기 가능", ""],
@@ -278,12 +295,13 @@ static string FindRoot()
             ["TB-004", "키워드", "PocketCards/wwwroot/data/keywords.json", "DataBuilder", "CardCatalog", "250", "공개", "카드 효과 키워드(규칙 130 + 특정 카드·기술 120)"],
             ["TB-005", "국가별 카드 글", "PocketCards/wwwroot/data/texts/{언어}.json", "DataBuilder", "CardTexts", "9개 파일", "공개", "카드 ID → 그 언어의 이름, 특성, 기술, 효과"],
             ["TB-006", "국가별 이미지 목록", "PocketCards/wwwroot/data/images/{언어}.json", "DataBuilder", "CardImages", "9개 파일", "배포 사이트에 포함", "'세트-번호' → 구글 드라이브 파일 ID"],
-            ["TB-007", "업데이트 내역", "PocketCards/wwwroot/updates.json", "수작업", "Updates, DocGen", "2", "공개", "버전별 업데이트 내역. [{ version, date(yyyy-MM-dd), sections: [{ title, items[] }] }]"],
+            ["TB-007", "업데이트 내역", "PocketCards/wwwroot/updates.json", "수작업", "Updates, DocGen", "3", "공개", "버전별 업데이트 내역. [{ version, date(yyyy-MM-dd), sections: [{ title, items[] }] }]"],
+            ["TB-008", "화면 글 번역", "PocketCards/wwwroot/i18n/{언어}.json", "수작업", "SiteLanguage, DocGen", "8개 파일", "공개", "한국어 원문 → 그 언어의 글. 한국어는 원문을 그대로 쓰므로 파일이 없음"],
             ["TB-101", "키워드 규칙(원본)", "PocketCards/json/keywords.json", "수작업", "DataBuilder", "130", "비공개 저장소", "영어 효과 문구 정규식 규칙"],
             ["TB-102", "카드 키워드(원본)", "PocketCards/json/card-keywords.json", "수작업/도구", "DataBuilder", "2,573", "비공개 저장소", "카드별로 확정한 키워드"],
             ["TB-103", "보충 카드 글(원본)", "PocketCards/json/card-texts.ko_KR.json", "수작업", "DataBuilder", "-", "비공개 저장소", "TCGdex에 없는 카드의 한국어 글"],
             ["TB-104", "이미지 맵(원본)", "PocketCards/json/image-map.json", "외부 제공", "DataBuilder", "4,723", "공개 금지(.gitignore)", "드라이브 폴더와 이미지 파일 ID. 타인이 공유한 폴더라 공개 저장소에 올리지 않음"],
-            ["TB-201", "카드 국가 설정", "localStorage: card-language", "사이트", "CardImages", "1", "사용자 브라우저", "고른 카드 국가 코드"],
+            ["TB-201", "국가(언어) 설정", "localStorage: card-language", "사이트", "SiteLanguage", "1", "사용자 브라우저", "고른 국가 코드"],
             ["TB-202", "덱 카드", "localStorage: deck", "사이트", "LocalDeckStorage", "0~20", "사용자 브라우저", "덱의 수록 카드 ID를 쉼표로 이은 문자열"],
             ["TB-203", "덱 에너지", "localStorage: deck-energies", "사이트", "LocalDeckStorage", "0~3", "사용자 브라우저", "덱 에너지 코드를 쉼표로 이은 문자열"],
         ]);
@@ -315,6 +333,7 @@ static string FindRoot()
             ["3", "cardId", "카드 ID", "string", "Y", "FK", "TB-001 id", "PK_000010"],
             ["4", "rarity", "레어도", "string", "Y", "", "C, U, R, RR, AR, SR, SAR, IM, S, SSR, UR, AN (코드 정의 참조)", "RR"],
             ["5", "packs", "팩", "string[]", "N", "", "수록된 팩 ID(영어). 세트에 팩이 하나면 생략될 수 있음", "[\"Pikachu\"]"],
+            ["6", "reprint", "하이클래스팩 중복", "boolean", "N", "", "하이클래스팩에 이전 세트와 같은 일러스트로 다시 실린 카드면 true. 아니면 생략", "true"],
         ]);
     d.Table("TB-003 세트", "TB-003 세트 (sets.json) — { 시리즈 키: SetDto[] }", H, W,
         [
@@ -343,11 +362,16 @@ static string FindRoot()
             ["1", "(객체 키)", "수록 카드 ID", "string", "Y", "PK", "'{set}-{number}'", "A1-36"],
             ["2", "(값)", "드라이브 파일 ID", "string", "Y", "", "구글 드라이브 이미지 파일 ID", "(생략)"],
         ]);
+    d.Table("TB-008 화면 글 번역", "TB-008 화면 글 번역 (i18n/{언어}.json) — { 한국어 원문: 번역 }", H, W,
+        [
+            ["1", "(객체 키)", "한국어 원문", "string", "Y", "PK", "코드의 T[\"…\"], 표시 이름(Labels), 키워드, 업데이트 내역에 적힌 한국어. 원문을 고치면 키도 함께 고침. '#구분'이 붙으면 같은 말을 자리에 따라 다르게 옮긴 것", "없음#약점"],
+            ["2", "(값)", "번역", "string", "Y", "", "{0}, **굵은 글씨**, [[칩]]은 원문과 같은 개수로 둠. '||'는 단수와 복수를 나눔", "None"],
+        ]);
     d.Table("TB-2xx localStorage", "TB-201~203 브라우저 저장소 (localStorage)",
         ["테이블 ID", "키", "값 형식", "설명", "예시", "비고"],
         [10, 18, 24, 50, 30, 36],
         [
-            ["TB-201", "card-language", "string", "카드 국가 코드. 목록에 없는 값이면 ko_KR", "ja_JP", "CardImages.StorageKey"],
+            ["TB-201", "card-language", "string", "국가 코드. 목록에 없는 값이면 ko_KR", "ja_JP", "SiteLanguage.StorageKey"],
             ["TB-202", "deck", "string (쉼표 구분)", "덱의 수록 카드 ID(세트-번호) 목록. 같은 카드 2장이면 두 번 들어감", "A1-94,A1-94,A1-96", "불러올 때 없는 카드·규칙 위반 카드는 제외 후 다시 저장"],
             ["TB-203", "deck-energies", "string (쉼표 구분)", "덱 에너지 코드 목록(최대 3)", "darkness", "코드표에 없는 값은 제외"],
         ]);
@@ -367,13 +391,13 @@ static string FindRoot()
         foreach (var (c, n) in new[] { ("basic", "기본"), ("1", "1진화"), ("2", "2진화") })
             yield return ["진화 단계(stage)", c, n, ""];
         foreach (var (c, n) in new[] { ("C", "◇"), ("U", "◇◇"), ("R", "◇◇◇"), ("RR", "◇◇◇◇"), ("AR", "☆ 아트 레어"), ("SR", "☆☆ 슈퍼 레어"), ("SAR", "☆☆ 스페셜 아트"), ("IM", "☆☆☆ 이머시브"), ("S", "✸ 색이 다른"), ("SSR", "✸✸ 색이 다른"), ("UR", "♛ 크라운"), ("AN", "특별 카드") })
-            yield return ["레어도(rarity)", c, n, ""];
+            yield return ["레어도(rarity)", c, n, c switch { "C" or "U" or "R" or "RR" => "일반 일러스트(normal)", "S" or "SSR" => "색이 다른 포켓몬(shiny)", "AN" => "묶음 없음", _ => "특별 일러스트(special)" }];
         yield return ["특성(ability)", "yes", "있음", "필터 값"];
         yield return ["특성(ability)", "no", "없음", "필터 값"];
         foreach (var (c, n) in new[] { ("", "최신순"), ("old", "오래된순"), ("name", "이름순"), ("hp", "HP 높은순"), ("hplow", "HP 낮은순"), ("dmg", "공격력 높은순"), ("dmglow", "공격력 낮은순") })
             yield return ["정렬(sort)", c == "" ? "(빈 값)" : c, n, c == "hp" ? "예전 주소와 호환을 위해 코드 유지" : ""];
         foreach (var (c, n) in new[] { ("ko_KR", "대한민국 (한국어)"), ("en_US", "미국 (English)"), ("ja_JP", "일본 (日本語)"), ("zh_TW", "대만 (繁體中文)"), ("fr_FR", "프랑스 (Français)"), ("de_DE", "독일 (Deutsch)"), ("es_ES", "스페인 (Español)"), ("it_IT", "이탈리아 (Italiano)"), ("pt_BR", "브라질 (Português)") })
-            yield return ["카드 국가(language)", c, n, c == "ko_KR" ? "기본값" : ""];
+            yield return ["국가(language)", c, n, c == "ko_KR" ? "기본값" : ""];
         foreach (var (c, n, v) in new[] { ("1", "grass", "추정"), ("2", "fire", "추정"), ("3", "water", "확인됨(게임 화면 샘플)"), ("4", "lightning", "추정"), ("5", "psychic", "확인됨(인계 예시)"), ("6", "fighting", "추정"), ("7", "darkness", "확인됨(사용자 샘플)"), ("8", "metal", "추정") })
             yield return ["덱 코드 에너지", c, n, v];
     }
@@ -390,7 +414,7 @@ static string FindRoot()
             ["IF-002", "카드 상세 정보", "외부 수신", "Vociferix/ptcgp-data", "DataBuilder", "HTTPS GET(tar.gz) / 매일 05:00", "master 브랜치 압축 파일의 data/cards/*.json"],
             ["IF-003", "다국어 카드 글", "외부 수신", "TCGdex 카드 파일(TypeScript)", "DataBuilder", "HTTPS GET / 매일 05:00", "TsLiteral로 객체 리터럴만 해석"],
             ["IF-004", "카드 이미지", "외부 수신", "구글 드라이브(공유 폴더)", "사이트(브라우저)", "이미지 요청 / 화면 표시 시", "images/{언어}.json의 파일 ID로 이미지 주소 구성. 요청에 출처(Referer)를 넣지 않음"],
-            ["IF-005", "사이트 데이터", "내부", "정적 호스팅", "사이트(CardCatalog 등)", "HTTP GET / 최초 접속", "data/*.json (테이블 정의서 TB-001~006)"],
+            ["IF-005", "사이트 데이터", "내부", "정적 호스팅", "사이트(CardCatalog 등)", "HTTP GET / 최초 접속, 언어 변경", "data/*.json, i18n/{언어}.json (테이블 정의서 TB-001~006, TB-008)"],
             ["IF-006", "브라우저 연동", "내부(JS)", "Blazor(C#)", "window.pocketCards", "JS interop / 수시", "dialog, 스크롤, localStorage, confirm, 이미지 복사"],
             ["IF-007", "덱 코드(QR)", "외부 송수신", "사이트", "게임 앱", "QR 이미지", "게임 덱 코드 문자열(Base64)을 QR로 전달. 게임이 만든 QR 이미지를 읽어 덱으로 불러오기도 함"],
             ["IF-008", "주소(URL) 파라미터", "내부", "주소창/공유 링크", "카드 검색 화면", "쿼리 문자열", "검색 조건과 열어 둔 카드"],
@@ -404,10 +428,11 @@ static string FindRoot()
             ["closeDialog", "dialog 요소", "-", "close()", "같은 곳"],
             ["scrollToTop", "요소", "-", "요소 스크롤을 맨 위로", "CardDialog"],
             ["showResultsTop", "-", "-", "넓은 화면(≥901px)에서만 창을 맨 위로 스크롤", "Home(조건 변경 시)"],
-            ["load", "key", "string|null", "localStorage 읽기. 막힌 브라우저면 null", "CardImages, LocalDeckStorage"],
-            ["save", "key, value", "-", "localStorage 쓰기. 실패는 무시", "CardImages, LocalDeckStorage"],
+            ["load", "key", "string|null", "localStorage 읽기. 막힌 브라우저면 null", "SiteLanguage, LocalDeckStorage"],
+            ["save", "key, value", "-", "localStorage 쓰기. 실패는 무시", "SiteLanguage, LocalDeckStorage"],
+            ["setLanguage", "국가 코드", "-", "문서 언어(html lang)와 오류 막대의 글을 그 언어로 바꿈", "SiteLanguage"],
             ["confirm", "message", "bool", "window.confirm", "DeckBuilder(모두 빼기)"],
-            ["deckImage", "names, sources, energies, shapes", "{ url, missing }", "덱 일람 PNG를 그려 blob: 주소와 못 받은 카드 수를 반환", "DeckListDialog"],
+            ["deckImage", "names, sources, energies, shapes, title, siteName", "{ url, missing }", "덱 일람 PNG를 그려 blob: 주소와 못 받은 카드 수를 반환", "DeckListDialog"],
             ["copyImage", "PNG의 data: 또는 blob: 주소", "bool", "PNG를 클립보드에 이미지로 복사. 미지원·거부 시 false", "ImageActions(QR, 덱 일람)"],
             ["watchQr", "dialog, DotNet 참조", "-", "창이 열린 동안 고르거나 붙여 넣은 이미지의 QR을 읽어 OnQrReading, OnQrRead(status, text)로 알림", "DeckImportDialog"],
         ]);
@@ -432,7 +457,8 @@ static string FindRoot()
             ["type", "종류", "쉼표 구분 종류 코드", "type=pokemon,ex"],
             ["element", "타입", "쉼표 구분 타입 코드", "element=fire"],
             ["stage", "진화 단계", "basic,1,2", "stage=basic"],
-            ["rarity", "레어도", "쉼표 구분 레어도 코드", "rarity=RR"],
+            ["rarity", "레어도", "쉼표 구분. 묶음(normal, special, shiny) 또는 레어도 코드. 묶음이 모두 골라지면 묶음만 적음", "rarity=special,RR"],
+            ["reprint", "하이클래스팩 중복 카드 제외", "no면 제외", "reprint=no"],
             ["keyword", "키워드", "쉼표 구분 키워드 ID", ""],
             ["retreat", "후퇴 에너지", "쉼표 구분 숫자", "retreat=0,1"],
             ["ability", "특성", "yes,no", "ability=yes"],
@@ -477,15 +503,15 @@ static string FindRoot()
             ["UT-010", "REQ-017", "덱 코드 해석", "사용자 샘플 코드", "트레이너스 13장, 포켓몬 7장, 에너지 악", "캡처본과 일치", "통과", "-", ""],
             ["UT-011", "REQ-017", "덱 코드 재인코딩", "UT-010 해석 결과를 다시 인코딩", "원문과 같은 문자열", "같음", "통과", "-", "인계 예시(초 에너지)도 일치"],
             ["UT-012", "REQ-017", "QR 생성·해석", "QRCoder로 생성 후 ZXing으로 해석", "53×53(버전 9), ECC H, 원문 복원", "같음", "통과", "-", ""],
-            ["UT-013", "REQ-017", "게임 카메라 인식", "생성한 QR을 게임 덱 화면에서 읽기", "덱이 불러와짐", "QR이 읽힘", "통과", Today, "사용자 확인. 확인한 덱의 에너지 종류는 기록 없음"],
+            ["UT-013", "REQ-017", "게임 카메라 인식", "생성한 QR을 게임 덱 화면에서 읽기", "덱이 불러와짐", "QR이 읽힘", "통과", "2026-12-28", "사용자 확인. 확인한 덱의 에너지 종류는 기록 없음"],
             ["UT-014", "REQ-016", "덱 빌드 필터 화면", "/deck, 필터 펼침(1400px)", "필터 11종이 여러 열로 표시(당시 기준)", "화면 캡처로 확인", "통과", "2026-12-26", ""],
             ["UT-015", "REQ-007", "주소 조건 복원", "/?pack=A1&dmgmin=100", "최강의 유전자, 데미지 100 이상 적용", "23장, 필터 표시 확인", "통과", "2026-12-26", "공용 필터 패널로 바꾼 뒤 회귀 확인"],
             ["UT-016", "REQ-024", "덱 빌드 휴대폰 화면", "/deck, 너비 500px", "덱 위, 카드 찾기 아래, 필터 접힘", "화면 캡처로 확인", "통과", "2026-12-26", "헤드리스 브라우저 최소 너비 약 500px"],
             ["UT-017", "REQ-004", "공격력 높은순", "/?sort=dmg", "가장 센 기술 데미지가 큰 카드부터", "메가리자몽Y ex(250)부터", "통과", "2026-12-26", ""],
             ["UT-018", "REQ-004", "HP 낮은순", "/?sort=hplow", "HP가 낮은 카드부터", "HP 30 카드부터", "통과", "2026-12-26", ""],
-            ["UT-019", "REQ-015", "에너지 자동 추가", "빈 덱에 악 타입 포켓몬 넣기", "악 에너지 켜짐, 상태 문구 표시", "같음", "통과", Today, "브라우저 자동 테스트(Edge)"],
-            ["UT-020", "REQ-015", "에너지 3종류 초과", "에너지 3종류인 덱에 다른 타입 포켓몬", "추가하지 않고 '더하지 못했습니다' 안내", "같음", "통과", Today, "브라우저 자동 테스트(Edge)"],
-            ["UT-021", "REQ-018", "QR 이미지 복사", "QR 창에서 이미지 복사", "클립보드에 PNG, '복사했습니다'", "같음", "통과", Today, "브라우저 자동 테스트(Edge). 다른 브라우저는 미확인"],
+            ["UT-019", "REQ-015", "에너지 자동 추가", "빈 덱에 악 타입 포켓몬 넣기", "악 에너지 켜짐, 상태 문구 표시", "같음", "통과", "2026-12-28", "브라우저 자동 테스트(Edge)"],
+            ["UT-020", "REQ-015", "에너지 3종류 초과", "에너지 3종류인 덱에 다른 타입 포켓몬", "추가하지 않고 '더하지 못했습니다' 안내", "같음", "통과", "2026-12-28", "브라우저 자동 테스트(Edge)"],
+            ["UT-021", "REQ-018", "QR 이미지 복사", "QR 창에서 이미지 복사", "클립보드에 PNG, '복사했습니다'", "같음", "통과", "2026-12-28", "브라우저 자동 테스트(Edge). 다른 브라우저는 미확인"],
             ["UT-022", "REQ-019", "덱 빌드 사용 방법", "SCR-006 열기", "사용 방법 팝업 표시", "화면 캡처로 확인", "통과", "2026-12-26", ""],
             ["UT-023", "REQ-022", "정식 사이트 응답", "pocket-dictionary.com, www, pages.dev", "200, http→https 이동", "같음", "통과", "-", ""],
             ["UT-024", "-", "빌드", "dotnet build (Debug/Release)", "경고 0, 오류 0", "경고 0, 오류 0", "통과", "2026-12-26", ""],
@@ -493,18 +519,22 @@ static string FindRoot()
             ["UT-026", "REQ-022", "정식 사이트 배포(3653fb5)", "본 저장소 push 후 pocket-dictionary.com/deck", "배너 없이 덱 빌드 화면 표시", "같음", "통과", "2026-12-26", "약 2분 후 반영. 헤드리스 캡처는 실제 시간 대기 방식으로 확인"],
             ["UT-027", "REQ-025", "배포 직후 화면 깨짐(결함)", "배포 전에 정식 사이트를 열었던 브라우저", "새 화면 표시", "상단 메뉴가 밑줄 글자로 표시됨", "결함", "2026-12-26", "원인: 사용자 도메인 브라우저 캐시 4시간으로 예전 app.css 사용. UT-028로 조치"],
             ["UT-028", "REQ-025", "css·js 버전 주소(8e22fd6)", "세 사이트의 index.html, css·js 응답", "app.css?v=8e22fd6, app.js?v=8e22fd6, 새 파일 내용", "세 사이트 모두 같음. 사용자 도메인 Cache-Control max-age=0", "통과", "2026-12-26", "테스트·정식·pages.dev"],
-            ["UT-029", "REQ-026", "키워드 팝업", "키워드 검색, 2개 선택, 적용 버튼과 Esc로 닫기", "닫을 때 적용, 버튼 바로 아래에 나열, ×로 빼기", "같음", "통과", Today, "브라우저 자동 테스트(Edge). 두 화면 모두"],
-            ["UT-030", "REQ-027", "필터 초기화", "검색어, 키워드, 종류, HP, 정렬을 건 주소에서 초기화", "정렬만 남고 4,723장 표시", "같음", "통과", Today, "두 화면 모두"],
-            ["UT-031", "REQ-028", "기술 에너지(개수)", "0~5 이상을 하나씩 선택", "데이터에서 따로 센 값 40, 1,741, 1,472, 944, 235, 11장과 일치", "같음", "통과", Today, "불꽃 2 이상 + 3개 = 69장도 일치"],
-            ["UT-032", "REQ-029", "덱 일람", "조건을 채운 20장 덱", "PNG 표시, 복사, 저장 파일 이름 deck-list.png", "1536×1780, 약 3MB", "통과", Today, ""],
-            ["UT-033", "REQ-029", "덱 일람 이미지 실패", "카드 이미지 주소를 모두 차단", "이름으로 대신하고 장수 안내", "같음", "통과", Today, ""],
-            ["UT-034", "REQ-030", "덱 빌드 카드 상세", "상세 버튼, 상세 창에서 넣기 2회와 빼기", "열어도 덱은 그대로, 2장에서 넣기 비활성, 빼면 1장", "같음", "통과", Today, ""],
-            ["UT-035", "REQ-031", "키워드 분류", "K010, K129, K130 검색", "5종(이븐곰, 가라르산호르곤, 날뛰는우레, 아말도, 지라치) / 악식킹, 우렁찬꼬리 / 비버니, 네이티오", "같음", "통과", Today, "전체 카드에서 규칙과 저장 결과 차이 0"],
-            ["UT-036", "REQ-032", "업데이트 내역·버전", "메뉴에서 열기, 주소로 바로 열기, 너비 390px", "최신순, 바닥글 버전과 일치, 가로 스크롤 없음", "같음", "통과", Today, ""],
-            ["UT-037", "REQ-033", "QR 만들기 → 불러오기", "20장 덱의 QR을 만들어 다른 덱에서 불러오기", "카드와 에너지가 원래 덱과 같음", "같음", "통과", Today, "적용 전에는 덱이 바뀌지 않음"],
-            ["UT-038", "REQ-033", "게임 덱 코드 읽기", "인계 예시 코드의 QR을 스크린샷·JPG·작은 캡처·기울어진 큰 사진 크기로 읽기, 붙여넣기", "20장, 초 에너지", "같음. 여백 없이 자른 QR을 어두운 배경에 붙인 그림은 읽지 못함", "통과", Today, "합성한 그림"],
-            ["UT-040", "REQ-033", "게임 화면 스크린샷 읽기", "사용자가 준 게임 화면(점 모양·그라데이션·가운데 그림)의 원본, 1/4까지 축소, JPG, 자르기, 회전, 흐림 등 16가지", "20장, 물 에너지", "15가지 읽음. 심하게 흐린 그림(4px)만 읽지 못함", "통과", Today, "jsQR만으로는 18가지 전처리로도 읽지 못해 점 모양 읽기를 추가"],
-            ["UT-039", "REQ-033", "잘못된 이미지", "다른 QR, 잘린 코드, QR 없는 그림, 이미지가 아닌 파일, 없는 카드·모르는 에너지, jsQR 차단", "이유를 안내하고 덱은 그대로", "같음", "통과", Today, "차단을 풀면 다시 읽힘"],
+            ["UT-029", "REQ-026", "키워드 팝업", "키워드 검색, 2개 선택, 적용 버튼과 Esc로 닫기", "닫을 때 적용, 버튼 바로 아래에 나열, ×로 빼기", "같음", "통과", "2026-12-28", "브라우저 자동 테스트(Edge). 두 화면 모두"],
+            ["UT-030", "REQ-027", "필터 초기화", "검색어, 키워드, 종류, HP, 정렬을 건 주소에서 초기화", "정렬만 남고 4,723장 표시", "같음", "통과", "2026-12-28", "두 화면 모두"],
+            ["UT-031", "REQ-028", "기술 에너지(개수)", "0~5 이상을 하나씩 선택", "데이터에서 따로 센 값 40, 1,741, 1,472, 944, 235, 11장과 일치", "같음", "통과", "2026-12-28", "불꽃 2 이상 + 3개 = 69장도 일치"],
+            ["UT-032", "REQ-029", "덱 일람", "조건을 채운 20장 덱", "PNG 표시, 복사, 저장 파일 이름 deck-list.png", "1536×1780, 약 3MB", "통과", "2026-12-28", ""],
+            ["UT-033", "REQ-029", "덱 일람 이미지 실패", "카드 이미지 주소를 모두 차단", "이름으로 대신하고 장수 안내", "같음", "통과", "2026-12-28", ""],
+            ["UT-034", "REQ-030", "덱 빌드 카드 상세", "상세 버튼, 상세 창에서 넣기 2회와 빼기", "열어도 덱은 그대로, 2장에서 넣기 비활성, 빼면 1장", "같음", "통과", "2026-12-28", ""],
+            ["UT-035", "REQ-031", "키워드 분류", "K010, K129, K130 검색", "5종(이븐곰, 가라르산호르곤, 날뛰는우레, 아말도, 지라치) / 악식킹, 우렁찬꼬리 / 비버니, 네이티오", "같음", "통과", "2026-12-28", "전체 카드에서 규칙과 저장 결과 차이 0"],
+            ["UT-036", "REQ-032", "업데이트 내역·버전", "메뉴에서 열기, 주소로 바로 열기, 너비 390px", "최신순, 바닥글 버전과 일치, 가로 스크롤 없음", "같음", "통과", "2026-12-28", ""],
+            ["UT-037", "REQ-033", "QR 만들기 → 불러오기", "20장 덱의 QR을 만들어 다른 덱에서 불러오기", "카드와 에너지가 원래 덱과 같음", "같음", "통과", "2026-12-28", "적용 전에는 덱이 바뀌지 않음"],
+            ["UT-038", "REQ-033", "게임 덱 코드 읽기", "인계 예시 코드의 QR을 스크린샷·JPG·작은 캡처·기울어진 큰 사진 크기로 읽기, 붙여넣기", "20장, 초 에너지", "같음. 여백 없이 자른 QR을 어두운 배경에 붙인 그림은 읽지 못함", "통과", "2026-12-28", "합성한 그림"],
+            ["UT-040", "REQ-033", "게임 화면 스크린샷 읽기", "사용자가 준 게임 화면(점 모양·그라데이션·가운데 그림)의 원본, 1/4까지 축소, JPG, 자르기, 회전, 흐림 등 16가지", "20장, 물 에너지", "15가지 읽음. 심하게 흐린 그림(4px)만 읽지 못함", "통과", "2026-12-28", "jsQR만으로는 18가지 전처리로도 읽지 못해 점 모양 읽기를 추가"],
+            ["UT-039", "REQ-033", "잘못된 이미지", "다른 QR, 잘린 코드, QR 없는 그림, 이미지가 아닌 파일, 없는 카드·모르는 에너지, jsQR 차단", "이유를 안내하고 덱은 그대로", "같음", "통과", "2026-12-28", "차단을 풀면 다시 읽힘"],
+            ["UT-041", "REQ-034", "하이클래스팩 중복 카드 제외", "체크 전후 장수, 하이클래스팩만 고르고 체크, 주소·새로고침·초기화, 덱 빌드", "같은 일러스트로 다시 실린 카드만 빠짐", "4,723장 → 3,968장. A4b 26장, B4b 27장은 남음", "통과", Today, ""],
+            ["UT-042", "REQ-035", "레어도 트리", "묶음별 선택, 하나 빼기, 예전 주소(rarity=C,U)", "묶음을 고르면 하위가 모두 골라짐", "일반 3,436장, 특별 899장, 색이 다른 385장, 특별 카드 3장", "통과", Today, "합계 4,723장"],
+            ["UT-043", "REQ-036", "화면 글 번역", "8개 언어로 카드 검색, 필터 목록, 팝업, 사용 방법, 덱 빌드, 2차원 코드, 업데이트 내역, 390px 화면", "한국어가 남지 않고, 글이 잘리거나 화면 밖으로 나가지 않음", "언어마다 33가지 확인, 이상 없음", "통과", Today, "상세 창의 한국어 카드 이름은 의도한 표시"],
+            ["UT-044", "REQ-036", "언어 바꾸기", "검색 조건과 덱이 있는 상태에서 변경, 다시 접속, 번역 파일을 막고 변경", "조건과 덱 유지, 고른 언어 기억, 실패하면 이전 언어 유지와 안내", "같음", "통과", Today, ""],
         ]);
     d.Note("테스트 결과", "수행일 '-'은 이번 문서 작성 이전 작업에서 수행한 항목입니다(정확한 일자 기록 없음). '결함'은 발견 후 조치한 항목입니다.");
     d.Save(Path.Combine(outDir, "06_단위테스트결과서.xlsx"));
@@ -547,14 +577,14 @@ sealed class Doc
     readonly List<string> _notes = [];
     readonly string _version, _date, _basis;
 
-    const string DocVersion = "v1.3";
+    const string DocVersion = "v1.4";
     const string DocDate = "2026-12-28";
 
     /// <param name="update">버전별 업데이트 내역이면 그 버전. 이때는 개정 이력 대신 사이트 버전을 표지에 적습니다.</param>
     public Doc(string name, string prefix, UpdateDto? update = null)
     {
         (_version, _date, _basis) = update is null
-            ? (DocVersion, DocDate, "사이트 버전 1.0.0.2 (커밋 6246bca, 2026-12-28 정식 배포)")
+            ? (DocVersion, DocDate, "사이트 버전 1.0.0.3 (테스트 사이트 게시, 정식 배포 전)")
             : ($"사이트 버전 {update.Version}", update.Date, "PocketCards/wwwroot/updates.json");
         _name = name;
         _prefix = prefix;
@@ -605,7 +635,8 @@ sealed class Doc
         Table("개정 이력", "개정 이력", ["버전", "일자", "변경 내용", "작성"], [10, 14, 70, 26],
             [["v1.0", "2026-12-26", "최초 작성 (현재 코드 기준 역작성)", "Claude Code"], ["v1.1", "2026-12-26", "정식 배포(3653fb5) 반영: 상태를 완료(배포)로 변경. 배포 캐시 대책(8e22fd6: css·js 주소 버전, Cloudflare 브라우저 캐시 TTL) 추가", "Claude Code"],
             ["v1.2", "2026-12-28", "사이트 버전 1.0.0.2 반영: 키워드 팝업, 필터 초기화, 기술 에너지(개수) 필터, 덱 일람, 덱 빌드의 카드 상세, 키워드 분류 변경, 2차원 코드로 덱 불러오기, 버전 관리와 업데이트 내역 화면 추가. 버전별 업데이트 내역 문서 신설", "Claude Code"],
-            [DocVersion, DocDate, "사이트 버전 1.0.0.2 정식 배포(6246bca) 반영: 상태를 완료(배포)로 변경", "Claude Code"]]);
+            ["v1.3", "2026-12-28", "사이트 버전 1.0.0.2 정식 배포(6246bca) 반영: 상태를 완료(배포)로 변경", "Claude Code"],
+            [DocVersion, DocDate, "사이트 버전 1.0.0.3 반영: 하이클래스팩 중복 카드 제외, 레어도 트리, 화면 글 9개 언어 번역 추가", "Claude Code"]]);
     }
 
     public void Note(string? sheet, string text) => _notes.Add((sheet ?? "") + "\u0001" + text);

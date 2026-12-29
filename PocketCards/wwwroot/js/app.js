@@ -1,5 +1,18 @@
 const version = new URL(document.currentScript.src).search;
 
+// 사이트 프로그램이 준비되기 전이나 멈췄을 때 보이는 글(불러오는 중, 오류, 새로고침). 여기 말고는 모두 i18n 폴더의 번역을 씁니다.
+const startTexts = {
+    ko_KR: ['카드 정보를 불러오는 중입니다', '문제가 발생했습니다.', '새로고침'],
+    en_US: ['Loading cards', 'Something went wrong.', 'Reload'],
+    ja_JP: ['カード情報を読み込んでいます', '問題が発生しました。', '再読み込み'],
+    zh_TW: ['正在載入卡牌資料', '發生錯誤。', '重新整理'],
+    fr_FR: ['Chargement des cartes', 'Une erreur est survenue.', 'Recharger'],
+    de_DE: ['Karten werden geladen', 'Ein Fehler ist aufgetreten.', 'Neu laden'],
+    es_ES: ['Cargando cartas', 'Se ha producido un error.', 'Recargar'],
+    it_IT: ['Caricamento delle carte', 'Si è verificato un errore.', 'Ricarica'],
+    pt_BR: ['Carregando as cartas', 'Ocorreu um erro.', 'Recarregar'],
+};
+
 window.pocketCards = {
     // 터치 화면에서는 키보드가 창을 가리므로 마우스를 쓸 때만 검색창(data-focus)에 바로 입력하게 합니다.
     showDialog: dialog => {
@@ -14,9 +27,16 @@ window.pocketCards = {
     // 저장소를 막아 둔 브라우저에서도 사이트는 동작해야 합니다.
     load: key => { try { return localStorage.getItem(key); } catch { return null; } },
     save: (key, value) => { try { localStorage.setItem(key, value); } catch { } },
+    // 글꼴과 줄바꿈, 화면 읽기 프로그램이 언어에 맞게 동작하도록 문서의 언어를 적고, 오류 막대의 글을 바꿉니다.
+    setLanguage: code => {
+        document.documentElement.lang = ['zh_TW', 'pt_BR'].includes(code) ? code.replace('_', '-') : code.slice(0, 2);
+        const [, error, reload] = startTexts[code], bar = document.getElementById('blazor-error-ui');
+        bar.firstChild.textContent = `${error} `;
+        bar.querySelector('.reload').textContent = reload;
+    },
     confirm: message => window.confirm(message),
     // 덱 일람 그림을 그려 blob: 주소와, 불러오지 못한 카드 그림 수를 돌려줍니다. sources는 카드마다 차례로 시도할 그림 주소입니다.
-    deckImage: async (names, sources, energies, shapes) => {
+    deckImage: async (names, sources, energies, shapes, title, siteName) => {
         const cols = 5, cardW = 280, cardH = Math.round(cardW * 512 / 367), gap = 16, pad = 36, head = 104, foot = 64;
         const rows = Math.ceil(names.length / cols);
         const canvas = document.createElement('canvas');
@@ -44,13 +64,13 @@ window.pocketCards = {
             if (!loading.has(urls[0])) loading.set(urls[0], loadFirst(urls));
             return loading.get(urls[0]);
         }));
-        await document.fonts.load(font(700, 24), `덱 일람 포켓 카드 사전${names.join('')}`).catch(() => { });
+        await document.fonts.load(font(700, 24), `${title} ${siteName}${names.join('')}`).catch(() => { });
 
         g.fillStyle = '#f5f6f8';
         g.fillRect(0, 0, canvas.width, canvas.height);
         g.textBaseline = 'middle';
         g.font = font(800, 40);
-        text('덱 일람', pad, head / 2, '#15171c');
+        text(title, pad, head / 2, '#15171c');
 
         // 덱 에너지는 오른쪽 위에 둡니다. 색은 화면과 같은 CSS 값을 씁니다.
         const probe = document.body.appendChild(document.createElement('span'));
@@ -87,7 +107,7 @@ window.pocketCards = {
             g.restore();
         });
         g.font = font(600, 22);
-        text('포켓 카드 사전', canvas.width - pad, canvas.height - foot / 2, '#626873', 'right');
+        text(siteName, canvas.width - pad, canvas.height - foot / 2, '#626873', 'right');
 
         const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
         if (!blob) throw new Error('PNG를 만들지 못했습니다.');
@@ -155,6 +175,14 @@ window.pocketCards = {
         } catch { return false; }
     }
 };
+
+// 첫 화면부터 지난번에 고른 언어로 보여 줍니다.
+(() => {
+    const code = pocketCards.load('card-language');
+    if (!startTexts[code]) return;
+    pocketCards.setLanguage(code);
+    document.querySelector('#app p').textContent = startTexts[code][0];
+})();
 
 // 체크박스 목록을 콤보박스 버튼 바로 아래에, 자리가 모자라면 위에 맞춥니다.
 (() => {

@@ -5,14 +5,14 @@
     <div @onclick:stopPropagation="true">
         <header class="help-head">
             <h2 id="help-title">@Title</h2>
-            <button type="button" class="btn" @onclick="Close">닫기</button>
+            <button type="button" class="btn" @onclick="Close">@T["닫기"]</button>
         </header>
         <div class="help-body">@ChildContent</div>
     </div>
 </dialog>
 
 @code {
-    [Parameter] public string Title { get; set; } = "사용 방법";
+    [Parameter] public string? Title { get; set; }
     [Parameter] public RenderFragment? ChildContent { get; set; }
     [Parameter] public EventCallback OnClose { get; set; }
 

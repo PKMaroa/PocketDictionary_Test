@@ -15,7 +15,7 @@
         </div>
         @if (!_all && Cards.Count > FirstCount)
         {
-            <button type="button" class="link" @onclick="() => _all = true">@(Cards.Count - FirstCount)장 더 보기</button>
+            <button type="button" class="link" @onclick="() => _all = true">@T["{0}장 더 보기", Cards.Count - FirstCount]</button>
         }
     </section>
 }

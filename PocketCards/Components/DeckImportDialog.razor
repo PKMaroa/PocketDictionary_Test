@@ -7,41 +7,41 @@
 @* 덱 2차원 코드(QR) 이미지를 읽어 덱을 미리 보여 주고, 확인하면 내 덱에 넣습니다. 이미지는 브라우저 안에서만 읽습니다(app.js의 watchQr). *@
 <dialog @ref="_dialog" class="card-dialog deck-import-dialog" aria-labelledby="deck-import-title" @onclose="OnClose" @onclick="Close">
     <div class="deck-import-panel" @onclick:stopPropagation="true">
-        <h2 id="deck-import-title">2차원 코드로 불러오기</h2>
-        <p class="note">덱 2차원 코드가 보이는 이미지나 스크린샷을 고르세요.<span class="paste-hint"> 복사한 이미지는 Ctrl+V로 붙여 넣을 수 있습니다.</span></p>
+        <h2 id="deck-import-title">@T["2차원 코드로 불러오기"]</h2>
+        <p class="note">@T["덱 2차원 코드가 보이는 이미지나 스크린샷을 고르세요."]<span class="paste-hint"> @T["복사한 이미지는 Ctrl+V로 붙여 넣을 수 있습니다."]</span></p>
         <label class="btn file-button @(_found is null ? "primary" : null)">
-            <input type="file" accept="image/*" class="sr-only" />@(_found is null ? "이미지 고르기" : "다른 이미지 고르기")
+            <input type="file" accept="image/*" class="sr-only" />@(_found is null ? T["이미지 고르기"] : T["다른 이미지 고르기"])
         </label>
 
         <div role="status">
-            @if (_reading) { <p class="deck-import-status">이미지에서 2차원 코드를 찾는 중입니다.</p> }
+            @if (_reading) { <p class="deck-import-status">@T["이미지에서 2차원 코드를 찾는 중입니다."]</p> }
             else if (_error is not null) { <p class="deck-import-status error">@_error</p> }
-            else if (_found is not null) { <p class="deck-import-status"><b>카드 @(_found.Cards.Count)장</b>을 찾았습니다.</p> }
+            else if (_found is not null) { <p class="deck-import-status"><Rich Text="@T["**카드 {0}장**을 찾았습니다.", _found.Cards.Count]" /></p> }
         </div>
 
         @if (_found is not null)
         {
-            @if (_found.Skipped > 0) { <p class="note warn">카드 @(_found.Skipped)장은 이 사이트에 아직 없거나 덱 규칙에 맞지 않아 빠집니다.</p> }
-            @if (_found.UnknownEnergies.Count > 0) { <p class="note warn">알 수 없는 에너지가 있어 빠집니다. (코드 @string.Join(", ", _found.UnknownEnergies))</p> }
-            @if (HasDeck) { <p class="note warn">적용하면 지금 내 덱은 지워지고 이 덱으로 바뀝니다.</p> }
-            <ul class="deck-import-cards" aria-label="불러올 카드">
+            @if (_found.Skipped > 0) { <p class="note warn">@T["카드 {0}장은 이 사이트에 아직 없거나 덱 규칙에 맞지 않아 빠집니다.", _found.Skipped]</p> }
+            @if (_found.UnknownEnergies.Count > 0) { <p class="note warn">@T["알 수 없는 에너지가 있어 빠집니다. (코드 {0})", string.Join(", ", _found.UnknownEnergies)]</p> }
+            @if (HasDeck) { <p class="note warn">@T["적용하면 지금 내 덱은 지워지고 이 덱으로 바뀝니다."]</p> }
+            <ul class="deck-import-cards" aria-label="@T["불러올 카드"]">
                 @foreach (var (card, index) in _found.Cards.Select((c, i) => (c, i)))
                 {
                     <li @key="(card.Id, index)"><CardImage Card="card" /></li>
                 }
             </ul>
-            <ul class="deck-import-energies" aria-label="불러올 덱 에너지">
+            <ul class="deck-import-energies" aria-label="@T["불러올 덱 에너지"]">
                 @foreach (var element in _found.Energies)
                 {
-                    <li class="chip"><ElementIcon Element="@element" />@Labels.Find(Labels.Elements, element)</li>
+                    <li class="chip"><ElementIcon Element="@element" />@T[Labels.Find(Labels.Elements, element)]</li>
                 }
             </ul>
-            <p class="note">일러스트와 레어도는 코드에 담기지 않아 처음 나온 일러스트로 넣습니다.</p>
+            <p class="note">@T["일러스트와 레어도는 코드에 담기지 않아 처음 나온 일러스트로 넣습니다."]</p>
         }
 
         <div class="deck-outputs">
-            <button type="button" class="btn" @onclick="Close">닫기</button>
-            @if (_found is not null) { <button type="button" class="btn primary" @onclick="ApplyAsync">내 덱에 적용</button> }
+            <button type="button" class="btn" @onclick="Close">@T["닫기"]</button>
+            @if (_found is not null) { <button type="button" class="btn primary" @onclick="ApplyAsync">@T["내 덱에 적용"]</button> }
         </div>
     </div>
 </dialog>
@@ -89,10 +89,10 @@
         _found = status == "ok" ? Parse(text ?? "") : null;
         _error = _found is not null ? null : status switch
         {
-            "ok" => "포켓몬 카드 게임 포켓의 덱 2차원 코드가 아닙니다.",
-            "none" => "2차원 코드를 찾지 못했습니다. 코드 전체가 또렷하게 보이는 이미지로 다시 시도해 주세요.",
-            "image" => "이미지를 열 수 없습니다. PNG나 JPG 이미지로 다시 시도해 주세요.",
-            _ => "코드를 읽는 기능을 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 시도해 주세요.",
+            "ok" => T["포켓몬 카드 게임 포켓의 덱 2차원 코드가 아닙니다."],
+            "none" => T["2차원 코드를 찾지 못했습니다. 코드 전체가 또렷하게 보이는 이미지로 다시 시도해 주세요."],
+            "image" => T["이미지를 열 수 없습니다. PNG나 JPG 이미지로 다시 시도해 주세요."],
+            _ => T["코드를 읽는 기능을 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 시도해 주세요."],
         };
         StateHasChanged();
     }

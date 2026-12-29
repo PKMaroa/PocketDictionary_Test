@@ -19,7 +19,7 @@ public sealed class CardFilter
     public IReadOnlySet<string> Abilities { get; set; } = None;
     /// <summary>기술 에너지 조건(<see cref="EnergyCost"/> 형식). 하나라도 맞는 기술이 있으면 됩니다.</summary>
     public IReadOnlyList<string> Costs { get; set; } = [];
-    /// <summary>기술에 필요한 에너지의 전체 개수(<see cref="EnergyCost.Totals"/>). Costs도 골랐으면 한 기술이 둘 다 맞아야 합니다.</summary>
+    /// <summary>기술에 필요한 에너지의 전체 개수(<see cref="EnergyCost.Total"/>). Costs도 골랐으면 한 기술이 둘 다 맞아야 합니다.</summary>
     public IReadOnlySet<string> CostTotals { get; set; } = None;
     public int? HpMin { get; set; }
     public int? HpMax { get; set; }
@@ -27,19 +27,16 @@ public sealed class CardFilter
     public int? DamageMin { get; set; }
     /// <summary>카드의 가장 큰 기술 데미지가 이 값 이하여야 합니다.</summary>
     public int? DamageMax { get; set; }
+    /// <summary>하이클래스팩에 다시 실린, 일러스트가 같은 카드를 뺍니다(<see cref="Card.IsReprint"/>).</summary>
+    public bool HideReprints { get; set; }
     public string Sort { get; set; } = "";
-
-    /// <summary>정렬 선택지. 빈 값은 최신순입니다.</summary>
-    // "hp"는 예전 주소와 맞추려고 그대로 둡니다. 공격력은 카드에서 가장 센 기술의 데미지입니다.
-    public static readonly (string Code, string Name)[] SortOptions =
-        [("old", "오래된순"), ("name", "이름순"), ("hp", "HP 높은순"), ("hplow", "HP 낮은순"), ("dmg", "공격력 높은순"), ("dmglow", "공격력 낮은순")];
 
     /// <summary>상세 정보(HP, 기술)가 있어야 하는 정렬인지 여부.</summary>
     private bool SortsByDetails => Sort is "hp" or "hplow" or "dmg" or "dmglow";
 
     /// <summary>값을 고른 항목 수.</summary>
     public int ActiveCount => new[] { Packs, Types, Elements, Stages, Rarities, Keywords, Retreats, Abilities, CostTotals }.Count(s => s.Count > 0)
-        + (HasHp ? 1 : 0) + (HasDamage ? 1 : 0) + (Costs.Count > 0 ? 1 : 0);
+        + (HasHp ? 1 : 0) + (HasDamage ? 1 : 0) + (Costs.Count > 0 ? 1 : 0) + (HideReprints ? 1 : 0);
 
     private bool HasHp => HpMin is not null || HpMax is not null;
     private bool HasDamage => DamageMin is not null || DamageMax is not null;
@@ -65,7 +62,8 @@ public sealed class CardFilter
             words.All(w => c.SearchKey.Contains(w, StringComparison.Ordinal)
                 || localName(c).Contains(w, StringComparison.OrdinalIgnoreCase))
             && (Packs.Count == 0 || Packs.Contains(c.Set.Series) || Packs.Contains(c.Set.Code) || c.PackIds.Any(Packs.Contains))
-            && (Rarities.Count == 0 || Rarities.Contains(c.Rarity))).ToList();
+            && (Rarities.Count == 0 || Rarities.Contains(c.Rarity))
+            && !(HideReprints && c.IsReprint)).ToList();
 
         missingDetails = NeedsDetails ? basic.Count(c => !c.HasDetails) : 0;
 

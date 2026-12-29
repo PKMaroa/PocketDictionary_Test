@@ -28,7 +28,8 @@ public sealed record CardTextDto(string Name, LocalTextDto? Ability = null, Loca
 public sealed record LocalTextDto(string? Name, string? Effect);
 
 /// <summary>prints.json: 세트에 수록된 카드 한 장. 같은 카드가 일러스트나 재수록에 따라 여러 번 나옵니다.</summary>
-public sealed record PrintDto(string Set, int Number, string CardId, string Rarity, string[]? Packs);
+/// <param name="Reprint">하이클래스팩에 다시 실린, 예전 세트와 일러스트가 같은 카드면 true. 아니면 적지 않습니다.</param>
+public sealed record PrintDto(string Set, int Number, string CardId, string Rarity, string[]? Packs, bool? Reprint = null);
 
 /// <summary>sets.json (pokemon-tcg-pocket-database 원본 형식)</summary>
 public sealed record SetDto(string Code, string ReleaseDate, Dictionary<string, string> Name, string[]? Packs);
@@ -46,5 +47,5 @@ public sealed record UpdateSectionDto(string Title, string[] Items);
 [JsonSerializable(typeof(List<KeywordDto>))]
 [JsonSerializable(typeof(Dictionary<string, CardTextDto>))]
 [JsonSerializable(typeof(Dictionary<string, List<SetDto>>))]
-[JsonSerializable(typeof(Dictionary<string, string>))] // images/ko_KR.json 등: "A1-1" -> 구글 드라이브 파일 ID
+[JsonSerializable(typeof(Dictionary<string, string>))] // images/ko_KR.json 등: "A1-1" -> 구글 드라이브 파일 ID, i18n/en_US.json 등: 한국어 글 -> 번역
 public sealed partial class SiteJsonContext : JsonSerializerContext;

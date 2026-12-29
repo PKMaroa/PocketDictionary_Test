@@ -1,52 +1,56 @@
-﻿@implements IDisposable
+@implements IDisposable
 @inject CardCatalog Catalog
 
 @* 카드 이름 검색창과 모든 필터. 카드 검색과 덱 빌드가 함께 씁니다. *@
 <div class="filter-panel @(Collapsible ? "collapsible" : null)">
     <div class="search-row">
         <label class="search">
-            <span class="sr-only">카드 이름</span>
+            <span class="sr-only">@T["카드 이름"]</span>
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.500" /><path d="m15.500 15.500 5 5" /></svg>
-            <input type="search" placeholder="카드 이름 검색" autocomplete="off"
+            <input type="search" placeholder="@T["카드 이름 검색"]" autocomplete="off"
                    @bind="Filter.Query" @bind:event="oninput" @bind:after="ChangedAfterTyping" />
         </label>
         <button type="button" class="btn filter-toggle" aria-expanded="@(_open ? "true" : "false")" aria-controls="@_filtersId" @onclick="() => _open = !_open">
-            필터 @if (Filter.ActiveCount > 0) { <b>@Filter.ActiveCount</b> }
+            @T["필터"] @if (Filter.ActiveCount > 0) { <b>@Filter.ActiveCount</b> }
         </button>
-        <button type="button" class="btn filter-reset" title="검색어와 모든 필터를 지웁니다" disabled="@Filter.IsEmpty" @onclick="Reset"><span>필터 </span>초기화</button>
+        <button type="button" class="btn filter-reset" title="@T["검색어와 모든 필터를 지웁니다"]" aria-label="@T["필터 초기화"]" disabled="@Filter.IsEmpty" @onclick="Reset"><span class="full">@T["필터 초기화"]</span><span class="short">@T["초기화"]</span></button>
     </div>
     <div id="@_filtersId" class="filters @(_open ? "open" : null)">
         <KeywordFilter Options="Options.Keywords" Group="Options.KeywordGroup" Selected="Filter.Keywords" SelectedChanged="v => { Filter.Keywords = v; return Notify(); }" />
-        <FilterMultiSelect Label="타입" Options="Labels.Elements" ShowElementIcon="true" Selected="Filter.Elements" SelectedChanged="v => { Filter.Elements = v; return Notify(); }" />
-        <FilterMultiSelect Label="팩" Options="Options.Packs" Parent="Options.PackParent" Selected="Filter.Packs" SelectedChanged="v => { Filter.Packs = v; return Notify(); }" />
-        <FilterMultiSelect Label="레어도" Options="Labels.Rarities" Selected="Filter.Rarities" SelectedChanged="v => { Filter.Rarities = v; return Notify(); }" />
-        <FilterMultiSelect Label="종류" Options="Labels.Types" Selected="Filter.Types" SelectedChanged="v => { Filter.Types = v; return Notify(); }" />
-        <FilterMultiSelect Label="진화 단계" Options="Labels.Stages" Selected="Filter.Stages" SelectedChanged="v => { Filter.Stages = v; return Notify(); }" />
-        <div class="field hp-field" role="group" aria-label="HP">
-            <span>HP</span>
-            <button type="button" class="link" disabled="@(Filter.HpMin is null && Filter.HpMax is null)" @onclick="() => { Filter.HpMin = Filter.HpMax = null; return Notify(); }">선택 해제</button>
+        <FilterMultiSelect Label="@T["타입"]" Options="T.Options(Labels.Elements)" ShowElementIcon="true" Selected="Filter.Elements" SelectedChanged="v => { Filter.Elements = v; return Notify(); }" />
+        <FilterMultiSelect Label="@T["팩"]" Options="Options.Packs" Parent="Options.PackParent" Selected="Filter.Packs" SelectedChanged="v => { Filter.Packs = v; return Notify(); }" />
+        <FilterMultiSelect Label="@T["레어도"]" Options="Options.Rarities" Parent="Labels.RarityParent" Selected="Filter.Rarities" SelectedChanged="v => { Filter.Rarities = v; return Notify(); }" />
+        <label class="check-field">
+            <input type="checkbox" checked="@Filter.HideReprints" @onchange="() => { Filter.HideReprints = !Filter.HideReprints; return Notify(); }" />
+            @T["하이클래스팩 중복 카드 제외"]
+        </label>
+        <FilterMultiSelect Label="@T["종류"]" Options="T.Options(Labels.Types)" Selected="Filter.Types" SelectedChanged="v => { Filter.Types = v; return Notify(); }" />
+        <FilterMultiSelect Label="@T["진화 단계"]" Options="T.Options(Labels.Stages)" Selected="Filter.Stages" SelectedChanged="v => { Filter.Stages = v; return Notify(); }" />
+        <div class="field hp-field" role="group" aria-label="@T["HP"]">
+            <span>@T["HP"]</span>
+            <button type="button" class="link" disabled="@(Filter.HpMin is null && Filter.HpMax is null)" @onclick="() => { Filter.HpMin = Filter.HpMax = null; return Notify(); }">@T["선택 해제"]</button>
             <div class="range">
-                <input type="number" inputmode="numeric" min="0" step="10" placeholder="@Options.Hp.Min" aria-label="HP 최소값" @bind="Filter.HpMin" @bind:event="oninput" @bind:after="ChangedAfterTyping" />
+                <input type="number" inputmode="numeric" min="0" step="10" placeholder="@Options.Hp.Min" aria-label="@T["HP 최소값"]" @bind="Filter.HpMin" @bind:event="oninput" @bind:after="ChangedAfterTyping" />
                 <span aria-hidden="true">~</span>
-                <input type="number" inputmode="numeric" min="0" step="10" placeholder="@Options.Hp.Max" aria-label="HP 최대값" @bind="Filter.HpMax" @bind:event="oninput" @bind:after="ChangedAfterTyping" />
+                <input type="number" inputmode="numeric" min="0" step="10" placeholder="@Options.Hp.Max" aria-label="@T["HP 최대값"]" @bind="Filter.HpMax" @bind:event="oninput" @bind:after="ChangedAfterTyping" />
             </div>
-            @if (Filter.HpMin > Filter.HpMax) { <small role="alert">최소값이 최대값보다 큽니다.</small> }
+            @if (Filter.HpMin > Filter.HpMax) { <small role="alert">@T["최소값이 최대값보다 큽니다."]</small> }
         </div>
-        <div class="field hp-field" role="group" aria-label="기술 데미지">
-            <span>기술 데미지</span>
-            <button type="button" class="link" disabled="@(Filter.DamageMin is null && Filter.DamageMax is null)" @onclick="() => { Filter.DamageMin = Filter.DamageMax = null; return Notify(); }">선택 해제</button>
+        <div class="field hp-field" role="group" aria-label="@T["기술 데미지"]">
+            <span>@T["기술 데미지"]</span>
+            <button type="button" class="link" disabled="@(Filter.DamageMin is null && Filter.DamageMax is null)" @onclick="() => { Filter.DamageMin = Filter.DamageMax = null; return Notify(); }">@T["선택 해제"]</button>
             <div class="range">
-                <input type="number" inputmode="numeric" min="0" step="10" placeholder="@Options.Damage.Min" aria-label="기술 데미지 최소값" @bind="Filter.DamageMin" @bind:event="oninput" @bind:after="ChangedAfterTyping" />
+                <input type="number" inputmode="numeric" min="0" step="10" placeholder="@Options.Damage.Min" aria-label="@T["기술 데미지 최소값"]" @bind="Filter.DamageMin" @bind:event="oninput" @bind:after="ChangedAfterTyping" />
                 <span aria-hidden="true">~</span>
-                <input type="number" inputmode="numeric" min="0" step="10" placeholder="@Options.Damage.Max" aria-label="기술 데미지 최대값" @bind="Filter.DamageMax" @bind:event="oninput" @bind:after="ChangedAfterTyping" />
+                <input type="number" inputmode="numeric" min="0" step="10" placeholder="@Options.Damage.Max" aria-label="@T["기술 데미지 최대값"]" @bind="Filter.DamageMax" @bind:event="oninput" @bind:after="ChangedAfterTyping" />
             </div>
-            @if (Filter.DamageMin > Filter.DamageMax) { <small role="alert">최소값이 최대값보다 큽니다.</small> }
+            @if (Filter.DamageMin > Filter.DamageMax) { <small role="alert">@T["최소값이 최대값보다 큽니다."]</small> }
         </div>
         <div class="filter-pair">
-            <FilterMultiSelect Label="후퇴 에너지" Options="Options.Retreats" Selected="Filter.Retreats" SelectedChanged="v => { Filter.Retreats = v; return Notify(); }" />
-            <FilterMultiSelect Label="특성" Options="Labels.Abilities" Selected="Filter.Abilities" SelectedChanged="v => { Filter.Abilities = v; return Notify(); }" />
+            <FilterMultiSelect Label="@T["후퇴 에너지"]" Options="Options.Retreats" Selected="Filter.Retreats" SelectedChanged="v => { Filter.Retreats = v; return Notify(); }" />
+            <FilterMultiSelect Label="@T["특성"]" Options="T.Options(Labels.Abilities)" Selected="Filter.Abilities" SelectedChanged="v => { Filter.Abilities = v; return Notify(); }" />
         </div>
-        <FilterMultiSelect Label="기술 에너지(개수)" Options="EnergyCost.Totals" Selected="Filter.CostTotals" SelectedChanged="v => { Filter.CostTotals = v; return Notify(); }" />
+        <FilterMultiSelect Label="@T["기술 에너지(개수)"]" Options="Options.CostTotals" Selected="Filter.CostTotals" SelectedChanged="v => { Filter.CostTotals = v; return Notify(); }" />
         <EnergyCostFilter Selected="Filter.Costs" SelectedChanged="v => { Filter.Costs = v; return Notify(); }" />
     </div>
 </div>

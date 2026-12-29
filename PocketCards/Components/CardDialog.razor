@@ -12,17 +12,17 @@
             <p class="card-number">@Card.Set.Name</p>
             <div class="card-heading">
                 <h2 id="card-title">@Texts.Name(Card)</h2>
-                @if (Card.Info.Hp is not null) { <p class="hp"><small>HP</small> @Card.Info.Hp</p> }
+                @if (Card.Info.Hp is not null) { <p class="hp"><small>@T["HP"]</small> @Card.Info.Hp</p> }
             </div>
             @if (Texts.Name(Card) != Card.Name)
             {
-                <p class="korean">@Card.Name</p>
+                <p class="korean" lang="ko">@Card.Name</p>
             }
             <div class="effects">
             @if (Card.Info.Ability is not null)
             {
                 <section class="effect">
-                    <h3><span class="tag">특성</span> @_text?.Ability?.Name</h3>
+                    <h3><span class="tag">@T["특성"]</span> @_text?.Ability?.Name</h3>
                     @if (_text?.Ability?.Effect is { } effect) { <p><EffectText Text="@effect" /></p> }
                 </section>
             }
@@ -46,56 +46,56 @@
             </div>
             @if (TextIsMissing)
             {
-                <p class="note">이 언어의 설명 글이 아직 없습니다. 카드 그림에서 확인해 주세요.</p>
+                <p class="note">@T["이 언어의 설명 글이 아직 없습니다. 카드 그림에서 확인해 주세요."]</p>
             }
             <dl>
-                <dt>레어도</dt><dd>@Labels.Find(Labels.Rarities, Card.Rarity)</dd>
+                <dt>@T["레어도"]</dt><dd>@T[Labels.Find(Labels.Rarities, Card.Rarity)]</dd>
                 @if (Card.HasDetails)
                 {
-                    <dt>종류</dt><dd>@Labels.Find(Labels.Types, Card.Kind)</dd>
+                    <dt>@T["종류"]</dt><dd>@T[Labels.Find(Labels.Types, Card.Kind)]</dd>
                     @if (Card.Info.Type == "pokemon")
                     {
-                        <dt>타입</dt>
-                        <dd>@foreach (var element in Card.Info.Elements ?? []) { <span class="element"><ElementIcon Element="@element" />@Labels.Find(Labels.Elements, element)</span> }</dd>
-                        <dt>진화</dt>
-                        <dd>@Labels.Find(Labels.Stages, Card.Info.Stage)@(Card.Info.EvolvesFrom is null ? "" : $" ({Card.Info.EvolvesFrom}에서 진화)")</dd>
-                        <dt>약점</dt>
+                        <dt>@T["타입"]</dt>
+                        <dd>@foreach (var element in Card.Info.Elements ?? []) { <span class="element"><ElementIcon Element="@element" />@T[Labels.Find(Labels.Elements, element)]</span> }</dd>
+                        <dt>@T["진화"]</dt>
+                        <dd>@T[Labels.Find(Labels.Stages, Card.Info.Stage)]@(Card.Info.EvolvesFrom is { } from ? $" ({T["{0}에서 진화", Catalog.LocalName(from)]})" : "")</dd>
+                        <dt>@T["약점"]</dt>
                         <dd>
-                            @if (Card.Info.Weakness is null) { <text>없음</text> }
-                            else { <span class="element"><ElementIcon Element="@Card.Info.Weakness" />@Labels.Find(Labels.Elements, Card.Info.Weakness)</span> }
+                            @if (Card.Info.Weakness is null) { <text>@T["없음#약점"]</text> }
+                            else { <span class="element"><ElementIcon Element="@Card.Info.Weakness" />@T[Labels.Find(Labels.Elements, Card.Info.Weakness)]</span> }
                         </dd>
-                        <dt>후퇴 에너지</dt><dd>@(Card.Info.RetreatCost ?? 0)</dd>
+                        <dt>@T["후퇴 에너지"]</dt><dd>@(Card.Info.RetreatCost ?? 0)</dd>
                     }
                 }
                 @if (PackNames.Length > 0)
                 {
-                    <dt>등장 팩</dt><dd>@PackNames</dd>
+                    <dt>@T["등장 팩"]</dt><dd>@PackNames</dd>
                 }
-                <dt>출시일</dt><dd>@(Card.Set.ReleaseDate == DateOnly.MaxValue ? "미정" : Card.Set.ReleaseDate.ToString("yyyy-MM-dd"))</dd>
+                <dt>@T["출시일"]</dt><dd>@(Card.Set.ReleaseDate == DateOnly.MaxValue ? T["미정"] : Card.Set.ReleaseDate.ToString("yyyy-MM-dd"))</dd>
             </dl>
             @if (!Card.HasDetails)
             {
-                <p class="note">새로 나온 카드라 HP, 타입 같은 상세 정보가 아직 등록되지 않았습니다.</p>
+                <p class="note">@T["새로 나온 카드라 HP, 타입 같은 상세 정보가 아직 등록되지 않았습니다."]</p>
             }
             @if (_keywords.Count > 0)
             {
                 <section class="card-keywords">
-                    <h3>키워드</h3>
+                    <h3>@T["키워드"]</h3>
                     <ul>@foreach (var keyword in _keywords) { <li @key="keyword.Id">@keyword.Name</li> }</ul>
                 </section>
             }
         </div>
         <div class="card-lists" @key="Card.Info.Id">
-            <CardThumbs Title="다른 일러스트 / 재수록" Cards="_others" OnSelect="Go" />
-            <CardThumbs Title="이름이 같은 카드" Cards="_sameName" OnSelect="Go" />
-            <CardThumbs Title="관련 카드" Cards="_related" ShowName="true" OnSelect="Go" />
-            @if (_others.Count + _sameName.Count + _related.Count == 0) { <p class="note">이름이 같거나 관련된 카드가 없습니다.</p> }
+            <CardThumbs Title="@T["다른 일러스트 / 재수록"]" Cards="_others" OnSelect="Go" />
+            <CardThumbs Title="@T["이름이 같은 카드"]" Cards="_sameName" OnSelect="Go" />
+            <CardThumbs Title="@T["관련 카드"]" Cards="_related" ShowName="true" OnSelect="Go" />
+            @if (_others.Count + _sameName.Count + _related.Count == 0) { <p class="note">@T["이름이 같거나 관련된 카드가 없습니다."]</p> }
         </div>
         <div class="card-actions">
             @Actions
-            <button type="button" class="btn" disabled="@(Previous is null)" @onclick="() => Go(Previous)">이전</button>
-            <button type="button" class="btn" disabled="@(Next is null)" @onclick="() => Go(Next)">다음</button>
-            <button type="button" class="btn primary" @onclick="Dismiss">닫기</button>
+            <button type="button" class="btn" disabled="@(Previous is null)" @onclick="() => Go(Previous)">@T["이전"]</button>
+            <button type="button" class="btn" disabled="@(Next is null)" @onclick="() => Go(Next)">@T["다음"]</button>
+            <button type="button" class="btn primary" @onclick="Dismiss">@T["닫기"]</button>
         </div>
     </div>
 </dialog>
@@ -134,9 +134,9 @@
         || (Card.Info.TrainerEffect is not null && _text?.TrainerEffect is null)
         || (Card.Info.Attacks ?? []).Where((a, i) => _text?.Attacks?.ElementAtOrDefault(i) is not { Name: not null } t || (a.Effect is not null && t.Effect is null)).Any();
 
-    private static string CostLabel(AttackDto attack) => attack.Cost.Length == 0
-        ? "필요 에너지 없음"
-        : "필요 에너지: " + string.Join(", ", attack.Cost.Select(c => Labels.Find(Labels.Elements, c)));
+    private string CostLabel(AttackDto attack) => attack.Cost.Length == 0
+        ? T["필요 에너지 없음"]
+        : T["필요 에너지: {0}", string.Join(", ", attack.Cost.Select(c => T[Labels.Find(Labels.Elements, c)]))];
 
 
     // 프로모의 팩은 배포 회차(Vol.)라서 보여 주지 않습니다.

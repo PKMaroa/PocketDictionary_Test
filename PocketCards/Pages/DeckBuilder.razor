@@ -1,43 +1,39 @@
-﻿@page "/deck"
+@page "/deck"
 @inject CardCatalog Catalog
-@inject CardImages Images
+@inject SiteLanguage Language
 @inject CardTexts Texts
 @inject IDeckStorage Storage
 @inject IJSRuntime JS
 @inject ILogger<DeckBuilder> Logger
 
-<PageTitle>덱 빌드 - 포켓 카드 사전</PageTitle>
-
-<SectionContent SectionName="@MainLayout.TopbarEnd">
-    @if (_loaded) { <LanguagePicker Changed="Search" /> }
-</SectionContent>
+<PageTitle>@T["덱 빌드"] - @T["포켓 카드 사전"]</PageTitle>
 
 @if (_loadFailed)
 {
     <div class="message" role="alert">
-        <p>카드 정보를 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 시도해 주세요.</p>
-        <button type="button" class="btn primary" @onclick="LoadAsync">다시 시도</button>
+        <p>@T["카드 정보를 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 시도해 주세요."]</p>
+        <button type="button" class="btn primary" @onclick="LoadAsync">@T["다시 시도"]</button>
     </div>
 }
 else if (!_loaded)
 {
-    <div class="message" role="status"><div class="loader" aria-hidden="true"></div><p>카드 정보를 불러오는 중입니다</p></div>
+    <div class="message" role="status"><div class="loader" aria-hidden="true"></div><p>@T["카드 정보를 불러오는 중입니다"]</p></div>
 }
 else
 {
     <div class="deck-layout">
         @* 왼쪽: 카드를 찾아 누르면 덱에 넣습니다. *@
-        <section class="deck-search" aria-label="덱에 넣을 카드 찾기">
+        <section class="deck-search" aria-label="@T["덱에 넣을 카드 찾기"]">
             @* 카드 검색과 같은 필터. 카드 목록을 가리지 않게 "필터" 단추로 펼칩니다. *@
             <CardFilterPanel Filter="_filter" Changed="Search" Reset="Reset" Collapsible="true" />
             <div class="summary deck-summary">
-                <p role="status"><strong>@_results.Count.ToString("N0")</strong>장 <span class="deck-hint">· 카드를 누르면 덱에 넣습니다.</span></p>
-                <FilterSelect Label="정렬" EmptyText="최신순" Options="CardFilter.SortOptions" Value="@_filter.Sort" ValueChanged="v => { _filter.Sort = v; Search(); }" />
+                <p role="status"><Rich Text="@T["**{0:N0}**장", _results.Count]" /> <span class="deck-hint">· @T["카드를 누르면 덱에 넣습니다."]</span></p>
+                <FilterSelect Label="@T["정렬"]" Options="T.Options(Labels.Sorts)" Value="@_filter.Sort" ValueChanged="v => { _filter.Sort = v; Search(); }" />
             </div>
 
             @if (_results.Count == 0)
             {
-                <p class="message">조건에 맞는 카드가 없습니다.</p>
+                <p class="message">@T["조건에 맞는 카드가 없습니다."]</p>
             }
             else
             {
@@ -48,19 +44,19 @@ else
                         var blocked = _deck.CanAdd(card) != DeckAddResult.Ok;
                         <li @key="card.Id">
                             <button type="button" class="tile @(blocked ? "blocked" : null)" @onclick="() => AddAsync(card)"
-                                    aria-label="@($"{Texts.Name(card)} ({card.Set.Name}) 덱에 넣기{(copies > 0 ? $", 덱에 {copies}장 있음" : "")}")">
+                                    aria-label="@($"{Texts.Name(card)} ({card.Set.Name}): {T["덱에 넣기"]}{(copies > 0 ? $", {T["덱에 {0}장 있음", copies]}" : "")}")">
                                 <CardImage Card="card" />
                                 @if (copies > 0) { <span class="deck-count" aria-hidden="true">@copies / @Deck.MaxCopies</span> }
                                 <span class="tile-meta"><span class="set-name">@Texts.Name(card)</span><span>@Labels.RaritySymbol(card.Rarity)</span></span>
                             </button>
-                            <button type="button" class="detail-button" aria-haspopup="dialog" aria-label="@Texts.Name(card) 상세 정보" @onclick="() => OpenDetail(card, _results)">상세</button>
+                            <button type="button" class="detail-button" aria-haspopup="dialog" aria-label="@Texts.Name(card): @T["상세 정보"]" @onclick="() => OpenDetail(card, _results)">@T["상세"]</button>
                         </li>
                     }
                 </ul>
                 @if (_visible < _results.Count)
                 {
                     <button type="button" class="btn more" @onclick="() => _visible += PageSize">
-                        더 보기 <small>@((_results.Count - _visible).ToString("N0"))장 남음</small>
+                        @T["더 보기"] <small>@T["{0:N0}장 남음", _results.Count - _visible]</small>
                     </button>
                 }
             }
@@ -69,20 +65,20 @@ else
         @* 오른쪽: 덱 20칸. 카드를 누르면 덱에서 뺍니다. *@
         <aside class="deck-panel" aria-labelledby="deck-title">
             <div class="deck-head">
-                <h2 id="deck-title">내 덱</h2>
+                <h2 id="deck-title">@T["내 덱"]</h2>
                 <p class="deck-total @(_deck.IsFull ? "full" : null)"><strong>@_deck.Count</strong> / @Deck.MaxCards</p>
-                <button type="button" class="help-button" aria-label="덱 빌드 사용 방법" title="사용 방법" aria-haspopup="dialog" @onclick="() => _helpOpen = true">?</button>
+                <button type="button" class="help-button" aria-label="@T["덱 빌드 사용 방법"]" title="@T["사용 방법"]" aria-haspopup="dialog" @onclick="() => _helpOpen = true">?</button>
             </div>
             <p class="deck-message @(_messageIsError ? "error" : null)" role="status">@_message</p>
-            <ol class="deck-slots" aria-label="덱에 든 카드">
+            <ol class="deck-slots" aria-label="@T["덱에 든 카드"]">
                 @foreach (var (card, index) in _deck.Sorted(Texts.Name).Select((c, i) => (c, i)))
                 {
                     <li @key="(card.Id, index)">
-                        <button type="button" class="deck-slot" title="눌러서 빼기" aria-label="@($"{Texts.Name(card)} ({card.Set.Name}) 덱에서 빼기")" @onclick="() => RemoveAsync(card)">
+                        <button type="button" class="deck-slot" title="@T["눌러서 빼기"]" aria-label="@($"{Texts.Name(card)} ({card.Set.Name}): {T["덱에서 빼기"]}")" @onclick="() => RemoveAsync(card)">
                             <CardImage Card="card" />
                             <span class="deck-remove" aria-hidden="true">−</span>
                         </button>
-                        <button type="button" class="detail-button" aria-haspopup="dialog" aria-label="@Texts.Name(card) 상세 정보" @onclick="() => OpenDetail(card, _deck.Sorted(Texts.Name).Distinct().ToList())">상세</button>
+                        <button type="button" class="detail-button" aria-haspopup="dialog" aria-label="@Texts.Name(card): @T["상세 정보"]" @onclick="() => OpenDetail(card, _deck.Sorted(Texts.Name).Distinct().ToList())">@T["상세"]</button>
                     </li>
                 }
                 @for (var i = _deck.Count; i < Deck.MaxCards; i++)
@@ -91,54 +87,54 @@ else
                 }
             </ol>
             <div class="deck-actions">
-                <button type="button" class="link" disabled="@(_deck.Count == 0)" @onclick="ClearAsync">모두 빼기</button>
+                <button type="button" class="link" disabled="@(_deck.Count == 0)" @onclick="ClearAsync">@T["모두 빼기"]</button>
             </div>
 
             @* 덱 에너지와 2차원 코드(QR). 게임 덱 조건을 모두 채워야 코드를 만들 수 있습니다. *@
             <section class="deck-code" aria-labelledby="deck-code-title">
-                <h3 id="deck-code-title">덱 에너지 <small>@(DeckCode.MaxEnergyTypes)종류까지</small></h3>
-                <div class="energy-chips" role="group" aria-label="덱 에너지">
+                <h3 id="deck-code-title">@T["덱 에너지"] <small>@T["{0}종류까지", DeckCode.MaxEnergyTypes]</small></h3>
+                <div class="energy-chips" role="group" aria-label="@T["덱 에너지"]">
                     @foreach (var (element, _) in DeckCode.EnergyCodes)
                     {
                         var on = _energies.Contains(element);
                         <button type="button" class="chip-toggle @(on ? "on" : null)" aria-pressed="@(on ? "true" : "false")"
                                 disabled="@(!on && _energies.Count >= DeckCode.MaxEnergyTypes)" @onclick="() => ToggleEnergyAsync(element)">
-                            <ElementIcon Element="@element" />@Labels.Find(Labels.Elements, element)
+                            <ElementIcon Element="@element" />@T[Labels.Find(Labels.Elements, element)]
                         </button>
                     }
                 </div>
 
-                <ul class="deck-checks" aria-label="덱 조건">
-                    <li class="@(_deck.Count == Deck.MaxCards ? "ok" : null)">카드 @(Deck.MaxCards)장 <small>(지금 @(_deck.Count)장)</small></li>
-                    <li class="@(_deck.HasBasicPokemon ? "ok" : null)">기본 포켓몬 1장 이상</li>
-                    <li class="@(_energies.Count > 0 ? "ok" : null)">덱 에너지 1~@(DeckCode.MaxEnergyTypes)종류</li>
+                <ul class="deck-checks" aria-label="@T["덱 조건"]">
+                    <li class="@(_deck.Count == Deck.MaxCards ? "ok" : null)">@T["카드 {0}장", Deck.MaxCards] <small>@T["(지금 {0}장)", _deck.Count]</small></li>
+                    <li class="@(_deck.HasBasicPokemon ? "ok" : null)">@T["기본 포켓몬 1장 이상"]</li>
+                    <li class="@(_energies.Count > 0 ? "ok" : null)">@T["덱 에너지 1~{0}종류", DeckCode.MaxEnergyTypes]</li>
                 </ul>
                 <div class="deck-outputs">
-                    <button type="button" class="btn" disabled="@(!IsDeckComplete)" aria-haspopup="dialog" @onclick="() => _listOpen = true">덱 일람</button>
-                    <button type="button" class="btn primary" disabled="@(!IsDeckComplete)" aria-haspopup="dialog" @onclick="OpenQrAsync">2차원 코드 만들기</button>
-                    <button type="button" class="btn primary" aria-haspopup="dialog" @onclick="() => _importOpen = true">2차원 코드로 불러오기</button>
+                    <button type="button" class="btn" disabled="@(!IsDeckComplete)" aria-haspopup="dialog" @onclick="() => _listOpen = true">@T["덱 일람"]</button>
+                    <button type="button" class="btn primary" disabled="@(!IsDeckComplete)" aria-haspopup="dialog" @onclick="OpenQrAsync">@T["2차원 코드 만들기"]</button>
+                    <button type="button" class="btn primary" aria-haspopup="dialog" @onclick="() => _importOpen = true">@T["2차원 코드로 불러오기"]</button>
                 </div>
             </section>
             <ul class="deck-rules">
-                <li>덱에는 카드를 @(Deck.MaxCards)장까지 넣을 수 있습니다.</li>
-                <li>이름이 같은 카드는 일러스트나 팩이 달라도 합쳐서 @(Deck.MaxCopies)장까지입니다.</li>
-                <li>피카츄와 피카츄 ex처럼 이름이 다르면 다른 카드입니다.</li>
-                <li>포켓몬을 넣으면 그 타입 에너지가 덱 에너지에 자동으로 더해집니다.</li>
-                <li>덱은 이 브라우저에 저장됩니다.</li>
+                <li>@T["덱에는 카드를 {0}장까지 넣을 수 있습니다.", Deck.MaxCards]</li>
+                <li>@T["이름이 같은 카드는 일러스트나 팩이 달라도 합쳐서 {0}장까지입니다.", Deck.MaxCopies]</li>
+                <li>@T["피카츄와 피카츄 ex처럼 이름이 다르면 다른 카드입니다."]</li>
+                <li>@T["포켓몬을 넣으면 그 타입 에너지가 덱 에너지에 자동으로 더해집니다."]</li>
+                <li>@T["덱은 이 브라우저에 저장됩니다."]</li>
             </ul>
         </aside>
     </div>
 
     <dialog @ref="_qrDialog" class="card-dialog qr-dialog" aria-labelledby="qr-title" @onclick="CloseQrAsync">
         <div class="qr-panel" @onclick:stopPropagation="true">
-            <h2 id="qr-title">덱 2차원 코드</h2>
+            <h2 id="qr-title">@T["덱 2차원 코드"]</h2>
             @if (_qrImage is not null)
             {
-                <img src="@_qrImage" alt="덱 2차원 코드" width="300" height="300" />
-                <p class="note">게임의 덱 화면에서 2차원 코드를 읽어 덱을 불러올 수 있습니다. 일러스트와 레어도는 코드에 담기지 않습니다.</p>
+                <img src="@_qrImage" alt="@T["덱 2차원 코드"]" width="300" height="300" />
+                <p class="note">@T["게임의 덱 화면에서 2차원 코드를 읽어 덱을 불러올 수 있습니다. 일러스트와 레어도는 코드에 담기지 않습니다."]</p>
                 <ImageActions Url="@_qrImage" FileName="deck-qr.png" />
             }
-            <button type="button" class="btn primary qr-close" @onclick="CloseQrAsync">닫기</button>
+            <button type="button" class="btn primary qr-close" @onclick="CloseQrAsync">@T["닫기"]</button>
         </div>
     </dialog>
 
@@ -150,10 +146,10 @@ else
     {
         <CardDialog Card="_detail" Previous="Neighbor(-1)" Next="Neighbor(1)" OnNavigate="card => _detail = card" OnClose="() => _detail = null">
             <Actions>
-                <div class="deck-edit" role="group" aria-label="덱에 넣고 빼기">
-                    <p role="status">이 이름의 카드 <b>@_deck.CopiesOf(_detail) / @Deck.MaxCopies</b> · 덱 <b>@_deck.Count / @Deck.MaxCards</b></p>
-                    <button type="button" class="btn" disabled="@(!_deck.Cards.Contains(_detail))" @onclick="() => RemoveAsync(_detail)">덱에서 빼기</button>
-                    <button type="button" class="btn" disabled="@(_deck.CanAdd(_detail) != DeckAddResult.Ok)" @onclick="() => AddAsync(_detail)">덱에 넣기</button>
+                <div class="deck-edit" role="group" aria-label="@T["덱에 넣고 빼기"]">
+                    <p role="status">@T["이 이름의 카드"] <b>@_deck.CopiesOf(_detail) / @Deck.MaxCopies</b> · @T["덱"] <b>@_deck.Count / @Deck.MaxCards</b></p>
+                    <button type="button" class="btn" disabled="@(!_deck.Cards.Contains(_detail))" @onclick="() => RemoveAsync(_detail)">@T["덱에서 빼기"]</button>
+                    <button type="button" class="btn" disabled="@(_deck.CanAdd(_detail) != DeckAddResult.Ok)" @onclick="() => AddAsync(_detail)">@T["덱에 넣기"]</button>
                 </div>
             </Actions>
         </CardDialog>
@@ -173,6 +169,7 @@ else
     private List<Card> _results = [];
     private int _visible = PageSize;
     private string _message = "";
+    private string? _language;
     private bool _messageIsError, _loaded, _loadFailed, _helpOpen, _listOpen, _importOpen;
 
     // 상세 창에 연 카드와, 이전/다음으로 넘길 목록(카드 목록 또는 덱).
@@ -186,7 +183,7 @@ else
         _loadFailed = false;
         try
         {
-            await Task.WhenAll(Catalog.LoadAsync(), LanguagePicker.InitializeAsync(Images, Texts));
+            await Language.LoadCardsAsync();
             await LoadDeckAsync();
             Search();
             _loaded = true;
@@ -241,8 +238,17 @@ else
         return index == _detailList.Count ? null : _detailList.ElementAtOrDefault(index + offset);
     }
 
+    // 언어를 바꾸면 카드 이름이 달라지므로 다시 찾습니다. 예전 언어로 적힌 알림은 지웁니다.
+    protected override void OnParametersSet()
+    {
+        if (!_loaded || _language == T.Language) return;
+        Show("");
+        Search();
+    }
+
     private void Search()
     {
+        _language = T.Language;
         var before = _results;
         _results = _filter.Apply(Catalog.Cards, Texts.Name, out _);
         if (!before.SequenceEqual(_results)) _visible = PageSize;
@@ -254,13 +260,13 @@ else
         switch (_deck.Add(card))
         {
             case DeckAddResult.Full:
-                Show($"덱이 가득 찼습니다. {Deck.MaxCards}장까지 넣을 수 있습니다.", error: true);
+                Show(T["덱이 가득 찼습니다. {0}장까지 넣을 수 있습니다.", Deck.MaxCards], error: true);
                 return;
             case DeckAddResult.TooManyCopies:
-                Show($"{name}: 이름이 같은 카드는 {Deck.MaxCopies}장까지 넣을 수 있습니다.", error: true);
+                Show($"{name}: {T["이름이 같은 카드는 {0}장까지 넣을 수 있습니다.", Deck.MaxCopies]}", error: true);
                 return;
         }
-        Show($"{name} 1장을 넣었습니다.{AddEnergiesOf(card)}");
+        Show(T["{0} 1장을 넣었습니다.", name] + AddEnergiesOf(card));
         await SaveAsync();
     }
 
@@ -277,13 +283,13 @@ else
             if (_energies.Count < DeckCode.MaxEnergyTypes)
             {
                 _energies.Add(element);
-                added.Add(Labels.Find(Labels.Elements, element));
+                added.Add(T[Labels.Find(Labels.Elements, element)]);
             }
-            else skipped.Add(Labels.Find(Labels.Elements, element));
+            else skipped.Add(T[Labels.Find(Labels.Elements, element)]);
         }
         var text = "";
-        if (added.Count > 0) text += $" 덱 에너지에 {string.Join(", ", added)} 에너지를 더했습니다.";
-        if (skipped.Count > 0) text += $" 덱 에너지가 이미 {DeckCode.MaxEnergyTypes}종류라 {string.Join(", ", skipped)} 에너지는 더하지 못했습니다.";
+        if (added.Count > 0) text += " " + T["덱 에너지에 {0} 에너지를 더했습니다.", string.Join(", ", added)];
+        if (skipped.Count > 0) text += " " + T["덱 에너지가 이미 {0}종류라 {1} 에너지는 더하지 못했습니다.", DeckCode.MaxEnergyTypes, string.Join(", ", skipped)];
         return text;
     }
 
@@ -296,15 +302,15 @@ else
     private async Task RemoveAsync(Card card)
     {
         if (!_deck.Remove(card)) return;
-        Show($"{Texts.Name(card)} 1장을 뺐습니다.");
+        Show(T["{0} 1장을 뺐습니다.", Texts.Name(card)]);
         await SaveAsync();
     }
 
     private async Task ClearAsync()
     {
-        if (!await JS.InvokeAsync<bool>("pocketCards.confirm", "덱의 카드를 모두 뺄까요?")) return;
+        if (!await JS.InvokeAsync<bool>("pocketCards.confirm", T["덱의 카드를 모두 뺄까요?"])) return;
         _deck.Clear();
-        Show("덱을 비웠습니다.");
+        Show(T["덱을 비웠습니다."]);
         await SaveAsync();
     }
 
@@ -315,7 +321,7 @@ else
         _energies.Clear();
         foreach (var card in imported.Cards) _deck.Add(card);
         _energies.UnionWith(imported.Energies);
-        Show($"2차원 코드에서 카드 {_deck.Count}장을 불러왔습니다.");
+        Show(T["2차원 코드에서 카드 {0}장을 불러왔습니다.", _deck.Count]);
         await SaveAsync();
     }
 

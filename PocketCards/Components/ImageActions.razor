@@ -3,7 +3,7 @@
 @* 만들어 낸 PNG를 클립보드에 복사하거나 파일로 저장하는 버튼. *@
 <div class="image-actions">
     <button type="button" class="btn" @onclick="CopyAsync">@CopyLabel</button>
-    <a class="btn" href="@Url" download="@FileName">이미지 저장</a>
+    <a class="btn" href="@Url" download="@FileName">@T["이미지 저장"]</a>
 </div>
 
 @code {
@@ -17,9 +17,9 @@
     /// <summary>null: 아직 누르지 않음, true: 복사함, false: 브라우저가 막음.</summary>
     private string CopyLabel => _copied switch
     {
-        true => "복사했습니다",
-        false => "복사하지 못했습니다",
-        null => "이미지 복사",
+        true => T["복사했습니다"],
+        false => T["복사하지 못했습니다"],
+        null => T["이미지 복사"],
     };
 
     protected override void OnParametersSet()

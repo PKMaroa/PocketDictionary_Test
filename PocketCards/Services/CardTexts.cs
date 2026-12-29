@@ -9,12 +9,14 @@ public sealed class CardTexts(HttpClient http)
     private readonly Dictionary<string, Dictionary<string, CardTextDto>> _texts = [];
     private Dictionary<string, CardTextDto> _current = [];
 
-    public async Task ChangeLanguageAsync(string language)
+    public async Task LoadAsync(string language)
     {
-        if (!_texts.TryGetValue(language, out var texts))
-            texts = _texts[language] = (await http.GetFromJsonAsync($"data/texts/{language}.json", SiteJsonContext.Default.DictionaryStringCardTextDto))!;
-        _current = texts;
+        if (!_texts.ContainsKey(language))
+            _texts[language] = (await http.GetFromJsonAsync($"data/texts/{language}.json", SiteJsonContext.Default.DictionaryStringCardTextDto))!;
     }
+
+    /// <summary><see cref="LoadAsync"/>로 받아 둔 언어로 바꿉니다.</summary>
+    public void Use(string language) => _current = _texts[language];
 
     public CardTextDto? Find(Card card) => _current.GetValueOrDefault(card.Info.Id);
 

@@ -1,16 +1,16 @@
 @inject IJSRuntime JS
 
 @* 효과 키워드로 거르는 조건. 창에서 고른 내용은 창을 닫을 때 한 번에 적용합니다. *@
-<div class="field keyword-field" role="group" aria-label="키워드">
-    <span>키워드</span>
-    <button type="button" class="link" disabled="@(Selected.Count == 0)" @onclick="() => Change([])">선택 해제</button>
-    <button type="button" class="btn" aria-haspopup="dialog" @onclick="Open">@(Selected.Count == 0 ? "키워드 선택" : "키워드 추가 / 빼기")</button>
+<div class="field keyword-field" role="group" aria-label="@T["키워드"]">
+    <span>@T["키워드"]</span>
+    <button type="button" class="link" disabled="@(Selected.Count == 0)" @onclick="() => Change([])">@T["선택 해제"]</button>
+    <button type="button" class="btn" aria-haspopup="dialog" @onclick="Open">@(Selected.Count == 0 ? T["키워드 선택"] : T["키워드 추가 / 빼기"])</button>
     @if (Selected.Count > 0)
     {
-        <ul class="keyword-picked" aria-label="적용한 키워드">
+        <ul class="keyword-picked" aria-label="@T["적용한 키워드"]">
             @foreach (var (id, name) in Options.Where(o => Selected.Contains(o.Code)))
             {
-                <li @key="id">@name<button type="button" class="remove" aria-label="@name 빼기" @onclick="() => Change(Selected.Where(s => s != id))">×</button></li>
+                <li @key="id">@name<button type="button" class="remove" aria-label="@T["{0} 빼기", name]" @onclick="() => Change(Selected.Where(s => s != id))">×</button></li>
             }
         </ul>
     }
@@ -20,9 +20,9 @@
         {
             <div class="keyword-panel" @onclick:stopPropagation="true">
                 <header>
-                    <h2 id="keyword-title" tabindex="-1" autofocus>키워드 필터</h2>
-                    <p>고른 키워드 중 하나라도 있는 카드를 모두 찾습니다.</p>
-                    <input type="search" placeholder="키워드 검색" aria-label="키워드 검색" autocomplete="off" data-focus @bind="_query" @bind:event="oninput" />
+                    <h2 id="keyword-title" tabindex="-1" autofocus>@T["키워드 필터"]</h2>
+                    <p>@T["고른 키워드 중 하나라도 있는 카드를 모두 찾습니다."]</p>
+                    <input type="search" placeholder="@T["키워드 검색"]" aria-label="@T["키워드 검색"]" autocomplete="off" data-focus @bind="_query" @bind:event="oninput" />
                 </header>
 
                 <div class="keyword-options">
@@ -36,24 +36,24 @@
                             }
                         </fieldset>
                     }
-                    @if (!Found().Any()) { <p class="note">검색 결과가 없습니다.</p> }
+                    @if (!Found().Any()) { <p class="note">@T["검색 결과가 없습니다."]</p> }
                 </div>
 
                 @* 고를 때 목록이 밀리지 않도록 고른 키워드는 아래쪽에 모읍니다. *@
                 <div class="keyword-foot">
-                    <h3>선택한 키워드 <b>@_draft.Count</b></h3>
+                    <h3>@T["선택한 키워드"] <b>@_draft.Count</b></h3>
                     @if (_draft.Count > 0)
                     {
-                        <ul class="keyword-picked" aria-label="선택한 키워드">
+                        <ul class="keyword-picked" aria-label="@T["선택한 키워드"]">
                             @foreach (var (id, name) in Options.Where(o => _draft.Contains(o.Code)))
                             {
-                                <li @key="id">@name<button type="button" class="remove" aria-label="@name 빼기" @onclick="() => _draft.Remove(id)">×</button></li>
+                                <li @key="id">@name<button type="button" class="remove" aria-label="@T["{0} 빼기", name]" @onclick="() => _draft.Remove(id)">×</button></li>
                             }
                         </ul>
                     }
                     <div class="keyword-actions">
-                        <button type="button" class="btn" disabled="@(_draft.Count == 0)" @onclick="() => _draft.Clear()">모두 해제</button>
-                        <button type="button" class="btn primary" @onclick="Close">적용하고 닫기</button>
+                        <button type="button" class="btn" disabled="@(_draft.Count == 0)" @onclick="() => _draft.Clear()">@T["모두 해제"]</button>
+                        <button type="button" class="btn primary" @onclick="Close">@T["적용하고 닫기"]</button>
                     </div>
                 </div>
             </div>

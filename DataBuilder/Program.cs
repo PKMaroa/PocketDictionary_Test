@@ -29,7 +29,7 @@ try
     var sets = JsonSerializer.Deserialize<Dictionary<string, List<SetDto>>>(await setsTask, Json.Read)!;
     var details = ReadDetails(await detailsTask);
 
-    var (cards, prints) = Merge(names, details);
+    var (cards, prints) = Merge(names, details, sets);
     var map = File.Exists(imageMapPath) ? DriveImages.ReadMap(imageMapPath) : null;
     var images = new Dictionary<string, Dictionary<string, string>>();
     if (map is not null)
@@ -57,6 +57,7 @@ try
     Write("keywords.json", keywords.Keywords.Concat(mentions.Keywords));
     foreach (var (language, cardTexts) in texts) Write($"texts/{language}.json", cardTexts);
 
+    Console.WriteLine($"하이클래스팩 재수록(같은 일러스트): {string.Join(", ", prints.Where(p => p.Reprint == true).GroupBy(p => p.Set).Select(g => $"{g.Key} {g.Count()}장"))}");
     Console.WriteLine($"카드 {cards.Count}종, 수록 {prints.Count}장, 세트 {sets.Values.Sum(s => s.Count)}개");
     Report("상세 정보가 없는 카드", cards.Where(c => c.Type is null).Select(c => $"{c.Id} {c.Name}"));
     Console.WriteLine($"효과가 이름으로 지목하는 카드와 기술: {mentions.Keywords.Count}개");
@@ -103,7 +104,7 @@ static List<DetailSource> ReadDetails(byte[] archive)
     return result;
 }
 
-static (List<CardDto>, List<PrintDto>) Merge(List<NameSource> names, List<DetailSource> details)
+static (List<CardDto>, List<PrintDto>) Merge(List<NameSource> names, List<DetailSource> details, Dictionary<string, List<SetDto>> sets)
 {
     var detailByPrint = new Dictionary<(string, int), DetailSource>();
     foreach (var detail in details)
@@ -117,15 +118,16 @@ static (List<CardDto>, List<PrintDto>) Merge(List<NameSource> names, List<Detail
             korean.TryAdd(detail.Name, name.Name);
 
     var cards = new Dictionary<string, CardDto>();
-    var prints = new List<PrintDto>();
+    var prints = new List<(PrintDto Print, string Illustration)>();
     foreach (var name in names)
     {
-        var match = Regex.Match(name.Image ?? "", @"^c?(PK|TR)_\d{2}_(\d{6})_\d{2}");
+        var match = Regex.Match(name.Image ?? "", @"^c?(PK|TR)_(\d{2})_(\d{6})_\d{2}");
         if (!match.Success)
             throw new InvalidDataException($"{name.Set}-{name.Number}의 이미지 이름에서 카드 ID를 찾을 수 없습니다: {name.Image}");
 
-        var id = $"{match.Groups[1].Value}_{match.Groups[2].Value}";
-        prints.Add(new PrintDto(name.Set, name.Number, id, name.Rarity, name.Packs));
+        var id = $"{match.Groups[1].Value}_{match.Groups[3].Value}";
+        // 가운데 숫자가 10이면 카드의 기본 일러스트입니다. 끝 번호만 다른 것은 테두리나 반짝임만 다른 같은 그림입니다.
+        prints.Add((new PrintDto(name.Set, name.Number, id, name.Rarity, name.Packs), match.Groups[2].Value == "10" ? id : name.Image!));
 
         // 같은 카드의 일부 수록분에만 상세 정보가 있을 수 있으므로 비어 있으면 채웁니다.
         if (cards.TryGetValue(id, out var known) && known.Type is not null) continue;
@@ -133,7 +135,18 @@ static (List<CardDto>, List<PrintDto>) Merge(List<NameSource> names, List<Detail
             ? ToCard(id, name.Name, d, korean)
             : new CardDto(id, name.Name);
     }
-    return (cards.Values.ToList(), prints);
+    return (cards.Values.ToList(), MarkReprints(prints, sets));
+}
+
+// 하이클래스팩에 다시 실린 카드 중, 더 먼저 나온 세트에 같은 일러스트가 있는 카드를 표시합니다.
+// 하이클래스팩에서 처음 나온 일러스트(아트 레어, 색이 다른 포켓몬 등)는 표시하지 않습니다.
+static List<PrintDto> MarkReprints(List<(PrintDto Print, string Illustration)> prints, Dictionary<string, List<SetDto>> sets)
+{
+    var released = sets.Values.SelectMany(s => s).ToDictionary(s => s.Code, s => DateOnly.Parse(s.ReleaseDate));
+    var highClass = sets.Values.SelectMany(s => s).Where(s => s.Name.GetValueOrDefault("en", "").StartsWith("Deluxe Pack", StringComparison.Ordinal)).Select(s => s.Code).ToHashSet();
+    DateOnly Date(PrintDto print) => released.GetValueOrDefault(print.Set, DateOnly.MaxValue);
+    var first = prints.GroupBy(p => p.Illustration).ToDictionary(g => g.Key, g => g.Min(p => Date(p.Print)));
+    return prints.Select(p => highClass.Contains(p.Print.Set) && first[p.Illustration] < Date(p.Print) ? p.Print with { Reprint = true } : p.Print).ToList();
 }
 
 // 두 저장소의 표기 차이: 프로모 코드(P-A = PROMO-A), SP1의 뮤 3장(28, 29, 30 = -3, -2, -1)

@@ -4,7 +4,7 @@
 {
     if (part.Length == 1 && Elements.TryGetValue(part[0], out var element))
     {
-        <ElementIcon Element="@element" /><span class="sr-only">@Labels.Find(Labels.Elements, element)</span>
+        <ElementIcon Element="@element" /><span class="sr-only">@T[Labels.Find(Labels.Elements, element)]</span>
     }
     else
     {

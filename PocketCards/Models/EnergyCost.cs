@@ -6,11 +6,11 @@ namespace PocketCards.Models;
 /// </summary>
 public static class EnergyCost
 {
-    /// <summary>기술 에너지(개수) 필터의 선택지. 마지막 값은 그 개수 이상을 모두 뜻합니다.</summary>
-    public static readonly IReadOnlyList<(string Code, string Name)> Totals = [("0", "0개"), ("1", "1개"), ("2", "2개"), ("3", "3개"), ("4", "4개"), ("5", "5개 이상")];
+    /// <summary>기술 에너지(개수) 필터에서 가장 큰 값. 그 개수 이상을 모두 뜻합니다.</summary>
+    public const int MaxTotal = 5;
 
-    /// <summary>기술에 필요한 에너지를 종류와 상관없이 모두 더한 개수의 <see cref="Totals"/> 코드.</summary>
-    public static string Total(AttackDto attack) => Math.Min(attack.Cost.Length, Totals.Count - 1).ToString();
+    /// <summary>기술에 필요한 에너지를 종류와 상관없이 모두 더한 개수("0"부터 "5"까지). 5는 5개 이상입니다.</summary>
+    public static string Total(AttackDto attack) => Math.Min(attack.Cost.Length, MaxTotal).ToString();
 
     public const int MaxCount = 5;
 

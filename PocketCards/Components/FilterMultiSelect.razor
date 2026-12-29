@@ -11,7 +11,7 @@
         @if (Shown.Count > 0)
         {
             <div class="combo-picked">
-                <p class="combo-group">선택한 항목</p>
+                <p class="combo-group">@T["선택한 항목"]</p>
                 @foreach (var option in Shown) { @Choice(option) }
             </div>
         }
@@ -27,13 +27,13 @@
                 <div @key="value" class="tree-row" style="--level: @Ancestors(value).Count()">
                     @if (ChildrenOf(value).Any())
                     {
-                        <button type="button" aria-expanded="@(expanded ? "true" : "false")" aria-label="@name @(expanded ? "접기" : "펼치기")" @onclick="() => Expand(value)">@(expanded ? "−" : "+")</button>
+                        <button type="button" aria-expanded="@(expanded ? "true" : "false")" aria-label="@name @(expanded ? T["접기"] : T["펼치기"])" @onclick="() => Expand(value)">@(expanded ? "−" : "+")</button>
                     }
                     @Choice((value, name))
                 </div>
             }
         }
-        <button type="button" class="link" disabled="@(Selected.Count == 0)" @onclick="() => Change([])">선택 해제</button>
+        <button type="button" class="link" disabled="@(Selected.Count == 0)" @onclick="() => Change([])">@T["선택 해제"]</button>
     </div>
 </div>
 
@@ -55,7 +55,7 @@
             <input type="checkbox" value="@option.Value" checked="@Selected.Contains(option.Value)" @onchange="() => Toggle(option.Value)" />
             @if (ShowElementIcon) { <ElementIcon Element="@option.Value" /> }
             @option.Name
-            @if (IsPartial(option.Value)) { <span class="sr-only">(일부 선택)</span> }
+            @if (IsPartial(option.Value)) { <span class="sr-only">@T["(일부 선택)"]</span> }
         </label>;
 
     private void Expand(string value)
@@ -80,7 +80,7 @@
     // 상위 값을 골랐으면 하위 값은 당연히 포함되므로 버튼에는 상위 값만 적습니다.
     private List<(string Code, string Name)> Shown => Options.Where(o => Selected.Contains(o.Code) && !(ParentOf(o.Code) is { } parent && Selected.Contains(parent))).ToList();
 
-    private string Summary => Selected.Count == 0 ? "전체" : string.Join(", ", Shown.Select(o => o.Name));
+    private string Summary => Selected.Count == 0 ? T["전체"] : string.Join(", ", Shown.Select(o => o.Name));
 
     private Task Toggle(string value)
     {

@@ -1,31 +1,30 @@
 @inherits LayoutComponentBase
 
-@* 모든 페이지가 같이 쓰는 상단 바. 오른쪽 끝(언어 선택 등)은 페이지마다 SectionContent로 채웁니다. *@
+@* 모든 페이지가 같이 쓰는 상단 바와 바닥글. *@
 <header class="topbar">
-    <h1><a href="">포켓 카드 사전</a></h1>
-    <nav class="main-nav" aria-label="주 메뉴">
-        <NavLink href="" Match="NavLinkMatch.All">카드 검색</NavLink>
-        <NavLink href="deck">덱 빌드</NavLink>
-        <NavLink href="updates">업데이트 내역</NavLink>
+    <h1><a href="">@T["포켓 카드 사전"]</a></h1>
+    <nav class="main-nav" aria-label="@T["주 메뉴"]">
+        <NavLink href="" Match="NavLinkMatch.All">@T["카드 검색"]</NavLink>
+        <NavLink href="deck">@T["덱 빌드"]</NavLink>
+        <NavLink href="updates">@T["업데이트 내역"]</NavLink>
     </nav>
-    <SectionOutlet SectionName="@TopbarEnd" />
+    <LanguagePicker />
 </header>
 
 <main>@Body</main>
 
 <footer>
-    <p>비공식 팬 사이트이며 Nintendo, Creatures, GAME FREAK, The Pokémon Company, DeNA와 관련이 없습니다. 카드 이미지와 이름의 권리는 각 권리자에게 있습니다.</p>
+    <p>@T["비공식 팬 사이트이며 Nintendo, Creatures, GAME FREAK, The Pokémon Company, DeNA와 관련이 없습니다. 카드 이미지와 이름의 권리는 각 권리자에게 있습니다."]</p>
     <p>
-        카드 데이터: <a href="https://github.com/flibustier/pokemon-tcg-pocket-database">pokemon-tcg-pocket-database</a> (MIT) ·
+        @T["카드 데이터"]: <a href="https://github.com/flibustier/pokemon-tcg-pocket-database">pokemon-tcg-pocket-database</a> (MIT) ·
         <a href="https://github.com/Vociferix/ptcgp-data">ptcgp-data</a> (MIT) ·
         <a href="https://github.com/tcgdex/cards-database">TCGdex</a> (MIT)
     </p>
-    <p>버전 @Version</p>
+    <p>@T["버전"] @Version</p>
 </footer>
 
 @code {
-    /// <summary>상단 바 오른쪽 끝 자리의 이름. 페이지에서 &lt;SectionContent SectionName="@@MainLayout.TopbarEnd"&gt;로 채웁니다.</summary>
-    public const string TopbarEnd = "topbar-end";
+    [CascadingParameter] public required UiText T { get; set; }
 
     // PocketCards.csproj의 <Version> 값입니다.
     private static readonly string? Version = typeof(MainLayout).Assembly.GetName().Version?.ToString();
