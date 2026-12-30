@@ -153,7 +153,7 @@ else
 
     @if (_qrOpen)
     {
-        <DeckImageDialog Title="@T["덱 2차원 코드"]" Alt="@($"{T["덱 2차원 코드"]} {_deck.Title}".Trim())" FileName="deck-qr.png" Class="qr-dialog" Create="CreateQrAsync"
+        <DeckImageDialog Title="@T["덱 2차원 코드"]" Alt="@($"{T["덱 2차원 코드"]} {_deck.Title}".Trim())" FileName="deck-qr.png" Class="@(HasCover ? "qr-dialog with-cover" : "qr-dialog")" Create="CreateQrAsync"
                          Note="@T["게임의 덱 화면에서 2차원 코드를 읽어 덱을 불러올 수 있습니다. 일러스트와 레어도는 코드에 담기지 않습니다."]" OnClose="() => _qrOpen = false" />
     }
 
@@ -251,31 +251,23 @@ else
         await SaveAsync();
     }
 
-    // 심플 템플릿은 제목도 대표 카드도 없으면 코드만 있는 그림입니다. 다른 템플릿은 그림이 커서 코드도 크게 만듭니다.
-    private ValueTask<DeckImageDialog.DeckImage> CreateQrAsync(string template)
+    // 제목도 대표 카드도 없으면 코드만 있는 그림입니다.
+    private ValueTask<DeckImageDialog.DeckImage> CreateQrAsync()
     {
-        var simple = template == DeckImageDialog.Simple;
-        var cards = _deck.Sorted(Texts.Name).ToList();
-        var qr = QrImages.DeckCodePng(DeckCode.Encode(cards.Select(c => c.Info), _energies), simple ? 8 : 12);
-        if (simple && !HasCover) return ValueTask.FromResult(new DeckImageDialog.DeckImage(qr, 0));
-        var energies = SortedEnergies;
-        return JS.InvokeAsync<DeckImageDialog.DeckImage>("pocketCards.deckImage", "code", template, qr, _deck.Covers.Select(Texts.Name).ToArray(), SourcesOf(_deck.Covers),
-            SourcesOf([Hero(cards)])[0], energies, energies.Select(ElementIcon.ShapeOf).ToArray(), _deck.Title.Trim(), T["포켓 카드 사전"]);
+        var qr = QrImages.DeckCodePng(DeckCode.Encode(_deck.Sorted(Texts.Name).Select(c => c.Info), _energies));
+        return HasCover
+            ? JS.InvokeAsync<DeckImageDialog.DeckImage>("pocketCards.qrImage", qr, _deck.Covers.Select(Texts.Name).ToArray(), SourcesOf(_deck.Covers), _deck.Title.Trim(), T["포켓 카드 사전"])
+            : ValueTask.FromResult(new DeckImageDialog.DeckImage(qr, 0));
     }
 
-    private ValueTask<DeckImageDialog.DeckImage> CreateListAsync(string template)
+    private ValueTask<DeckImageDialog.DeckImage> CreateListAsync()
     {
         var cards = _deck.Sorted(Texts.Name).ToList();
-        var energies = SortedEnergies;
+        var energies = DeckCode.EnergyCodes.Select(e => e.Element).Where(_energies.Contains).ToArray();
         var title = _deck.Title.Trim();
-        return JS.InvokeAsync<DeckImageDialog.DeckImage>("pocketCards.deckImage", "list", template, cards.Select(Texts.Name).ToArray(), SourcesOf(cards), _deck.Covers.Select(c => cards.IndexOf(c)).ToArray(),
-            cards.IndexOf(Hero(cards)), energies, energies.Select(ElementIcon.ShapeOf).ToArray(), title.Length > 0 ? title : T["덱 일람"], T["포켓 카드 사전"]);
+        return JS.InvokeAsync<DeckImageDialog.DeckImage>("pocketCards.deckImage", cards.Select(Texts.Name).ToArray(), SourcesOf(cards), _deck.Covers.Select(c => cards.IndexOf(c)).ToArray(),
+            energies, energies.Select(ElementIcon.ShapeOf).ToArray(), title.Length > 0 ? title : T["덱 일람"], T["포켓 카드 사전"]);
     }
-
-    private string[] SortedEnergies => DeckCode.EnergyCodes.Select(e => e.Element).Where(_energies.Contains).ToArray();
-
-    // 그림의 배경에 쓸 카드. 대표 카드가 없으면 포켓몬 ex, 그다음은 맨 앞 카드입니다.
-    private Card Hero(IReadOnlyList<Card> cards) => _deck.Covers.FirstOrDefault() ?? cards.FirstOrDefault(c => c.IsEx) ?? cards[0];
 
     private string[][] SourcesOf(IEnumerable<Card> cards) => cards.Select(c => Images.Urls(c, large: false).ToArray()).ToArray();
 
