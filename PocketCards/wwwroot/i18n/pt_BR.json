@@ -611,5 +611,7 @@
   "카드 이름의 글자 수가 적은 숫자와 같은 카드만 나옵니다. 띄어쓰기와 이름 뒤에 붙는 ex, GX, V, VMAX 같은 영문 표기는 세지 않고, 0이면 거르지 않습니다.": "Mostra apenas as cartas cujo nome tem exatamente o número de letras digitado. Espaços e sufixos após o nome como ex, GX, V e VMAX não são contados; 0 significa sem filtro.",
   "TCG의 \"이름 글자 수\" 필터에서 ex뿐 아니라 이름 뒤에 붙는 EX, GX, V, VMAX, VSTAR, V-UNION, BREAK, LV.X 같은 영문 표기도 세지 않습니다.": "O filtro \"Tamanho do nome\" do TCG não conta mais os sufixos após o nome: não só ex, mas também EX, GX, V, VMAX, VSTAR, V-UNION, BREAK e LV.X.",
   "M진화 포켓몬 EX(M리자몽 EX 등)도 상세 창을 열면 메가진화 연출이 나옵니다.": "Ao abrir os detalhes de um Pokémon-EX Megaevoluído (como M Charizard-EX) também é exibido o efeito de Megaevolução.",
-  "메가진화하는 태그 팀 GX(메가깜까미&마기라스 GX 등)는 메가진화 연출에 이어 Z파워 연출이 나옵니다.": "As cartas TAG TEAM-GX que megaevoluem (como Mega Sableye e Tyranitar-GX) exibem o efeito de Megaevolução seguido do efeito de Poder Z."
+  "메가진화하는 태그 팀 GX(메가깜까미&마기라스 GX 등)는 메가진화 연출에 이어 Z파워 연출이 나옵니다.": "As cartas TAG TEAM-GX que megaevoluem (como Mega Sableye e Tyranitar-GX) exibem o efeito de Megaevolução seguido do efeito de Poder Z.",
+  "카드가 많은 TCG에서도 검색 결과가 더 빨리 나오도록 개선했습니다.": "Os resultados da busca agora aparecem mais rápido no TCG, que tem muito mais cartas.",
+  "메가자리 ex가 메가진화 포켓몬으로 잘못 분류되던 문제를 고쳤습니다.": "Corrigido o problema em que Yanmega ex era classificado por engano como Pokémon Megaevoluído."
 }
