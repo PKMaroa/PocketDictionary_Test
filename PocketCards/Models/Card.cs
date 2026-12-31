@@ -52,8 +52,14 @@ public sealed class Card
     public bool HasDetails => Info.Type is not null;
     public bool IsEx => Name.EndsWith(" ex", StringComparison.Ordinal);
 
-    /// <summary>메가진화 포켓몬 ex인지. 이름이 "메가"로 시작하는 메가니움은 메가진화가 아닙니다.</summary>
-    public bool IsMega => IsEx && Name.StartsWith("메가", StringComparison.Ordinal) && !Name.StartsWith("메가니움", StringComparison.Ordinal);
+    /// <summary>
+    /// 메가진화 포켓몬인지. 메가진화 포켓몬 ex("메가리자몽X ex")와 TCG의 M진화 포켓몬 EX("M리자몽 EX")입니다.
+    /// 이름이 "메가"로 시작하는 메가니움, 메가자리는 메가진화가 아닙니다("메가메가니움 ex"는 메가진화입니다).
+    /// </summary>
+    public bool IsMega =>
+        (IsEx && Name.StartsWith("메가", StringComparison.Ordinal)
+            && !Name.StartsWith("메가니움", StringComparison.Ordinal) && !Name.StartsWith("메가자리", StringComparison.Ordinal))
+        || (Name.StartsWith('M') && Name.EndsWith(" EX", StringComparison.Ordinal));
 
     /// <summary>포켓몬 VMAX(다이맥스)인지. TCG 카드에만 있습니다.</summary>
     public bool IsVmax => Name.EndsWith(" VMAX", StringComparison.Ordinal);

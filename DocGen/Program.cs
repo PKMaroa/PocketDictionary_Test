@@ -418,7 +418,7 @@ static string FindRoot()
     {
         foreach (var (c, n) in new[] { ("grass", "풀"), ("fire", "불꽃"), ("water", "물"), ("lightning", "번개"), ("psychic", "초"), ("fighting", "격투"), ("darkness", "악"), ("metal", "강철"), ("dragon", "드래곤"), ("colorless", "무색") })
             yield return ["타입(element)", c, n, c is "dragon" or "colorless" ? "덱 에너지로 고를 수 없음" : ""];
-        foreach (var (c, n, e) in new[] { ("pokemon", "포켓몬(일반)", "데이터의 type 값. 화면 '종류' 필터에서는 ex를 따로 나눔"), ("ex", "포켓몬 ex", "데이터에는 없음. 이름이 ' ex'로 끝나면 ex로 분류(Card.Kind)"), ("mega", "메가진화 포켓몬 ex", "데이터에는 없음. ex 중 이름이 '메가'로 시작하면(메가니움 제외) 따로 분류(Card.IsMega)"), ("supporter", "서포트", ""), ("item", "아이템", ""), ("tool", "포켓몬의 도구", ""), ("stadium", "스타디움", ""), ("fossil", "화석", "효과가 'Play this card as if it were…'인 아이템") })
+        foreach (var (c, n, e) in new[] { ("pokemon", "포켓몬(일반)", "데이터의 type 값. 화면 '종류' 필터에서는 ex를 따로 나눔"), ("ex", "포켓몬 ex", "데이터에는 없음. 이름이 ' ex'로 끝나면 ex로 분류(Card.Kind)"), ("mega", "메가진화 포켓몬 ex", "데이터에는 없음. ex 중 이름이 '메가'로 시작하면(메가니움, 메가자리 제외) 따로 분류(Card.IsMega). TCG의 M진화 포켓몬 EX('M리자몽 EX')도 메가진화 연출 대상"), ("supporter", "서포트", ""), ("item", "아이템", ""), ("tool", "포켓몬의 도구", ""), ("stadium", "스타디움", ""), ("fossil", "화석", "효과가 'Play this card as if it were…'인 아이템") })
             yield return ["종류(type)", c, n, $"{(c is "pokemon" or "ex" or "mega" ? "묶음: 포켓몬(pokemons)" : "묶음: 트레이너스(trainers)")}{(e == "" ? "" : ". ")}{e}"];
         foreach (var (c, n) in new[] { ("basic", "기본"), ("1", "1진화"), ("2", "2진화") })
             yield return ["진화 단계(stage)", c, n, ""];
