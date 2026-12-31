@@ -58,8 +58,14 @@ public sealed class Card
     /// <summary>포켓몬 VMAX(다이맥스)인지. TCG 카드에만 있습니다.</summary>
     public bool IsVmax => Name.EndsWith(" VMAX", StringComparison.Ordinal);
 
-    /// <summary>종류 코드(CardGame.Types). 포켓몬 ex는 일반 포켓몬과 나눕니다. TCG는 데이터에 적힌 값을 씁니다.</summary>
-    public string? Kind => Info.Kind ?? (IsEx ? "ex" : Info.Type);
+    /// <summary>테라스탈 포켓몬인지. TCG 데이터에는 테라스탈 규칙이 에너지가 없는 "테라스탈" 기술로 들어 있습니다.</summary>
+    public bool IsTera => Info.Attacks is { } attacks && attacks.Any(a => a.Name == "테라스탈" && a.Cost.Length == 0);
+
+    /// <summary>테라파고스는 모든 타입의 힘을 지닌 스텔라 테라스탈입니다.</summary>
+    public bool IsStellar => IsTera && Name.StartsWith("테라파고스", StringComparison.Ordinal);
+
+    /// <summary>종류 코드(CardGame.Types). 포켓몬 ex는 일반 포켓몬과, 메가진화 포켓몬 ex는 포켓몬 ex와 나눕니다. TCG는 데이터에 적힌 값을 씁니다.</summary>
+    public string? Kind => Info.Kind ?? (IsMega ? "mega" : IsEx ? "ex" : Info.Type);
 
     /// <summary>기술 데미지 중 가장 작은 값과 가장 큰 값. 기술이 없으면 null입니다.</summary>
     public (int Min, int Max)? DamageRange => _damageRange ??= Info.Attacks is { Length: > 0 } attacks

@@ -20,7 +20,7 @@ public static class Labels
     public static readonly (string Code, string Name, string? Parent)[] TypeTree =
     [
         ("pokemons", "포켓몬", null),
-        ("pokemon", "포켓몬(일반)", "pokemons"), ("ex", "포켓몬 ex", "pokemons"),
+        ("pokemon", "포켓몬(일반)", "pokemons"), ("ex", "포켓몬 ex", "pokemons"), ("mega", "메가진화 포켓몬 ex", "pokemons"),
         ("trainers", "트레이너스", null),
         ("supporter", "서포트", "trainers"), ("item", "아이템", "trainers"),
         ("tool", "포켓몬의 도구", "trainers"), ("stadium", "스타디움", "trainers"), ("fossil", "화석", "trainers"),

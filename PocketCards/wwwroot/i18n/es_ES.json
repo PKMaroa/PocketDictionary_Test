@@ -172,8 +172,6 @@
   "첫 파트너 세트의 뮤 3장은 레어도가 없어 **특별 카드**로 따로 둡니다.": "Las 3 cartas de Mew de Primeros Compañeros no tienen rareza, así que están aparte como **Cartas especiales**.",
   "하이클래스팩에는 예전 세트의 카드가 같은 일러스트로 다시 실려 있습니다. 체크하면 그 카드들을 빼고 보여 줍니다.": "Los sobres Deluxe incluyen cartas de expansiones anteriores con la misma ilustración. Marca esta casilla para ocultarlas.",
   "하이클래스팩에서 처음 나온 특별 일러스트와 색이 다른 포켓몬은 빠지지 않습니다.": "No se ocultan las ilustraciones especiales ni los Pokémon variocolor que aparecieron por primera vez en un sobre Deluxe.",
-  "**포켓몬**(일반, ex)과 **트레이너스**(서포트, 아이템, 포켓몬의 도구, 스타디움, 화석)로 묶여 있고, 팩처럼 **+**를 누르면 하나씩 고를 수 있습니다.": "Se agrupa en **Pokémon** (sin ex, ex) y **Entrenador** (Partidario, Objeto, Herramienta Pokémon, Estadio, Fósil). Como en los sobres, pulsa **+** para elegir uno a uno.",
-  "[[포켓몬(일반)]]에는 ex가 들어 있지 않습니다. ex까지 모두 보려면 [[포켓몬]]을 체크하세요.": "[[Pokémon (sin ex)]] no incluye los ex. Para ver todos los Pokémon, marca [[Pokémon]].",
   "기본, 1진화, 2진화 포켓몬을 나눕니다.": "Separa los Pokémon Básicos, de Fase 1 y de Fase 2.",
   "카드 이름의 글자 수가 적은 숫자와 같은 카드만 나옵니다. 띄어쓰기와 포켓몬 ex의 ex는 세지 않고, 0이면 거르지 않습니다.": "Muestra solo las cartas cuyo nombre tiene exactamente ese número de caracteres. No cuentan los espacios ni el «ex» de los Pokémon ex, y con 0 no se filtra.",
   "3을 적으면 [[피카츄]]와 [[피카츄 ex]]가 모두 나옵니다.": "Si escribes 7, aparecen tanto [[Pikachu]] como [[Pikachu ex]].",
@@ -604,5 +602,10 @@
   "위쪽 메뉴를 \"포켓몬 카드 게임 Pocket\"과 \"포켓몬 카드 게임(TCG)\"으로 나누고, 각각 카드 사전과 덱 빌드를 고를 수 있게 바꿨습니다.": "El menú superior se divide ahora en «JCC Pokémon Pocket» y «JCC Pokémon», cada uno con su diccionario de cartas y su creación de barajas.",
   "다이맥스": "Dinamax",
   "포켓몬 VMAX의 상세 창을 열면 다이맥스 연출이 나옵니다. 카드가 붉은 빛 속에서 점점 커지고, 다 커지면 붉은 구름 3개가 카드 위쪽을 맴돕니다.": "Al abrir una carta de Pokémon VMAX se reproduce un efecto Dinamax: la carta crece envuelta en luz roja y, al terminar, tres nubes rojas giran sobre ella.",
-  "포켓몬 V의 상세 창에 \"다이맥스\" 버튼을 추가했습니다. 누르면 다이맥스 연출과 함께 그 포켓몬의 VMAX 카드로 넘어갑니다.": "Se ha añadido el botón «Dinamax» a las cartas de Pokémon V: reproduce el efecto Dinamax y abre la carta VMAX de ese Pokémon."
+  "포켓몬 V의 상세 창에 \"다이맥스\" 버튼을 추가했습니다. 누르면 다이맥스 연출과 함께 그 포켓몬의 VMAX 카드로 넘어갑니다.": "Se ha añadido el botón «Dinamax» a las cartas de Pokémon V: reproduce el efecto Dinamax y abre la carta VMAX de ese Pokémon.",
+  "메가진화 포켓몬 ex": "Pokémon ex Megaevolución",
+  "테라스탈 포켓몬의 상세 창을 열면 테라스탈 연출이 나옵니다. 타입 색의 보석 결정이 카드를 감쌌다가 부서지고, 카드 위에 테라스탈 보석관이 나타납니다.": "Al abrir los detalles de un Pokémon Teracristal se reproduce un efecto de Teracristalización: un cristal del color de su tipo envuelve la carta, se rompe y aparece una corona Tera sobre la carta.",
+  "포켓몬 카드 게임 Pocket의 카드 사전과 덱 빌드에서 종류 필터에 \"메가진화 포켓몬 ex\"를 따로 나눴습니다.": "En el diccionario de cartas y el creador de mazos de JCC Pokémon Pocket, «Pokémon ex Megaevolución» es ahora una opción aparte en el filtro de tipo de carta.",
+  "**포켓몬**(일반, ex, 메가진화 ex)과 **트레이너스**(서포트, 아이템, 포켓몬의 도구, 스타디움, 화석)로 묶여 있고, 팩처럼 **+**를 누르면 하나씩 고를 수 있습니다.": "Se agrupa en **Pokémon** (sin ex, ex, ex Megaevolución) y **Entrenador** (Partidario, Objeto, Herramienta Pokémon, Estadio, Fósil). Como en los sobres, pulsa **+** para elegir uno a uno.",
+  "[[포켓몬(일반)]]에는 ex가, [[포켓몬 ex]]에는 메가진화 포켓몬 ex가 들어 있지 않습니다. 모두 보려면 [[포켓몬]]을 체크하세요.": "[[Pokémon (sin ex)]] no incluye los ex, y [[Pokémon ex]] no incluye los Pokémon ex Megaevolución. Para ver todos los Pokémon, marca [[Pokémon]]."
 }

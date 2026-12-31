@@ -3,8 +3,10 @@
 @* 레어도별 빛 효과가 있는 카드 그림. 카드 목록(Large=false)과 상세 창(Large=true)에서 마우스를 올리면 효과가 나옵니다.
    상세 창의 메가진화 포켓몬은 메가진화 연출이 먼저 나오고 그 뒤에 카드가 나타납니다. 모양은 app.css의 "레어도별 빛 효과", "메가진화 연출"과 js/mega.js에 있습니다.
    상세 창의 포켓몬 VMAX는 카드가 붉은 빛 속에서 점점 커지고, 다 커지면 붉은 구름 3개가 카드 위쪽을 맴도는 다이맥스 연출이 나옵니다(app.css의 "다이맥스 연출", js/dynamax.js).
+   상세 창의 테라스탈 포켓몬은 타입 색의 보석 결정이 카드를 감쌌다가 부서지고, 카드 위에 테라스탈 보석관이 나타나는 연출이 나옵니다(app.css의 "테라스탈 연출", js/tera.js).
    상단 바의 "이펙트 효과"를 끄면 모두 나오지 않습니다. *@
-<span class="card-art @(ShowsGlow ? $"fx {Labels.GlowClass(Card.Rarity)}" : null) @(_effect is not null ? "evolving" : null) @(_effect == Effect.Dynamax ? "dmax-art" : null)" @ref="_art">
+<span class="card-art @(ShowsGlow ? $"fx {Labels.GlowClass(Card.Rarity)}" : null) @(_effect is not null ? "evolving" : null) @(_effect == Effect.Dynamax ? "dmax-art" : null) @(_effect == Effect.Tera ? "tera-art" : null)"
+      style="@(_effect == Effect.Tera ? $"--tera: {TeraColor}" : null)" data-tera="@(_effect == Effect.Tera ? (Card.IsStellar ? "stellar" : TeraColor) : null)" @ref="_art">
     @if (_effect == Effect.Mega)
     {
         <span class="mega-card"><CardImage Card="Card" Large="true" /></span>
@@ -17,6 +19,13 @@
         <span class="dmax-back" aria-hidden="true"></span>
         <span class="dmax-card"><CardImage Card="Card" Large="true" /></span>
         <span class="dmax" aria-hidden="true"><i></i><i></i><i></i></span>
+    }
+    else if (_effect == Effect.Tera)
+    {
+        @* 빛은 카드 뒤(.tera-back), 결정과 조각과 보석관은 카드 앞(.tera)에 그립니다. i는 간단한 연출의 결정 조각, b는 보석관입니다. *@
+        <span class="tera-back" aria-hidden="true"></span>
+        <span class="tera-card"><CardImage Card="Card" Large="true" /></span>
+        <span class="tera" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><b></b></span>
     }
     else
     {
@@ -34,7 +43,17 @@
 
     [CascadingParameter] public required SiteEffects Effects { get; set; }
 
-    private enum Effect { Mega, Dynamax }
+    private enum Effect { Mega, Dynamax, Tera }
+
+    // 테라스탈 결정의 색. 카드의 첫 번째 타입을 따르고, 스텔라는 이 색 대신 무지개색으로 그립니다.
+    private static readonly Dictionary<string, string> TeraColors = new()
+    {
+        ["grass"] = "#3fc95a", ["fire"] = "#ff6a2c", ["water"] = "#3d8bff", ["lightning"] = "#ffd22e",
+        ["psychic"] = "#e05ad6", ["fighting"] = "#d9792e", ["darkness"] = "#7a62c4", ["metal"] = "#a9bccf",
+        ["dragon"] = "#d8a72a", ["fairy"] = "#ff8fd0", ["colorless"] = "#e8eef5",
+    };
+
+    private string TeraColor => Card.IsStellar ? "#9fe4ff" : TeraColors.GetValueOrDefault(Card.Info.Elements?.FirstOrDefault() ?? "", "#9fe4ff");
 
     private ElementReference _art;
     private Effect? _effect;
@@ -45,14 +64,14 @@
 
     protected override void OnInitialized()
     {
-        _effect = !Large || !Effects.On ? null : Card.IsMega ? Effect.Mega : Card.IsVmax ? Effect.Dynamax : null;
+        _effect = !Large || !Effects.On ? null : Card.IsMega ? Effect.Mega : Card.IsVmax ? Effect.Dynamax : Card.IsTera ? Effect.Tera : null;
         _ready = _effect is null;
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (!firstRender || _effect is null) return;
-        await JS.InvokeVoidAsync(_effect == Effect.Mega ? "pocketCards.evolve" : "pocketCards.dynamax", _art);
+        await JS.InvokeVoidAsync(_effect switch { Effect.Mega => "pocketCards.evolve", Effect.Dynamax => "pocketCards.dynamax", _ => "pocketCards.terastal" }, _art);
         _ready = true;
         StateHasChanged();
     }

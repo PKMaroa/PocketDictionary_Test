@@ -583,6 +583,55 @@ select:hover, .search input:hover, .keyword-panel [type=search]:hover, .range in
     99.9% { z-index: -1; }
     to { translate: 152% 0; scale: 1; z-index: 1; }
 }
+
+/* 테라스탈 연출. 테라스탈 포켓몬(IsTera)의 상세 창을 열면 한 번 나옵니다(CardArt.razor). 결정 색(--tera)은 카드 타입을 따릅니다.
+   프리즘 빛이 모여든 뒤 보석 결정이 카드를 감싸고(0.45~1.3초), 금이 가며 떨리다가(1.4초~) 1.95초에 부서지면서 카드가 밝게 드러나고, 2.2초에 카드 위로 테라스탈 보석관이 나타납니다.
+   빛과 결정은 js/tera.js가 그래픽 카드로 그립니다(data-mega="gl"). 그릴 수 없는 기기에서는 아래의 간단한 연출(data-mega="css")이 대신 나옵니다.
+   간단한 연출: 카드 뒤의 빛(.tera-back::before) → 아래에서 차오르는 결정(.tera::before) → 흩어지는 조각 6개(.tera i) → 보석관(.tera b) */
+.tera-art { --tera-time: 3.8s; }
+.tera-card { display: block; position: relative; animation: tera-card var(--tera-time) linear; }
+.tera, .tera-back { position: absolute; inset: 0; pointer-events: none; }
+.tera { animation: mega-clock var(--tera-time) linear; } /* js/tera.js가 이 애니메이션의 시간을 읽습니다. */
+.tera canvas, .tera-back canvas { position: absolute; }
+.card-stage:has(.tera-art)::before { background: radial-gradient(circle at 50% 230px, #143457, #07122a 62%, #030712); }
+.card-stage:has(.tera-art[data-mega])::before { animation: dmax-dark var(--tera-time, 3.8s) linear; }
+.tera-art[data-mega=gl] .tera::before, .tera-art[data-mega=gl] .tera i, .tera-art[data-mega=gl] .tera b, .tera-art[data-mega=gl] .tera-back::before { display: none; }
+.tera-back::before, .tera::before, .tera i, .tera b { content: ""; position: absolute; opacity: 0; }
+.tera-back::before { inset: -12% -16%; border-radius: 30%; background: radial-gradient(closest-side, color-mix(in srgb, var(--tera) 85%, #fff), color-mix(in srgb, var(--tera) 45%, transparent) 60%, transparent); filter: blur(10px); animation: tera-aura var(--tera-time) linear; }
+.tera::before, .tera i, .tera b {
+    background: linear-gradient(118deg, transparent 0 28%, rgb(255 255 255 / .6) 31%, transparent 34% 58%, rgb(255 255 255 / .4) 61%, transparent 64%),
+        conic-gradient(from 20deg, color-mix(in srgb, var(--tera) 55%, #fff), var(--tera), color-mix(in srgb, var(--tera) 55%, #000), color-mix(in srgb, var(--tera) 70%, #fff), var(--tera), color-mix(in srgb, var(--tera) 60%, #000), color-mix(in srgb, var(--tera) 55%, #fff));
+}
+.tera::before { z-index: 1; inset: -6% -9%; clip-path: polygon(22% 0, 78% 0, 100% 16%, 100% 84%, 78% 100%, 22% 100%, 0 84%, 0 16%); transform-origin: 50% 100%; animation: tera-shell var(--tera-time) linear; }
+.tera i { z-index: 2; left: 50%; top: 50%; width: 22%; aspect-ratio: 1; margin: -11% 0 0 -11%; clip-path: polygon(50% 0, 100% 78%, 6% 100%); filter: drop-shadow(0 0 4px #fff); animation: tera-shard 1.3s 1.95s cubic-bezier(.15, .7, .4, 1) both; }
+.tera i:nth-of-type(1) { --x: -190%; --y: -230%; --r: -220deg; }
+.tera i:nth-of-type(2) { --x: 210%; --y: -170%; --r: 260deg; width: 16%; }
+.tera i:nth-of-type(3) { --x: -240%; --y: 60%; --r: 180deg; }
+.tera i:nth-of-type(4) { --x: 230%; --y: 120%; --r: -200deg; width: 18%; }
+.tera i:nth-of-type(5) { --x: -60%; --y: 280%; --r: 240deg; width: 14%; }
+.tera i:nth-of-type(6) { --x: 70%; --y: -300%; --r: -260deg; }
+.tera b { z-index: 2; left: 22.5%; top: 1%; width: 55%; filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 8px var(--tera)); aspect-ratio: 5 / 4; -webkit-mask: url("../images/tera-crown.svg") center / contain no-repeat; mask: url("../images/tera-crown.svg") center / contain no-repeat; animation: tera-crown var(--tera-time) linear; }
+@keyframes tera-card {
+    from { opacity: 0; filter: brightness(.5) saturate(.7); }
+    3% { opacity: 1; }
+    11.8% { filter: brightness(.6) saturate(.6); }
+    34.2% { transform: none; filter: brightness(.75) saturate(.5); }
+    38% { transform: translate(-2px, 1px); }
+    40% { transform: translate(2px, -1px); }
+    42% { transform: translate(-3px, -1px); }
+    44% { transform: translate(3px, 1px); }
+    46% { transform: translate(-3px, 1px); }
+    48% { transform: translate(3px, -2px); }
+    50.5% { transform: translate(-2px, 0) scale(.98); filter: brightness(.9) saturate(.5); }
+    51.3% { transform: scale(1.04); filter: brightness(1.8) saturate(.4); }
+    58% { transform: none; filter: brightness(1.25) saturate(1.1); }
+    72% { filter: none; }
+    to { opacity: 1; transform: none; filter: none; }
+}
+@keyframes tera-aura { from { opacity: 0; transform: scale(.6); } 11.8% { opacity: .5; } 50% { opacity: 1; transform: scale(1); } 56% { opacity: .9; transform: scale(1.15); } 85% { opacity: .35; } to { opacity: 0; transform: scale(1.1); } }
+@keyframes tera-shell { from, 11.8% { opacity: 0; transform: scaleY(0); } 13% { opacity: .82; } 34.2% { opacity: .82; transform: scaleY(1); } 50.5% { opacity: .9; transform: scaleY(1); filter: brightness(1.6); } 51.3% { opacity: 1; transform: scale(1.08); filter: brightness(3); } 54% { opacity: 0; transform: scale(1.2); } to { opacity: 0; } }
+@keyframes tera-shard { from { opacity: 0; transform: none; } 3% { opacity: 1; } 70% { opacity: 1; } to { opacity: 0; transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(.6); } }
+@keyframes tera-crown { from, 57.9% { opacity: 0; transform: scale(.3) translateY(30%); } 62% { opacity: 1; transform: scale(1.12); } 66% { transform: scale(1); } 88% { opacity: 1; } to { opacity: 0; transform: scale(1); } }
 .tile-meta { display: flex; margin-top: 10px; justify-content: space-between; gap: 6px; color: var(--muted); font-size: .8125rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .set-name { overflow: hidden; text-overflow: ellipsis; }
 

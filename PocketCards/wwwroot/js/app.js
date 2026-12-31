@@ -144,6 +144,14 @@ const prepareDynamax = async () => {
     } catch { return false; }
 };
 
+// 테라스탈 연출을 그래픽 카드로 그릴 수 있는지. 처음 부를 때 tera.js를 받아 준비합니다.
+const prepareTera = async () => {
+    try {
+        if (!window.terastal) await script(`js/tera.js${version}`);
+        return terastal.prepare();
+    } catch { return false; }
+};
+
 const scrollPage = window.scrollTo;
 
 window.pocketCards = {
@@ -168,6 +176,16 @@ window.pocketCards = {
         art.dataset.mega = drawn ? 'gl' : 'css';
         const clock = art.querySelector('.dmax').getAnimations()[0];
         if (drawn && clock) await dynamax.play(art, clock);
+        else await clock?.finished.catch(() => { });
+    },
+    // 테라스탈 포켓몬의 테라스탈 연출. 메가진화 연출과 같은 방식이고 js/tera.js가 그립니다.
+    terastal: async art => {
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const drawn = await prepareTera();
+        if (!art?.isConnected) return;
+        art.dataset.mega = drawn ? 'gl' : 'css';
+        const clock = art.querySelector('.tera').getAnimations()[0];
+        if (drawn && clock) await terastal.play(art, clock);
         else await clock?.finished.catch(() => { });
     },
     // 터치 화면에서는 키보드가 창을 가리므로 마우스를 쓸 때만 검색창(data-focus)에 바로 입력하게 합니다.
