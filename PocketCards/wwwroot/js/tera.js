@@ -1,7 +1,7 @@
 // 테라스탈 포켓몬의 테라스탈 연출을 그래픽 카드(WebGL)로 그립니다. 테라스탈 카드의 상세 창을 열 때만 app.js가 받습니다.
-// 카드가 살짝 작아지며(app.css의 tera-card) 위쪽에 자리가 생기면, 프리즘 빛이 카드 위로 모여 테라스탈 문양(다섯 갈래의 결정과 가운데 보석)이
-// 한 갈래씩 자라납니다. 보석 안에는 카드 타입의 문양(.tera-mark)이 떠오르고, 문양에서부터 수정 결정이 카드를 위에서 아래로 덮어 갑니다.
-// 결정이 빛을 모았다가 터지듯 흩어지면 카드에 수정 광택이 남고, 문양은 빛나며 떠 있다가 사라집니다.
+// 1. 카드 자리의 바닥에서 수정 바위(끝이 뾰족한 육각기둥 9개)가 차례로 솟아오르고, 다 솟으면 금이 빛나며 떨립니다.
+// 2. 바위가 깨지면서 조각이 튀고, 바위 모양의 수정 잔상이 두 겹으로 퍼져 나갑니다.
+// 3. 카드가 나타나고(app.css의 tera-card) 머리 위에 타입별 테라스탈 문양(.tera-mark, TeraJewel.razor)이 달립니다. 문양은 HTML(SVG)이고 이 셰이더는 그 둘레의 빛을 그립니다.
 // 시간은 CSS 애니메이션(.tera의 mega-clock)을 그대로 따라갑니다. 카드의 크기는 매 장면 화면에서 재어 넘깁니다.
 // 뒤쪽(uLayer 0)의 빛은 카드 뒤의 캔버스에 옮겨 놓고, 앞쪽(uLayer 1)의 결정과 문양은 카드 앞의 캔버스에 그립니다.
 // 쓸 수 없는 기기(그래픽 가속 없음)에서는 prepare가 false를 돌려주고, app.css의 간단한 연출이 대신 나옵니다.
@@ -10,7 +10,8 @@
     const fragment = `
 precision highp float;
 uniform vec2 uMid; uniform float uUnit, uT, uLayer, uStellar; uniform vec4 uCard; uniform vec3 uTint;
-const float EMBLEM = .45, SPREAD = .8, COVERED = 1.65, BURST = 2.05, END = 3.8;
+// RISE: 수정 바위가 솟기 시작, RISEN: 다 솟음, BURST: 바위가 깨지고 카드가 나타남, EMBLEM: 문양이 달림
+const float RISE = .12, RISEN = 1.05, BURST = 1.6, EMBLEM = 1.72, END = 3.8;
 const vec3 WHITE = vec3(1.);
 
 float hash(float n) { return fract(sin(n) * 43758.5453); }
@@ -71,6 +72,37 @@ float star(vec2 d, float s) {
     return (exp(-a.x * 14.) * exp(-a.y * 1.6) + exp(-a.y * 14.) * exp(-a.x * 1.6)) * .8 + exp(-dot(a, a) * 18.) * 1.4;
 }
 
+// 수정 바위를 이루는 기둥 하나(k: 0~8, 가운데가 4). 끝이 뾰족한 육각기둥이 바닥(y0) 밑에서 차례로 솟아오르고, 바깥 기둥일수록 짧고 바깥으로 기웁니다.
+// 돌려주는 값은 기둥까지의 거리(안쪽이 -). lu: 기둥 안의 좌표(x는 그 높이의 반폭으로 나눈 값, y는 뾰족한 끝이 시작되는 곳부터 반폭 단위)
+float pillar(vec2 p, float k, vec2 cc, vec2 hb, float y0, float t, out vec2 lu) {
+    float n = k / 8. - .5;
+    float r = clamp((t - RISE - abs(n) * .5 - hash(k + 5.) * .12) / .45, 0., 1.);
+    if (r <= 0.) { lu = vec2(0.); return 1.; }
+    float m = r - 1.;
+    r = 1. + 2.7 * m * m * m + 1.7 * m * m; // 살짝 더 솟았다가 내려앉습니다.
+    float x = cc.x + n * hb.x * 2.3 + (hash(k + 1.) - .5) * hb.x * .12;
+    float w = hb.x * mix(.34, .2, abs(n) * 2.) * (.85 + .3 * hash(k + 2.));
+    float L = hb.y * mix(2.3, .95, abs(n) * 2.) * (.85 + .2 * hash(k + 3.));
+    float tip = w * 1.25;
+    vec2 u = turn(-n * .55 + (hash(k + 4.) - .5) * .2) * (p - vec2(x, y0 - .02 - L * (1. - r)));
+    float hw = u.y < L - tip ? w : w * (L - u.y) / tip;
+    lu = vec2(u.x / max(hw, 1e-4), (u.y - L + tip) / w);
+    return max(abs(u.x) - hw, -u.y);
+}
+
+// 수정 바위 전체까지의 거리. info: 맨 앞에 보이는 기둥의 (lu, 기둥 번호, 그 기둥까지의 거리). 바깥 기둥부터 그려 가운데 기둥이 앞에 옵니다.
+float rock(vec2 p, vec2 cc, vec2 hb, float y0, float t, out vec4 info) {
+    float sd = 1.; info = vec4(0., 0., 0., 1.);
+    for (int i = 0; i < 9; i++) {
+        float fi = float(i), k = mod(fi, 2.) < .5 ? fi * .5 : 8. - (fi - 1.) * .5;
+        vec2 lu;
+        float d = pillar(p, k, cc, hb, y0, t, lu);
+        sd = min(sd, d);
+        if (d < .002) info = vec4(lu, k, d);
+    }
+    return sd;
+}
+
 void main() {
     vec2 p = (gl_FragCoord.xy - uMid) / uUnit;
     float t = uT;
@@ -79,59 +111,69 @@ void main() {
     float dBox = box(pc, hb, hb.x * .05);
     float out_ = 1. - smoothstep(END - .45, END, t);
     float b = t - BURST, e = t - EMBLEM;
-    // 문양은 카드 윗변 바로 위(포켓몬의 머리 위)에 섭니다. 가운데 보석에서 다섯 갈래의 결정이 위로 퍼집니다.
-    float S0 = hb.x * .48;
-    vec2 gemC = cc + vec2(0., hb.y + S0 * .2 + .008 * sin(t * 3.) * step(0., b));
-    float charge = smoothstep(SPREAD, BURST, t) * step(t, BURST);
+    // 문양(.tera-mark)은 카드 너비의 50%로, 띠가 카드 윗변(포켓몬의 머리 위)에 걸칩니다. gemC는 문양의 가운데입니다.
+    float JW = hb.x, JH = JW * .8333, S0 = JW * .6;
+    vec2 gemC = cc + vec2(0., hb.y + JH * .25);
+    float y0 = cc.y - hb.y; // 바위가 솟는 바닥(카드의 아랫변)
+    float charge = smoothstep(RISEN, BURST, t) * step(t, BURST);
+    float rising = smoothstep(RISE, RISE + .2, t) * (1. - smoothstep(RISEN - .2, BURST, t));
     float pulse = exp(-max(b, 0.) * 4.) * step(0., b);
     vec3 light = vec3(0.); vec4 body = vec4(0.);
 
     if (!front) {
+        // 바위가 솟는 동안 그 뒤에서 차오르는 빛
+        float dRock = box(pc - vec2(0., hb.y * .25), hb * vec2(1.15, 1.3), hb.x * .3);
+        light += gem(.35) * exp(-max(dRock, 0.) * 7.) * (.7 * rising + 1.4 * charge) * step(t, BURST + .05);
         // 문양 뒤의 빛과 천천히 도는 빛살
         float r = length(p - gemC), ang = atan(p.y - gemC.y, p.x - gemC.x);
         float on = smoothstep(EMBLEM - .1, EMBLEM + .2, t);
-        light += gem(.2) * exp(-r / S0 * 1.5) * on * (.8 + 1.6 * pulse + .6 * charge);
+        light += gem(.2) * exp(-r / S0 * 1.5) * on * (.8 + 1.6 * pulse);
         float rays = pow(noise(vec3(cos(ang + t * .3) * 5., sin(ang + t * .3) * 5., t * .3)), 3.);
         light += gem(ang * .16 + t * .1) * rays * exp(-r / S0 * .55) * on * (1.2 + 2.4 * pulse);
-        // 결정에 덮이는 동안 카드 둘레의 빛, 테라스탈한 뒤 남는 타입 색의 빛
-        light += gem(.4) * exp(-max(dBox, 0.) * 10.) * (.25 * smoothstep(.2, .6, t) + .9 * charge + .5 * smoothstep(0., .3, b));
+        // 테라스탈한 뒤 카드 둘레에 남는 타입 색의 빛
+        light += gem(.4) * exp(-max(dBox, 0.) * 10.) * .6 * smoothstep(0., .3, b);
     }
 
     if (front) {
-        // 프리즘 빛 알갱이가 소용돌이치며 문양 자리로 모여듭니다.
-        if (t < EMBLEM + .3) for (int i = 0; i < 24; i++) {
-            float k = float(i), f = fract(hash(k) + t * 1.1);
-            float ang = hash(k + 5.) * 6.283 + f * 2.6, R = mix(1.1, .02, f * f);
-            vec2 d = p - (gemC + vec2(cos(ang), sin(ang) * .8) * R);
-            light += gem(hash(k + 9.)) * .0001 / (dot(d, d) + .00006) * sin(f * 3.1416) * smoothstep(0., .2, t) * (1. - smoothstep(EMBLEM, EMBLEM + .3, t));
-        }
-        // 문양이 생기는 순간의 섬광
-        if (e > 0.) light += (WHITE * 1.6 * exp(-length(p - gemC) / S0 * 2.2) + gem(.3) * exp(-length(p - gemC) / S0 * .9) * .6) * exp(-e * 6.);
-
-        // 수정 결정. 문양에서부터 카드를 위에서 아래로 덮어 가다가 BURST에 터지듯 흩어집니다.
-        if (t > SPREAD - .1 && t < BURST && dBox < .03) {
-            float level = mix(cc.y + hb.y + .1, cc.y - hb.y - .15, smoothstep(SPREAD, COVERED, t));
-            float S1 = hb.x * .18, S2 = hb.x * .46;
-            vec4 f = facets(pc / S1), F = facets(pc / S2 + 3.7);
-            float sd = dBox - (hash(F.y * 3.) - .5) * .03;
-            float grown = (pc.y + F.w * S2) - (level - cc.y) - (hash(F.y * 13.) - .5) * .1;
-            float on = smoothstep(0., .04, grown) * (1. - smoothstep(-.006, .006, sd));
+        // 1. 수정 바위가 바닥에서 솟아오릅니다. 다 솟으면 금이 빛나며 떨리다가 BURST에 깨집니다.
+        if (t > RISE && t < BURST) {
+            vec2 q = p + vec2(sin(t * 71.), cos(t * 53.)) * .005 * charge * charge;
+            vec4 info;
+            float sd = rock(q, cc, hb, y0, t, info);
+            float on = (1. - smoothstep(-.002, .002, sd)) * smoothstep(y0 - .035, y0 - .015, p.y);
             if (on > 0.) {
-                float s1, s2;
-                vec3 col = shade(F.y + .5, t * .8, s2) * (.85 + dot(F.zw, vec2(hash(F.y * 5.) - .5, hash(F.y * 9.) - .5)) * 1.6);
-                col = mix(col, shade(f.y, t, s1), .18);
-                float edge = exp(-F.x * 40.) * 1.1 + exp(-f.x * 40.) * .25;
-                float born = exp(-grown * 13.);
-                over(body, vec4(mix(col, WHITE, .15) * .85, on * mix(.32, .55, charge)));
-                light += on * (gem(F.y + t * .2) * edge * .8 + WHITE * (s2 * .6 + s1 * .15) + mix(uTint, WHITE, .5) * born * 1.4 + gem(F.y) * charge * .45);
-                light += on * WHITE * exp(-pow(pc.x * .7 + pc.y * .5 - mix(-1.3, 1.3, fract(t * .8)), 2.) * 50.) * .4;
-                light += on * mix(uTint, WHITE, .6) * exp(-abs(sd) * 60.) * 1.1;
+                float face = info.x < -.33 ? -1. : (info.x > .33 ? 1. : 0.), tip = step(0., info.y);
+                vec3 nrm = normalize(vec3(face * .7, tip * .6, 1.));
+                vec3 l = normalize(vec3(cos(t * 1.4) * .8, .5 + .4 * sin(t * .9), 1.));
+                float dif = max(dot(nrm, l), 0.), spec = pow(max(dot(reflect(-l, nrm), vec3(0., 0., 1.)), 0.), 18.);
+                vec4 F = facets(q * 10. + info.z * 3.1);
+                vec3 col = gem(info.z * .11 + face * .09 + tip * .15 + F.y * .08) * (.3 + .8 * dif);
+                float crack = exp(-F.x * 32.) * (.12 + 1.6 * charge);
+                float rim = exp(-abs(info.w) * 110.);
+                float seam = exp(-abs(abs(info.x) - .33) * 30.) * (1. - tip) + exp(-abs(info.y) * 14.) * .8;
+                over(body, vec4(mix(col, gem(F.y) * .4, .25), on * .94));
+                light += on * (WHITE * spec * .8 + mix(uTint, WHITE, .6) * (rim * 1.1 + seam * .35) + mix(gem(F.y), WHITE, .5) * crack + mix(uTint, WHITE, .7) * charge * charge * .7);
+                light += on * WHITE * exp(-pow(q.y - y0 - mix(-.3, 2., fract(t * .75)), 2.) * 30.) * .3;
             }
-            // 결정이 번져 가는 경계선
-            light += mix(uTint, WHITE, .5) * exp(-abs(p.y - level) * 30.) * (1. - smoothstep(-.01, .01, dBox)) * (1. - smoothstep(COVERED - .1, COVERED + .1, t)) * smoothstep(SPREAD, SPREAD + .1, t) * .9;
+            // 바위가 땅을 뚫고 나오는 자리의 빛과 위로 날리는 빛 알갱이
+            light += gem(.3) * exp(-abs(p.y - y0 + .015) * 28.) * exp(-pow(pc.x / (hb.x * 1.5), 2.)) * rising * 1.2;
+            for (int i = 0; i < 20; i++) {
+                float k = float(i), f = fract(hash(k + 60.) + t * (.6 + .5 * hash(k + 61.)));
+                vec2 d = p - vec2(cc.x + (hash(k + 62.) - .5) * hb.x * 2.8, y0 + f * hb.y * 2.8);
+                light += mix(WHITE, gem(hash(k + 63.)), .5) * .00008 / (dot(d, d) + .00005) * sin(f * 3.1416) * (rising + charge);
+            }
         }
 
         if (b > 0.) {
+            // 2. 바위가 깨지면서 그 모양의 수정 잔상이 두 겹으로 퍼져 나갑니다.
+            if (b < 1.2) for (int j = 0; j < 2; j++) {
+                float sc = 1. + b * (1.1 + float(j) * .9);
+                vec4 info;
+                float sd = rock(cc + (p - cc) / sc, cc, hb, y0, BURST, info) * sc;
+                float a = exp(-b * (2.6 + float(j) * 1.4));
+                light += (mix(uTint, WHITE, .5) * exp(-abs(sd) * 70.) * 1.1 + mix(uTint, WHITE, .5) * exp(-abs(info.w * sc) * 120.) * .4 * step(sd, 0.)
+                    + gem(info.z * .1 + b) * (1. - smoothstep(-.003, .003, sd)) * .22) * a;
+            }
             // 결정이 터질 때의 섬광과 무지개 충격파
             float r = length(pc / vec2(1., 1.2));
             light += (WHITE * 1.5 * exp(-r * 2.4) + gem(.3) * exp(-r) * .9) * exp(-b * 7.) * smoothstep(0., .02, b);
@@ -141,7 +183,7 @@ void main() {
             // 흩어지는 수정 조각. 바깥으로 튀어 나가 돌면서 떨어지고, 돌 때마다 면이 번쩍입니다.
             if (b < 1.7) for (int i = 0; i < 36; i++) {
                 float k = float(i);
-                vec2 o = cc + (vec2(hash(k * 3.1 + .2), hash(k * 7.3 + .5)) - .5) * 1.8 * hb;
+                vec2 o = cc + (vec2(hash(k * 3.1 + .2), hash(k * 7.3 + .5)) - .5) * 1.8 * hb + vec2(0., hb.y * .2);
                 vec2 dir = normalize(o - cc + (vec2(hash(k + 1.), hash(k + 2.)) - .5) * .4);
                 float sp = .6 + hash(k + 4.) * 1.5;
                 vec2 pos = o + dir * sp * b * (1. - b * .22) + vec2(0., -.85 * b * b);
@@ -176,43 +218,16 @@ void main() {
             }
         }
 
-        // 테라스탈 문양. 가운데 보석이 먼저 튀어나오고 결정 다섯 갈래가 차례로 자랍니다. 보석 안의 타입 문양은 .tera-mark(HTML)입니다.
+        // 문양(.tera-mark, HTML)이 솟아날 때 문양 둘레에서 차례로 터지는 반짝임과, 결정이 터질 때 문양에서 번지는 빛의 고리
         if (e > 0.) {
-            float sc = smoothstep(0., .18, e) * (1. + .2 * exp(-e * 6.) * sin(e * 22.));
-            float S = S0 * sc;
-            vec2 d = p - gemC;
-            if (S > 1e-3 && length(d) < S0 * 1.6) {
-                float best = 0., id = 0., sdist = 1.;
-                // 바깥 결정부터 그려 가운데 결정이 맨 위에 옵니다.
-                for (int i = 0; i < 5; i++) {
-                    float k = float(i < 2 ? i - 2 : (i < 4 ? i - 1 : 0));
-                    float grow = smoothstep(.08 + abs(k) * .07, .3 + abs(k) * .07, e);
-                    float ang = k * .5, L = S * (1. - abs(k) * .17) * grow, w = S * (.2 - abs(k) * .02), m = L * .32;
-                    if (L < 1e-3) continue;
-                    vec2 u = vec2(dot(d, vec2(cos(ang), -sin(ang))), dot(d, vec2(sin(ang), cos(ang))) - S * .12);
-                    float hw = u.y < m ? w * (.3 + .7 * u.y / m) : w * (L - u.y) / (L - m);
-                    float ed = max(abs(u.x) - hw, max(-u.y, u.y - L));
-                    if (ed < .003) { best = 1. - smoothstep(-.003, .003, ed); id = k * 4. + step(0., u.x) + 2. * step(m, u.y); sdist = ed; }
-                }
-                // 가운데 육각 보석. 안쪽을 어둡게 두어 타입 문양이 잘 보이게 합니다.
-                float hex = max(abs(d.x) * .866 + abs(d.y) * .5, abs(d.y)) - S * .3;
-                if (hex < .003) { best = 1. - smoothstep(-.003, .003, hex); id = 30. + floor((atan(d.y, d.x) + 3.1416) / 1.0472); sdist = hex; }
-                if (best > 0.) {
-                    float s1; vec3 col = shade(fract(id * .137 + .3), t * .9, s1);
-                    float core = id >= 30. ? .55 : 1.15;
-                    float glint = exp(-pow(d.x * .7 + d.y * .4 - mix(-S * 1.6, S * 1.6, fract(e * .7)), 2.) / (S * S) * 40.);
-                    float rim = exp(-abs(sdist) / S * 22.);
-                    over(body, vec4(mix(col * core, col * .3, rim * .7), best * out_));
-                    light += best * out_ * (WHITE * (s1 * .8 + glint * 1.1) + mix(uTint, WHITE, .7) * exp(-abs(sdist) / S * 70.) * (1.1 + pulse) + gem(id * .1) * (.25 + .6 * pulse + .4 * charge));
-                }
+            for (int i = 0; i < 7; i++) {
+                float k = float(i), c = e - .08 - k * .05;
+                vec2 q = gemC + vec2((hash(k + 40.) - .5) * JW * 1.1, (hash(k + 41.) - .35) * JH * 1.1);
+                light += mix(WHITE, gem(hash(k + 42.)), .3) * star(p - q, hb.x * (.05 + .03 * hash(k + 43.))) * exp(-max(c, 0.) * 6.) * smoothstep(-.04, 0., c);
             }
-            // 갈래가 다 자랄 때 결정 끝에서 터지는 반짝임
-            for (int i = 0; i < 5; i++) {
-                float k = float(i) - 2., ang = k * .5, L = S0 * (1. - abs(k) * .17);
-                vec2 tip = vec2(sin(ang), cos(ang)) * L + vec2(0., S0 * .12);
-                float c = e - .3 - abs(k) * .07;
-                light += WHITE * star(p - gemC - tip, hb.x * .07) * exp(-max(c, 0.) * 5.) * smoothstep(-.05, 0., c) * out_;
-            }
+            float rg = length((p - gemC) / vec2(1., .8));
+            light += mix(uTint, WHITE, .5) * exp(-pow((rg - JW * (.45 + e * 1.6)) / (.01 + e * .02), 2.)) * exp(-e * 5.) * 1.2;
+            if (b > 0.) light += mix(uTint, WHITE, .4) * exp(-pow((rg - JW * (.5 + b * 1.2)) / (.012 + b * .03), 2.)) * exp(-b * 3.5);
         }
     }
 
@@ -293,10 +308,10 @@ void main() {
             const r = card.getBoundingClientRect();
             gl.uniform4f(at.uCard, (r.left + r.width / 2 - box.left - box.width / 2) / box.width, -(r.top + r.height / 2 - box.top - box.height / 2) / box.width,
                 r.width / 2 / box.width, r.height / 2 / box.width);
-            // 타입 문양을 셰이더의 가운데 보석(gemC) 자리에 맞춥니다. S0 = 카드 너비의 0.24배
+            // 문양을 카드 너비의 50%로, 아래쪽 25%(띠)가 카드 윗변에 걸치게 놓습니다(셰이더의 JW, JH, gemC와 같은 자리).
             if (mark) {
-                const s0 = r.width * .24, size = s0 * .4;
-                mark.style.cssText = `left:${r.left + r.width / 2 - box.left - size / 2}px;top:${r.top - box.top - s0 * .2 - size / 2}px;width:${size}px`;
+                const w = r.width * .5, h = w * 100 / 120;
+                mark.style.cssText = `left:${r.left + r.width / 2 - box.left - w / 2}px;top:${r.top - box.top - h * .75}px;width:${w}px`;
             }
             gl.uniform1f(at.uT, (clock.currentTime ?? 0) / 1000);
             gl.uniform1f(at.uLayer, 0);

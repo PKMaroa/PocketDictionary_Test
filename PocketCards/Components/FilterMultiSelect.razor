@@ -41,6 +41,13 @@
     private readonly string _listId = $"list-{Guid.NewGuid():N}";
     private readonly HashSet<string> _expanded = [];
 
+    // TCG의 팩 트리는 선택지가 수백 개라, 그릴 때마다 트리를 다시 훑지 않도록 미리 계산해 둡니다.
+    private IReadOnlyList<(string Code, string Name)>? _treeOf;
+    private Func<string, string?>? _treeParent;
+    private ILookup<string, string> _children = Array.Empty<string>().ToLookup(c => c);
+    private HashSet<string> _partial = [];
+    private List<(string Code, string Name)> _shown = [];
+
     [Parameter, EditorRequired] public required string Label { get; set; }
     [Parameter, EditorRequired] public required IReadOnlyList<(string Code, string Name)> Options { get; set; }
     [Parameter, EditorRequired] public required IReadOnlySet<string> Selected { get; set; }
@@ -58,6 +65,19 @@
             @if (IsPartial(option.Value)) { <span class="sr-only">@T["(일부 선택)"]</span> }
         </label>;
 
+    protected override void OnParametersSet()
+    {
+        if (!ReferenceEquals(_treeOf, Options) || !Equals(_treeParent, Parent))
+        {
+            _treeOf = Options;
+            _treeParent = Parent;
+            _children = Options.Select(o => (o.Code, Parent: ParentOf(o.Code))).Where(o => o.Parent is not null).ToLookup(o => o.Parent!, o => o.Code);
+        }
+        // 고른 값의 상위 값 중 자신은 골라지지 않은 것이 "일부 선택"입니다.
+        _partial = Selected.SelectMany(Ancestors).Where(a => !Selected.Contains(a)).ToHashSet();
+        _shown = Options.Where(o => Selected.Contains(o.Code) && !(ParentOf(o.Code) is { } parent && Selected.Contains(parent))).ToList();
+    }
+
     private void Expand(string value)
     {
         if (!_expanded.Remove(value)) _expanded.Add(value);
@@ -65,7 +85,7 @@
 
     private string? ParentOf(string value) => Parent?.Invoke(value);
 
-    private IEnumerable<string> ChildrenOf(string value) => Parent is null ? [] : Options.Select(o => o.Code).Where(c => ParentOf(c) == value);
+    private IEnumerable<string> ChildrenOf(string value) => _children[value];
 
     private IEnumerable<string> Descendants(string value) => ChildrenOf(value).SelectMany(c => Descendants(c).Prepend(c));
 
@@ -75,10 +95,10 @@
     }
 
     // 접혀 있어도 안에 고른 값이 있다는 것을 알 수 있게 합니다.
-    private bool IsPartial(string value) => !Selected.Contains(value) && Descendants(value).Any(Selected.Contains);
+    private bool IsPartial(string value) => _partial.Contains(value);
 
     // 상위 값을 골랐으면 하위 값은 당연히 포함되므로 버튼에는 상위 값만 적습니다.
-    private List<(string Code, string Name)> Shown => Options.Where(o => Selected.Contains(o.Code) && !(ParentOf(o.Code) is { } parent && Selected.Contains(parent))).ToList();
+    private List<(string Code, string Name)> Shown => _shown;
 
     private string Summary => Selected.Count == 0 ? T["전체"] : string.Join(", ", Shown.Select(o => o.Name));
 

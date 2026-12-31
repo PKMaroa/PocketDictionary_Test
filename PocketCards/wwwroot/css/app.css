@@ -585,10 +585,11 @@ select:hover, .search input:hover, .keyword-panel [type=search]:hover, .range in
 }
 
 /* 테라스탈 연출. 테라스탈 포켓몬(IsTera)의 상세 창을 열면 한 번 나옵니다(CardArt.razor). 결정 색(--tera)은 카드 타입을 따릅니다.
-   카드가 살짝 작아져 위쪽에 자리를 만들면, 0.45초에 카드 위(포켓몬의 머리 위)에 테라스탈 문양이 생기고 가운데에 타입 문양(.tera-mark)이 떠오릅니다.
-   0.8초부터 수정 결정이 카드를 위에서 아래로 덮고, 2.05초에 터지듯 흩어지면서 카드가 밝게 빛납니다. 문양은 빛나며 떠 있다가 사라집니다.
-   빛과 결정은 js/tera.js가 그래픽 카드로 그립니다(data-mega="gl"). 그릴 수 없는 기기에서는 아래의 간단한 연출(data-mega="css")이 대신 나옵니다.
-   간단한 연출: 카드 뒤의 빛(.tera-back::before) → 문양(.tera b, .tera-mark) → 위에서 덮어 오는 수정(.tera::before) → 흩어지는 조각 6개(.tera i) */
+   1. 카드 자리의 바닥에서 수정 바위가 솟아오르고(0.12~1.05초), 금이 빛나며 떨립니다.
+   2. 1.6초에 바위가 깨지면서 조각이 튀고 수정 잔상이 퍼집니다.
+   3. 카드(가로 82%)가 나타나고 1.72초에 머리 위에 타입별 테라스탈 문양(.tera-mark, TeraJewel.razor)이 달립니다. 끝날 때 카드가 원래 크기로 돌아옵니다.
+   바위·조각·빛은 js/tera.js가 그래픽 카드로 그립니다(data-mega="gl"). 그릴 수 없는 기기에서는 아래의 간단한 연출(data-mega="css")이 대신 나옵니다.
+   간단한 연출: 카드 뒤의 빛(.tera-back::before) → 솟아오르는 수정 바위(.tera::before) → 흩어지는 조각 6개(.tera i) → 문양(.tera-mark) */
 .tera-art { --tera-time: 3.8s; }
 .tera-card { display: block; position: relative; transform-origin: 50% 100%; animation: tera-card var(--tera-time) linear; }
 .tera, .tera-back { position: absolute; inset: 0; pointer-events: none; }
@@ -596,45 +597,76 @@ select:hover, .search input:hover, .keyword-panel [type=search]:hover, .range in
 .tera canvas, .tera-back canvas { position: absolute; }
 .card-stage:has(.tera-art)::before { background: radial-gradient(circle at 50% 230px, #143457, #07122a 62%, #030712); }
 .card-stage:has(.tera-art[data-mega])::before { animation: dmax-dark var(--tera-time, 3.8s) linear; }
-.tera-art[data-mega=gl] .tera::before, .tera-art[data-mega=gl] .tera i, .tera-art[data-mega=gl] .tera b, .tera-art[data-mega=gl] .tera-back::before { display: none; }
-.tera-back::before, .tera::before, .tera i, .tera b { content: ""; position: absolute; opacity: 0; }
+.tera-art[data-mega=gl] .tera::before, .tera-art[data-mega=gl] .tera i, .tera-art[data-mega=gl] .tera-back::before { display: none; }
+.tera-back::before, .tera::before, .tera i { content: ""; position: absolute; opacity: 0; }
 .tera-back::before { inset: -12% -16%; border-radius: 30%; background: radial-gradient(closest-side, color-mix(in srgb, var(--tera) 85%, #fff), color-mix(in srgb, var(--tera) 45%, transparent) 60%, transparent); filter: blur(10px); animation: tera-aura var(--tera-time) linear; }
-.tera::before, .tera i, .tera b {
+.tera::before, .tera i {
     background: linear-gradient(118deg, transparent 0 28%, rgb(255 255 255 / .6) 31%, transparent 34% 58%, rgb(255 255 255 / .4) 61%, transparent 64%),
         conic-gradient(from 20deg, color-mix(in srgb, var(--tera) 55%, #fff), var(--tera), color-mix(in srgb, var(--tera) 55%, #000), color-mix(in srgb, var(--tera) 70%, #fff), var(--tera), color-mix(in srgb, var(--tera) 60%, #000), color-mix(in srgb, var(--tera) 55%, #fff));
 }
-/* 작아진 카드(가로 82%, 아래 맞춤)를 위에서부터 덮습니다. */
-.tera::before { z-index: 1; left: 9%; right: 9%; top: 18%; bottom: 0; border-radius: 4%; transform-origin: 50% 0; animation: tera-shell var(--tera-time) linear; }
-.tera i { z-index: 2; left: 50%; top: 59%; width: 20%; aspect-ratio: 1; margin: -10% 0 0 -10%; clip-path: polygon(50% 0, 100% 78%, 6% 100%); filter: drop-shadow(0 0 4px #fff); animation: tera-shard 1.3s 2.05s cubic-bezier(.15, .7, .4, 1) both; }
+/* 수정 바위. 끝이 뾰족한 기둥들이 모인 모양으로, 아래에서부터 자라 카드 자리와 그 위를 덮습니다. */
+.tera::before {
+    z-index: 1; left: 6%; right: 6%; top: 4%; bottom: 0; transform-origin: 50% 100%; filter: drop-shadow(0 0 6px var(--tera));
+    clip-path: polygon(0 100%, 0 72%, 6% 60%, 12% 68%, 14% 46%, 22% 32%, 27% 42%, 30% 22%, 38% 7%, 44% 17%, 50% 0, 56% 17%, 62% 7%, 70% 22%, 73% 42%, 78% 32%, 86% 46%, 88% 68%, 94% 60%, 100% 72%, 100% 100%);
+    animation: tera-shell var(--tera-time) linear;
+}
+.tera i { z-index: 2; left: 50%; top: 52%; width: 20%; aspect-ratio: 1; margin: -10% 0 0 -10%; clip-path: polygon(50% 0, 100% 78%, 6% 100%); filter: drop-shadow(0 0 4px #fff); animation: tera-shard 1.3s 1.6s cubic-bezier(.15, .7, .4, 1) both; }
 .tera i:nth-of-type(1) { --x: -190%; --y: -230%; --r: -220deg; }
 .tera i:nth-of-type(2) { --x: 210%; --y: -170%; --r: 260deg; width: 15%; }
 .tera i:nth-of-type(3) { --x: -240%; --y: 60%; --r: 180deg; }
 .tera i:nth-of-type(4) { --x: 230%; --y: 120%; --r: -200deg; width: 17%; }
 .tera i:nth-of-type(5) { --x: -60%; --y: 280%; --r: 240deg; width: 13%; }
 .tera i:nth-of-type(6) { --x: 70%; --y: -300%; --r: -260deg; }
-/* 문양의 결정과 가운데 타입 문양. 그래픽 카드로 그릴 때는 js/tera.js가 .tera-mark를 셰이더의 보석 자리로 옮깁니다. */
-.tera b { z-index: 2; left: 30%; top: -2.6%; width: 40%; aspect-ratio: 5 / 4; filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 8px var(--tera)); -webkit-mask: url("../images/tera-crown.svg") center / contain no-repeat; mask: url("../images/tera-crown.svg") center / contain no-repeat; transform-origin: 50% 82%; animation: tera-crown var(--tera-time) linear; }
-.tera-mark { position: absolute; z-index: 3; left: 45%; top: 16.3%; width: 10%; aspect-ratio: 1; translate: 0 -50%; opacity: 0; animation: tera-mark var(--tera-time) linear; }
-.tera-art[data-mega=gl] .tera-mark { translate: none; }
-.tera-mark .energy { width: 100%; height: 100%; background: none; filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 6px var(--tera)); }
-.tera-mark .energy svg { width: 100%; }
+/* 테라스탈 문양. 아래쪽 25%(띠)가 작아진 카드(가로 82%)의 윗변에 걸치도록, 카드 너비의 50%로 놓습니다.
+   그래픽 카드로 그릴 때는 js/tera.js가 매 장면 카드에 맞춰 옮깁니다. 면은 타입 색(--tera)을 밝게(tj-l), 그대로(tj-c), 어둡게(tj-d) 칠합니다. */
+.tera-mark { position: absolute; z-index: 3; left: 29.5%; top: -.4%; width: 41%; opacity: 0; transform-origin: 50% 88%; animation: tera-mark var(--tera-time) linear; }
+.tera-jewel { display: block; width: 100%; overflow: visible; filter: drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 7px var(--tera)); animation: tera-jewel var(--tera-time) linear; }
+.tera-jewel :is(path, circle, ellipse) { stroke: color-mix(in srgb, var(--tera) 30%, #fff); stroke-width: .8; stroke-linejoin: round; stroke-linecap: round; }
+.tera-jewel .tj-c { fill: color-mix(in srgb, var(--tera) 88%, #fff); }
+.tera-jewel .tj-l { fill: color-mix(in srgb, var(--tera) 45%, #fff); }
+.tera-jewel .tj-d { fill: color-mix(in srgb, var(--tera) 62%, #061024); }
+.tera-jewel .tj-k { fill: color-mix(in srgb, var(--tera) 22%, #050a18); stroke: none; }
+.tera-jewel .tj-w { fill: #fff; stroke: #fff; }
+.tera-jewel .tj-f { fill: #ffc94a; stroke: #fff6d0; }
+.tera-jewel .tj-s { fill: #f4fbff; stroke: #c9ecff; }
+.tera-jewel .tj-glint { fill: rgb(255 255 255 / .6); stroke: none; animation: tj-glint 1.8s 2s ease-in-out infinite; }
+.tera-jewel .tj-orbit { animation: tj-orbit 5s linear infinite; }
+/* 바위가 깨지는 42.1%(1.6초)까지 카드는 숨어 있다가, 밝게 빛나며 나타납니다. */
 @keyframes tera-card {
-    from { opacity: 0; transform: none; filter: brightness(.6); }
-    3% { opacity: 1; }
-    9% { transform: scale(.82); filter: brightness(.7) saturate(.8); }
-    43.4% { filter: brightness(.8) saturate(.6); }
-    53% { transform: scale(.82); filter: brightness(.95) saturate(.6); }
-    54% { transform: scale(.835); filter: brightness(1.7) saturate(.5); }
-    60% { transform: scale(.82); filter: brightness(1.2) saturate(1.1); }
-    74% { filter: none; }
+    from, 42% { opacity: 0; transform: scale(.82); filter: brightness(2); }
+    42.2% { opacity: 1; transform: scale(.86); filter: brightness(2.4) saturate(.4); }
+    50% { transform: scale(.82); filter: brightness(1.25) saturate(1.1); }
+    66% { filter: none; }
     86% { transform: scale(.82); }
     to { opacity: 1; transform: none; filter: none; }
 }
-@keyframes tera-aura { from { opacity: 0; transform: scale(.6); } 11.8% { opacity: .5; } 52% { opacity: 1; transform: scale(.9); } 57% { opacity: .9; transform: scale(1.05); } 85% { opacity: .35; } to { opacity: 0; transform: scale(1); } }
-@keyframes tera-shell { from, 21% { opacity: 0; transform: scaleY(0); } 22% { opacity: .6; } 43.4% { opacity: .6; transform: scaleY(1); } 53% { opacity: .75; transform: scaleY(1); filter: brightness(1.6); } 54% { opacity: 1; transform: scale(1.04); filter: brightness(2.6); } 57% { opacity: 0; transform: scale(1.12); } to { opacity: 0; } }
+@keyframes tera-aura { from { opacity: 0; transform: scale(.6); } 6% { opacity: .5; } 40% { opacity: 1; transform: scale(.9); } 44% { opacity: .9; transform: scale(1.05); } 85% { opacity: .35; } to { opacity: 0; transform: scale(1); } }
+@keyframes tera-shell {
+    from, 3% { opacity: 0; transform: scaleY(0); }
+    4% { opacity: .95; }
+    24% { transform: scaleY(1.05); }
+    28% { transform: scaleY(1); filter: drop-shadow(0 0 6px var(--tera)); }
+    39% { transform: translateX(-1%); } 40% { transform: translateX(1%); } 41% { transform: translateX(-1%); }
+    42% { opacity: 1; transform: scale(1.03); filter: drop-shadow(0 0 12px #fff) brightness(2.4); }
+    45% { opacity: 0; transform: scale(1.18); }
+    to { opacity: 0; }
+}
 @keyframes tera-shard { from { opacity: 0; transform: none; } 3% { opacity: 1; } 70% { opacity: 1; } to { opacity: 0; transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(.6); } }
-@keyframes tera-crown { from, 11.8% { opacity: 0; transform: scale(.2); } 16% { opacity: 1; transform: scale(1.12); } 20% { transform: scale(1); } 54% { filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 8px var(--tera)); } 56% { filter: drop-shadow(0 0 4px #fff) drop-shadow(0 0 22px var(--tera)) brightness(1.6); } 66% { filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 8px var(--tera)); } 88% { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(1); } }
-@keyframes tera-mark { from, 14% { opacity: 0; transform: scale(.3); } 18% { opacity: 1; transform: scale(1.2); } 22% { transform: scale(1); } 54% { transform: scale(1); } 56% { transform: scale(1.15); } 62% { transform: scale(1); } 88% { opacity: 1; } to { opacity: 0; transform: scale(1); } }
+/* 문양은 45.3%(1.72초)에 머리 위에서 튀어나오듯 달립니다. */
+@keyframes tera-mark {
+    from, 45.3% { opacity: 0; transform: translateY(14%) scale(.15, .05); }
+    47% { opacity: 1; transform: translateY(4%) scale(.7, 1.25); }
+    49.5% { transform: translateY(-3%) scale(1.12, .92); }
+    52% { transform: none; }
+    88% { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-4%); }
+}
+@keyframes tera-jewel {
+    from, 45.3% { filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 20px var(--tera)) brightness(3); }
+    56% { filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 12px var(--tera)) brightness(1.15); }
+    70%, to { filter: drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 7px var(--tera)); }
+}
+@keyframes tj-glint { from { transform: translateX(0); } 60%, to { transform: translateX(200px); } }
+@keyframes tj-orbit { to { transform: rotate(1turn); } }
 .tile-meta { display: flex; margin-top: 10px; justify-content: space-between; gap: 6px; color: var(--muted); font-size: .8125rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .set-name { overflow: hidden; text-overflow: ellipsis; }
 

@@ -98,11 +98,9 @@ public sealed class FilterOptions
         foreach (var (code, _) in options) // 상위 값이 항상 먼저 나옵니다.
             if (selected.Contains(code) || (parentOf(code) is { } parent && result.Contains(parent))) result.Add(code);
         // 하위 값을 모두 적은 주소면 상위 값도 고른 것입니다. 아래쪽부터 봐야 하므로 거꾸로 훑습니다.
+        var children = options.Select(o => (o.Code, Parent: parentOf(o.Code))).Where(o => o.Parent is not null).ToLookup(o => o.Parent!, o => o.Code);
         foreach (var (code, _) in options.Reverse())
-        {
-            var children = options.Where(o => parentOf(o.Code) == code).ToList();
-            if (children.Count > 0 && children.All(c => result.Contains(c.Code))) result.Add(code);
-        }
+            if (children[code].Any() && children[code].All(result.Contains)) result.Add(code);
         return result;
     }
 

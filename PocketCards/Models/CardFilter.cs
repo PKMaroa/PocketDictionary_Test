@@ -55,13 +55,19 @@ public sealed class CardFilter
     /// <summary>상세 정보가 있어야만 판단할 수 있는 조건을 쓰고 있는지 여부.</summary>
     private bool NeedsDetails => Types.Count + Elements.Count + Stages.Count + Keywords.Count + Retreats.Count + Weaknesses.Count + Abilities.Count + Costs.Count + CostTotals.Count > 0 || HasHp || HasDamage || SortsByDetails;
 
-    public static string Normalize(string text) =>
-        string.Concat(text.Where(c => !char.IsWhiteSpace(c))).ToLowerInvariant();
+    public static string Normalize(string text)
+    {
+        var buffer = new System.Text.StringBuilder(text.Length);
+        foreach (var c in text)
+            if (!char.IsWhiteSpace(c)) buffer.Append(char.ToLowerInvariant(c));
+        return buffer.ToString();
+    }
 
     /// <summary>띄어쓰기와 ex 카드의 ex를 뺀 이름의 글자 수. 언어에 따라 "이름 ex", "이름-ex", "이름ex"로 적혀 있습니다.</summary>
     public static int CountLetters(string name, bool isEx) =>
         new StringInfo(string.Concat((isEx ? Regex.Replace(name, "[ -]?ex$", "") : name).Where(c => !char.IsWhiteSpace(c)))).LengthInTextElements;
 
+    /// <param name="cards">기본 정렬(최신순) 순서로 늘어놓은 카드(CardCatalog.Cards). 기본 정렬이면 이 순서를 그대로 씁니다.</param>
     /// <param name="localName">선택한 언어의 카드 이름. 이 이름으로도 검색되고, 글자 수도 이 이름으로 셉니다.</param>
     public List<Card> Apply(IEnumerable<Card> cards, Func<Card, string> localName, out int missingDetails)
     {
@@ -72,8 +78,9 @@ public sealed class CardFilter
         var costs = Costs.Select(EnergyCost.Parse).ToArray();
 
         var basic = cards.Where(c =>
+            // TCG는 카드 이름이 한국어 하나뿐이고 SearchKey에 이미 들어 있어, 언어별 이름은 Pocket에서만 봅니다.
             words.All(w => c.SearchKey.Contains(w, StringComparison.Ordinal)
-                || localName(c).Contains(w, StringComparison.OrdinalIgnoreCase))
+                || (c.Game.UsesLanguageData && localName(c).Contains(w, StringComparison.OrdinalIgnoreCase)))
             && (NameLength == 0 || CountLetters(localName(c), c.IsEx) == NameLength)
             && (Packs.Count == 0 || Packs.Contains(c.Set.Series) || Packs.Contains(c.Set.Code) || c.PackIds.Any(Packs.Contains))
             && (Rarities.Count == 0 || Rarities.Contains(c.Rarity))
@@ -98,7 +105,7 @@ public sealed class CardFilter
                 && (CostTotals.Count == 0 || CostTotals.Contains(EnergyCost.Total(a)))) == true)
             && (!SortsByDetails || c.HasDetails));
 
-        // HP나 기술이 없는 카드(트레이너스 등)는 높은순이든 낮은순이든 맨 뒤에 둡니다.
+        // HP나 기술이 없는 카드(트레이너스 등)는 높은순이든 낮은순이든 맨 뒤에 둡니다. 기본 정렬(최신순)은 받은 순서 그대로입니다.
         return (Sort switch
         {
             "old" => result.OrderBy(c => c.Set.ReleaseDate).ThenBy(c => c.Set.Code, StringComparer.Ordinal).ThenBy(c => c.Number),
@@ -107,7 +114,7 @@ public sealed class CardFilter
             "hplow" => result.OrderBy(c => c.Info.Hp is null).ThenBy(c => c.Info.Hp).ThenByDescending(c => c.Set.ReleaseDate).ThenBy(c => c.Number),
             "dmg" => result.OrderBy(c => c.DamageRange is null).ThenByDescending(c => c.DamageRange?.Max).ThenByDescending(c => c.Set.ReleaseDate).ThenBy(c => c.Number),
             "dmglow" => result.OrderBy(c => c.DamageRange is null).ThenBy(c => c.DamageRange?.Max).ThenByDescending(c => c.Set.ReleaseDate).ThenBy(c => c.Number),
-            _ => result.OrderByDescending(c => c.Set.ReleaseDate).ThenBy(c => c.Set.Code, StringComparer.Ordinal).ThenBy(c => c.Number),
+            _ => result,
         }).ToList();
     }
 }

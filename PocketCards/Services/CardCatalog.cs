@@ -18,6 +18,7 @@ public sealed class CardCatalog(HttpClient http, CardTexts texts, UiText T, Card
     private Dictionary<string, KeywordDto> _keywordById = [];
     private List<Card> _distinct = [];
 
+    /// <summary>최신 세트가 앞에 오고, 같은 세트에서는 번호순입니다(CardFilter의 기본 정렬).</summary>
     public IReadOnlyList<Card> Cards { get; private set; } = [];
 
     /// <summary>최신 세트가 앞에 옵니다.</summary>
@@ -133,6 +134,8 @@ public sealed class CardCatalog(HttpClient http, CardTexts texts, UiText T, Card
             });
         }
 
+        // 검색할 때마다 정렬하지 않도록 기본 순서(최신순, CardFilter의 기본 정렬)로 한 번 늘어놓습니다. TCG는 2만 장이 넘습니다.
+        cards = [.. cards.OrderByDescending(c => c.Set.ReleaseDate).ThenBy(c => c.Set.Code, StringComparer.Ordinal).ThenBy(c => c.Number)];
         _byId = cards.ToDictionary(c => c.Id);
         _byCardId = cards.ToLookup(c => c.Info.Id);
         // 같은 카드가 여러 번 수록됐으면 처음 나온 것을 대표로 씁니다.
