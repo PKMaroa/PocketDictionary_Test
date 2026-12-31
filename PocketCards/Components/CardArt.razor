@@ -3,10 +3,12 @@
 @* 레어도별 빛 효과가 있는 카드 그림. 카드 목록(Large=false)과 상세 창(Large=true)에서 마우스를 올리면 효과가 나옵니다.
    상세 창의 메가진화 포켓몬은 메가진화 연출이 먼저 나오고 그 뒤에 카드가 나타납니다. 모양은 app.css의 "레어도별 빛 효과", "메가진화 연출"과 js/mega.js에 있습니다.
    상세 창의 포켓몬 VMAX는 카드가 붉은 빛 속에서 점점 커지고, 다 커지면 붉은 구름 3개가 카드 위쪽을 맴도는 다이맥스 연출이 나옵니다(app.css의 "다이맥스 연출", js/dynamax.js).
-   상세 창의 테라스탈 포켓몬은 카드 위(포켓몬의 머리 위)에 타입마다 모양이 다른 테라스탈 문양(TeraJewel)이 생기면서 수정 결정이 카드를 덮었다가 흩어지는 연출이 나옵니다(app.css의 "테라스탈 연출", js/tera.js).
+   상세 창의 테라스탈 포켓몬은 바닥에서 솟아오른 수정 바위가 깨지고, 카드가 머리 위에 타입별 테라스탈 문양(TeraJewel)을 달고 나타나는 연출이 나옵니다(app.css의 "테라스탈 연출", js/tera.js).
+   상세 창의 포켓몬 GX는 타입별 Z크리스탈(ZCrystal)이 돌며 Z파워를 모았다가 터지고, 카드가 Z파워의 기운을 두르고 나타나는 연출이 나옵니다(app.css의 "Z파워 연출", js/zpower.js).
    상단 바의 "이펙트 효과"를 끄면 모두 나오지 않습니다. *@
-<span class="card-art @(ShowsGlow ? $"fx {Labels.GlowClass(Card.Rarity)}" : null) @(_effect is not null ? "evolving" : null) @(_effect == Effect.Dynamax ? "dmax-art" : null) @(_effect == Effect.Tera ? "tera-art" : null)"
-      style="@(_effect == Effect.Tera ? $"--tera: {TeraColor}" : null)" data-tera="@(_effect == Effect.Tera ? (Card.IsStellar ? "stellar" : TeraColor) : null)" @ref="_art">
+<span class="card-art @(ShowsGlow ? $"fx {Labels.GlowClass(Card.Rarity)}" : null) @(_effect is not null ? "evolving" : null) @(_effect == Effect.Dynamax ? "dmax-art" : null) @(_effect == Effect.Tera ? "tera-art" : null) @(_effect == Effect.Gx ? "gx-art" : null)"
+      style="@(_effect switch { Effect.Tera => $"--tera: {TeraColor}", Effect.Gx => $"--z: {ZColor}", _ => null })"
+      data-tera="@(_effect == Effect.Tera ? (Card.IsStellar ? "stellar" : TeraColor) : null)" data-z="@(_effect == Effect.Gx ? ZColor : null)" @ref="_art">
     @if (_effect == Effect.Mega)
     {
         <span class="mega-card"><CardImage Card="Card" Large="true" /></span>
@@ -30,6 +32,16 @@
             <span class="tera-mark"><TeraJewel Type="@(Card.IsStellar ? "stellar" : Card.Info.Elements?.FirstOrDefault() ?? "colorless")" /></span>
         </span>
     }
+    else if (_effect == Effect.Gx)
+    {
+        @* 빛과 Z파워의 기운은 카드 뒤(.gx-back), 빛줄기·불꽃과 Z크리스탈은 카드 앞(.gx)에 그립니다. i는 간단한 연출의 불꽃입니다. *@
+        <span class="gx-back" aria-hidden="true"></span>
+        <span class="gx-card"><CardImage Card="Card" Large="true" /></span>
+        <span class="gx" aria-hidden="true">
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            <span class="gx-crystal"><ZCrystal Type="@(Card.Info.Elements?.FirstOrDefault() ?? "colorless")" /></span>
+        </span>
+    }
     else
     {
         <CardImage Card="Card" Large="Large" />
@@ -46,7 +58,7 @@
 
     [CascadingParameter] public required SiteEffects Effects { get; set; }
 
-    private enum Effect { Mega, Dynamax, Tera }
+    private enum Effect { Mega, Dynamax, Tera, Gx }
 
     // 테라스탈 결정의 색. 카드의 첫 번째 타입을 따르고, 스텔라는 이 색 대신 무지개색으로 그립니다.
     private static readonly Dictionary<string, string> TeraColors = new()
@@ -56,7 +68,17 @@
         ["dragon"] = "#d8a72a", ["fairy"] = "#ff8fd0", ["colorless"] = "#e8eef5",
     };
 
-    private string TeraColor => Card.IsStellar ? "#9fe4ff" : TeraColors.GetValueOrDefault(Card.Info.Elements?.FirstOrDefault() ?? "", "#9fe4ff");
+    // Z크리스탈의 색. 게임의 Z크리스탈 색을 따릅니다(드래곤은 남보라, 악은 검보라, 무색은 노말Z의 흰색).
+    private static readonly Dictionary<string, string> ZColors = new()
+    {
+        ["grass"] = "#3fd05a", ["fire"] = "#ff4a2a", ["water"] = "#2f8cff", ["lightning"] = "#ffd21e",
+        ["psychic"] = "#ff4fa8", ["fighting"] = "#d8662a", ["darkness"] = "#5a4a80", ["metal"] = "#a9bccf",
+        ["dragon"] = "#5b5ff0", ["fairy"] = "#ff8fd0", ["colorless"] = "#e6e8ec",
+    };
+
+    private string ZColor => ZColors.GetValueOrDefault(Card.Info.Elements?.FirstOrDefault() ?? "", "#e6e8ec");
+
+    private string TeraColor =>Card.IsStellar ? "#9fe4ff" : TeraColors.GetValueOrDefault(Card.Info.Elements?.FirstOrDefault() ?? "", "#9fe4ff");
 
     private ElementReference _art;
     private Effect? _effect;
@@ -67,14 +89,14 @@
 
     protected override void OnInitialized()
     {
-        _effect = !Large || !Effects.On ? null : Card.IsMega ? Effect.Mega : Card.IsVmax ? Effect.Dynamax : Card.IsTera ? Effect.Tera : null;
+        _effect = !Large || !Effects.On ? null : Card.IsMega ? Effect.Mega : Card.IsVmax ? Effect.Dynamax : Card.IsTera ? Effect.Tera : Card.IsGx ? Effect.Gx : null;
         _ready = _effect is null;
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (!firstRender || _effect is null) return;
-        await JS.InvokeVoidAsync(_effect switch { Effect.Mega => "pocketCards.evolve", Effect.Dynamax => "pocketCards.dynamax", _ => "pocketCards.terastal" }, _art);
+        await JS.InvokeVoidAsync(_effect switch { Effect.Mega => "pocketCards.evolve", Effect.Dynamax => "pocketCards.dynamax", Effect.Tera => "pocketCards.terastal", _ => "pocketCards.zpower" }, _art);
         _ready = true;
         StateHasChanged();
     }

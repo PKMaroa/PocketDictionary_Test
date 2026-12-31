@@ -63,9 +63,19 @@ public sealed class CardFilter
         return buffer.ToString();
     }
 
-    /// <summary>띄어쓰기와 ex 카드의 ex를 뺀 이름의 글자 수. 언어에 따라 "이름 ex", "이름-ex", "이름ex"로 적혀 있습니다.</summary>
-    public static int CountLetters(string name, bool isEx) =>
-        new StringInfo(string.Concat((isEx ? Regex.Replace(name, "[ -]?ex$", "") : name).Where(c => !char.IsWhiteSpace(c)))).LengthInTextElements;
+    // TCG 카드 이름 뒤에 붙는 영문 표기(포켓몬 EX, GX, V, VMAX, VSTAR, V-UNION, BREAK, LV.X). "두트리오V"처럼 붙여 쓴 카드도 있습니다.
+    // 대문자만 찾으므로 폴리곤Z, 폴리곤2, 메가리자몽X처럼 이름에 들어 있는 글자는 그대로 셉니다.
+    private static readonly Regex NameMark = new(@"[ -]?(?:EX|GX|VMAX|VSTAR|V-UNION|V|BREAK|LV\.X)$", RegexOptions.CultureInvariant);
+
+    /// <summary>
+    /// 띄어쓰기와 이름 뒤의 영문 표기를 뺀 이름의 글자 수. 포켓몬 ex의 ex는 언어에 따라 "이름 ex", "이름-ex", "이름ex"로 적혀 있고,
+    /// 이름이 ex로 끝나는 다른 말과 헷갈리지 않도록 ex 카드일 때만 뺍니다.
+    /// </summary>
+    public static int CountLetters(string name, bool isEx)
+    {
+        var bare = isEx ? Regex.Replace(name, "[ -]?ex$", "") : NameMark.Replace(name, "");
+        return new StringInfo(string.Concat(bare.Where(c => !char.IsWhiteSpace(c)))).LengthInTextElements;
+    }
 
     /// <param name="cards">기본 정렬(최신순) 순서로 늘어놓은 카드(CardCatalog.Cards). 기본 정렬이면 이 순서를 그대로 씁니다.</param>
     /// <param name="localName">선택한 언어의 카드 이름. 이 이름으로도 검색되고, 글자 수도 이 이름으로 셉니다.</param>

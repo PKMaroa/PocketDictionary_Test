@@ -173,7 +173,6 @@
   "하이클래스팩에는 예전 세트의 카드가 같은 일러스트로 다시 실려 있습니다. 체크하면 그 카드들을 빼고 보여 줍니다.": "Deluxepacks enthalten Karten aus früheren Erweiterungen mit derselben Illustration. Mit diesem Häkchen blendest du sie aus.",
   "하이클래스팩에서 처음 나온 특별 일러스트와 색이 다른 포켓몬은 빠지지 않습니다.": "Besondere Illustrationen und schillernde Pokémon, die zuerst in einem Deluxepack erschienen sind, werden nicht ausgeblendet.",
   "기본, 1진화, 2진화 포켓몬을 나눕니다.": "Unterscheidet Basis-, Phase-1- und Phase-2-Pokémon.",
-  "카드 이름의 글자 수가 적은 숫자와 같은 카드만 나옵니다. 띄어쓰기와 포켓몬 ex의 ex는 세지 않고, 0이면 거르지 않습니다.": "Zeigt nur Karten, deren Name genau so viele Zeichen hat. Leerzeichen und das „ex“ von Pokémon-ex zählen nicht mit, bei 0 wird nicht gefiltert.",
   "3을 적으면 [[피카츄]]와 [[피카츄 ex]]가 모두 나옵니다.": "Mit 7 erscheinen sowohl [[Pikachu]] als auch [[Pikachu ex]].",
   "최소값과 최대값을 적습니다. 적은 값도 포함하며, 한쪽만 적어도 됩니다.": "Gib einen Mindest- und einen Höchstwert ein. Die Werte selbst zählen mit, und einer allein genügt.",
   "최소값에 150만 적으면 HP 150 이상인 포켓몬이 모두 나옵니다.": "Gibst du nur 150 als Mindestwert ein, erscheinen alle Pokémon mit 150 KP oder mehr.",
@@ -607,5 +606,8 @@
   "포켓몬 카드 게임 Pocket의 카드 사전과 덱 빌드에서 종류 필터에 \"메가진화 포켓몬 ex\"를 따로 나눴습니다.": "Im Kartenlexikon und Deck-Editor von Pokémon-Sammelkartenspiel-Pocket ist „Mega-Entwicklungs-Pokémon-ex“ jetzt eine eigene Option im Art-Filter.",
   "**포켓몬**(일반, ex, 메가진화 ex)과 **트레이너스**(서포트, 아이템, 포켓몬의 도구, 스타디움, 화석)로 묶여 있고, 팩처럼 **+**를 누르면 하나씩 고를 수 있습니다.": "Gruppiert in **Pokémon** (ohne ex, ex, Mega-Entwicklungs-ex) und **Trainer** (Unterstützer, Item, Pokémon-Ausrüstung, Stadion, Fossil). Wie bei den Packs kannst du mit **+** einzeln wählen.",
   "[[포켓몬(일반)]]에는 ex가, [[포켓몬 ex]]에는 메가진화 포켓몬 ex가 들어 있지 않습니다. 모두 보려면 [[포켓몬]]을 체크하세요.": "[[Pokémon (ohne ex)]] enthält keine ex, und [[Pokémon-ex]] enthält keine Mega-Entwicklungs-Pokémon-ex. Um alle Pokémon zu sehen, hake [[Pokémon]] an.",
-  "테라스탈 포켓몬의 상세 창을 열면 테라스탈 연출이 나옵니다. 바닥에서 솟아오른 수정 바위가 깨지면서 수정 잔상이 퍼지고, 카드가 머리 위에 타입별 테라스탈 문양을 달고 나타납니다.": "Beim Öffnen der Details eines Terakristall-Pokémon wird jetzt eine Terakristallisierungs-Animation abgespielt. Ein Kristallfelsen steigt aus dem Boden und zerspringt, Kristall-Nachbilder breiten sich aus, und die Karte erscheint mit dem Tera-Juwel ihres Typs über dem Kopf."
+  "테라스탈 포켓몬의 상세 창을 열면 테라스탈 연출이 나옵니다. 바닥에서 솟아오른 수정 바위가 깨지면서 수정 잔상이 퍼지고, 카드가 머리 위에 타입별 테라스탈 문양을 달고 나타납니다.": "Beim Öffnen der Details eines Terakristall-Pokémon wird jetzt eine Terakristallisierungs-Animation abgespielt. Ein Kristallfelsen steigt aus dem Boden und zerspringt, Kristall-Nachbilder breiten sich aus, und die Karte erscheint mit dem Tera-Juwel ihres Typs über dem Kopf.",
+  "포켓몬 GX의 상세 창을 열면 Z파워 연출이 나옵니다. 타입별 Z크리스탈이 돌며 Z파워를 모았다가 터지고, 카드가 타입 색의 Z파워 기운을 두르고 나타납니다.": "Beim Öffnen der Details eines Pokémon-GX wird jetzt eine Z-Kraft-Animation abgespielt. Ein Z-Kristall vom Typ der Karte dreht sich, sammelt Z-Kraft und zerbirst, und die Karte erscheint in einer Z-Kraft-Aura in der Farbe ihres Typs.",
+  "카드 이름의 글자 수가 적은 숫자와 같은 카드만 나옵니다. 띄어쓰기와 이름 뒤에 붙는 ex, GX, V, VMAX 같은 영문 표기는 세지 않고, 0이면 거르지 않습니다.": "Es werden nur Karten angezeigt, deren Name genau die eingegebene Anzahl Buchstaben hat. Leerzeichen und Zusätze nach dem Namen wie ex, GX, V oder VMAX werden nicht gezählt; 0 bedeutet kein Filter.",
+  "TCG의 \"이름 글자 수\" 필터에서 ex뿐 아니라 이름 뒤에 붙는 EX, GX, V, VMAX, VSTAR, V-UNION, BREAK, LV.X 같은 영문 표기도 세지 않습니다.": "Der TCG-Filter „Namenslänge“ zählt Zusätze nach dem Namen nicht mehr mit – neben ex auch EX, GX, V, VMAX, VSTAR, V-UNION, BREAK und LV.X."
 }

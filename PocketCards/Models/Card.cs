@@ -61,6 +61,9 @@ public sealed class Card
     /// <summary>테라스탈 포켓몬인지. TCG 데이터에는 테라스탈 규칙이 에너지가 없는 "테라스탈" 기술로 들어 있습니다.</summary>
     public bool IsTera => Info.Attacks is { } attacks && attacks.Any(a => a.Name == "테라스탈" && a.Cost.Length == 0);
 
+    /// <summary>포켓몬 GX인지. TCG 카드에만 있고, "이븐곰 GX"처럼 이름이 GX로 끝납니다(띄어 쓰지 않은 카드도 있습니다).</summary>
+    public bool IsGx => Info.Type == "pokemon" && Name.EndsWith("GX", StringComparison.Ordinal);
+
     /// <summary>테라파고스는 모든 타입의 힘을 지닌 스텔라 테라스탈입니다.</summary>
     public bool IsStellar => IsTera && Name.StartsWith("테라파고스", StringComparison.Ordinal);
 
