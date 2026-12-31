@@ -101,7 +101,7 @@ public static partial class TcgBuilder
         if (setCode is "promo" or "dppromo" || PromoIdRegex().IsMatch(koId)) setCode = PromoPrefix + series;
 
         return new Source(
-            koId, Clean(name), Text(c, "card_type") ?? "", image, series, setCode, Text(c, "set_full_name") ?? setCode,
+            koId, CardName(name), Text(c, "card_type") ?? "", image, series, setCode, Text(c, "set_full_name") ?? setCode,
             // 썬&문 초기의 A 마크는 공식 사이트에 소문자(a)로 적혀 있습니다.
             Text(c, "number") ?? "", Text(c, "rarity"), Text(c, "regulation") is { } reg && reg != "none" ? (reg.Length == 1 ? reg.ToUpperInvariant() : reg) : null,
             Text(c, "stage"), Int(c, "hp"),
@@ -141,8 +141,15 @@ public static partial class TcgBuilder
             ? Array(v, "type").Select(t => Elements.GetValueOrDefault(t)).FirstOrDefault(t => t is not null)
             : null;
 
-    // "[s]번개[/s]" 같은 표시를 없앱니다.
+    // "[s]번개[/s]" 같은 표시와 엑셀에서 옮기며 남은 줄바꿈 표시(_x000D_)를 없앱니다.
     private static string Clean(string text) => SpacesRegex().Replace(MarkupRegex().Replace(text, " "), " ").Trim();
+
+    // 레지에레키 VMAX 한 장은 공식 사이트에 "레지에레키 VMAX [다이맥스]"로 적혀 있어, 다른 VMAX와 같은 이름 꼴로 맞춥니다.
+    private static string CardName(string text)
+    {
+        var name = Clean(text);
+        return name.EndsWith(" VMAX [다이맥스]", StringComparison.Ordinal) ? name[..^" [다이맥스]".Length] : name;
+    }
 
     /// <summary>효과 글을 다듬습니다. 에너지 이름은 기호로 바꾸고, 아이콘이 있던 자리에 남은 빈칸을 없앱니다.</summary>
     public static string Effect(string text)
@@ -306,7 +313,7 @@ public static partial class TcgBuilder
         }
     }
 
-    [GeneratedRegex(@"\[/?s\]|\[P\]")] private static partial Regex MarkupRegex();
+    [GeneratedRegex(@"\[/?s\]|\[P\]|_x000D_")] private static partial Regex MarkupRegex();
     [GeneratedRegex(@"(?<![A-Za-z])(Grass|Fire|Water|Lightning|Psychic|Fighting|Darkness|Dark|Metal|Fairy|Dragon|Colorless)(?![A-Za-z])")] private static partial Regex EnergyNameRegex();
     [GeneratedRegex(@"(독|화상|마비|잠듦|혼란|기절|후퇴) (?!에너지)(?=(으로|로|이|가|을|를|은|는|에|하|시|했|할|한|된|되|와|과))")] private static partial Regex StatusSpaceRegex();
     [GeneratedRegex(@"\s+")] private static partial Regex SpacesRegex();
