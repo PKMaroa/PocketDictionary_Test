@@ -610,5 +610,6 @@
   "포켓몬 GX의 상세 창을 열면 Z파워 연출이 나옵니다. 타입별 Z크리스탈이 돌며 Z파워를 모았다가 터지고, 카드가 타입 색의 Z파워 기운을 두르고 나타납니다.": "Aprendo i dettagli di un Pokémon-GX parte un effetto di Potere Z. Un Cristallo Z del tipo della carta ruota accumulando Potere Z e poi esplode, e la carta appare avvolta da un'aura di Potere Z del colore del suo tipo.",
   "카드 이름의 글자 수가 적은 숫자와 같은 카드만 나옵니다. 띄어쓰기와 이름 뒤에 붙는 ex, GX, V, VMAX 같은 영문 표기는 세지 않고, 0이면 거르지 않습니다.": "Vengono mostrate solo le carte il cui nome ha esattamente il numero di lettere inserito. Spazi e sigle dopo il nome come ex, GX, V o VMAX non vengono contati; 0 significa nessun filtro.",
   "TCG의 \"이름 글자 수\" 필터에서 ex뿐 아니라 이름 뒤에 붙는 EX, GX, V, VMAX, VSTAR, V-UNION, BREAK, LV.X 같은 영문 표기도 세지 않습니다.": "Il filtro \"Lunghezza del nome\" del GCC non conta più le sigle dopo il nome: non solo ex, ma anche EX, GX, V, VMAX, VSTAR, V-UNION, BREAK e LV.X.",
-  "M진화 포켓몬 EX(M리자몽 EX 등)도 상세 창을 열면 메가진화 연출이 나옵니다.": "Aprendo i dettagli di un Pokémon-EX Megaevoluto (come M Charizard-EX) parte anche l'effetto di megaevoluzione."
+  "M진화 포켓몬 EX(M리자몽 EX 등)도 상세 창을 열면 메가진화 연출이 나옵니다.": "Aprendo i dettagli di un Pokémon-EX Megaevoluto (come M Charizard-EX) parte anche l'effetto di megaevoluzione.",
+  "메가진화하는 태그 팀 GX(메가깜까미&마기라스 GX 등)는 메가진화 연출에 이어 Z파워 연출이 나옵니다.": "Le carte TAG TEAM-GX che megaevolvono (come Mega Sableye e Tyranitar-GX) mostrano l'effetto di megaevoluzione seguito da quello di Potere Z."
 }

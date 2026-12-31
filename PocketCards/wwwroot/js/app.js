@@ -206,6 +206,32 @@ window.pocketCards = {
         if (drawn && clock) await zpower.play(art, clock);
         else await clock?.finished.catch(() => { });
     },
+    // 메가진화하는 태그 팀 GX처럼 기믹이 둘인 카드는 연출을 이어 붙입니다.
+    // 메가진화 연출(.mega)을 빛이 구체가 되어 터지는 데까지만 틀고, 그동안 멈춰 둔 Z파워 연출을 처음부터 틀어 카드가 나타납니다.
+    megaZpower: async art => {
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const [megaDrawn, zDrawn] = await Promise.all([prepareMega(), prepareZ()]);
+        if (!art?.isConnected) return;
+        const drawn = megaDrawn && zDrawn, layer = art.querySelector('.mega');
+        art.dataset.mega = drawn ? 'gl' : 'css';
+        const rest = art.getAnimations({ subtree: true }).filter(a => !a.effect?.target?.closest('.mega'));
+        rest.forEach(a => a.pause());
+        // 구체가 터진 섬광 속(그래픽 1.6초, 간단한 연출 1.1초)에서 메가진화 연출을 끊어, 메가진화 문양이 나오기 전에 Z크리스탈로 넘어갑니다.
+        const intro = layer.getAnimations()[0], cut = drawn ? 1600 : 1100;
+        const megaDone = drawn && intro ? megaEvolution.play(art, intro) : Promise.resolve();
+        await new Promise(resolve => {
+            const tick = () => !art.isConnected || !intro || intro.playState !== 'running' || intro.currentTime >= cut ? resolve() : requestAnimationFrame(tick);
+            tick();
+        });
+        intro?.finish();
+        layer.hidden = true;
+        await megaDone;
+        if (!art.isConnected) return;
+        rest.forEach(a => a.play());
+        const clock = art.querySelector('.gx').getAnimations()[0];
+        if (drawn && clock) await zpower.play(art, clock);
+        else await clock?.finished.catch(() => { });
+    },
     // 터치 화면에서는 키보드가 창을 가리므로 마우스를 쓸 때만 검색창(data-focus)에 바로 입력하게 합니다.
     showDialog: dialog => {
         if (!dialog || dialog.open) return;

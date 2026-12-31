@@ -5,6 +5,7 @@
    상세 창의 포켓몬 VMAX는 카드가 붉은 빛 속에서 점점 커지고, 다 커지면 붉은 구름 3개가 카드 위쪽을 맴도는 다이맥스 연출이 나옵니다(app.css의 "다이맥스 연출", js/dynamax.js).
    상세 창의 테라스탈 포켓몬은 바닥에서 솟아오른 수정 바위가 깨지고, 카드가 머리 위에 타입별 테라스탈 문양(TeraJewel)을 달고 나타나는 연출이 나옵니다(app.css의 "테라스탈 연출", js/tera.js).
    상세 창의 포켓몬 GX는 타입별 Z크리스탈(ZCrystal)이 돌며 Z파워를 모았다가 터지고, 카드가 Z파워의 기운을 두르고 나타나는 연출이 나옵니다(app.css의 "Z파워 연출", js/zpower.js).
+   기믹이 둘 이상인 카드는 연출을 이어 붙입니다. 메가진화하는 태그 팀 GX는 메가진화 연출의 앞부분 뒤에 Z파워 연출이 이어집니다.
    상단 바의 "이펙트 효과"를 끄면 모두 나오지 않습니다. *@
 <span class="card-art @(ShowsGlow ? $"fx {Labels.GlowClass(Card.Rarity)}" : null) @(_effect is not null ? "evolving" : null) @(_effect == Effect.Dynamax ? "dmax-art" : null) @(_effect == Effect.Tera ? "tera-art" : null) @(_effect == Effect.Gx ? "gx-art" : null)"
       style="@(_effect switch { Effect.Tera => $"--tera: {TeraColor}", Effect.Gx => $"--z: {ZColor}", _ => null })"
@@ -37,6 +38,11 @@
         @* 빛과 Z파워의 기운은 카드 뒤(.gx-back), 빛줄기·불꽃과 Z크리스탈은 카드 앞(.gx)에 그립니다. i는 간단한 연출의 불꽃입니다. *@
         <span class="gx-back" aria-hidden="true"></span>
         <span class="gx-card"><CardImage Card="Card" Large="true" /></span>
+        @if (_chain)
+        {
+            @* 메가진화도 하는 GX(태그 팀): 메가진화 연출의 앞부분(빛이 구체가 되어 터지기까지)을 먼저 틉니다(app.js의 chain). *@
+            <span class="mega" aria-hidden="true"><i></i><i></i><i></i></span>
+        }
         <span class="gx" aria-hidden="true">
             <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
             <span class="gx-crystal"><ZCrystal Type="@(Card.Info.Elements?.FirstOrDefault() ?? "colorless")" /></span>
@@ -82,6 +88,9 @@
 
     private ElementReference _art;
     private Effect? _effect;
+
+    // 메가진화 연출의 앞부분을 먼저 틀고 GX 연출로 이어 가는지
+    private bool _chain;
     private bool _ready;
 
     // 연출이 끝날 때까지 빛 효과를 미룹니다.
@@ -89,14 +98,16 @@
 
     protected override void OnInitialized()
     {
-        _effect = !Large || !Effects.On ? null : Card.IsMega ? Effect.Mega : Card.IsVmax ? Effect.Dynamax : Card.IsTera ? Effect.Tera : Card.IsGx ? Effect.Gx : null;
+        // 기믹이 둘 이상이면 연출을 이어 붙입니다. 지금 데이터에서는 메가진화하는 태그 팀 GX만 해당합니다.
+        _effect = !Large || !Effects.On ? null : Card.IsGx ? Effect.Gx : Card.IsMega ? Effect.Mega : Card.IsVmax ? Effect.Dynamax : Card.IsTera ? Effect.Tera : null;
+        _chain = _effect == Effect.Gx && Card.IsMega;
         _ready = _effect is null;
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (!firstRender || _effect is null) return;
-        await JS.InvokeVoidAsync(_effect switch { Effect.Mega => "pocketCards.evolve", Effect.Dynamax => "pocketCards.dynamax", Effect.Tera => "pocketCards.terastal", _ => "pocketCards.zpower" }, _art);
+        await JS.InvokeVoidAsync(_effect switch { Effect.Mega => "pocketCards.evolve", Effect.Dynamax => "pocketCards.dynamax", Effect.Tera => "pocketCards.terastal", _ => _chain ? "pocketCards.megaZpower" : "pocketCards.zpower" }, _art);
         _ready = true;
         StateHasChanged();
     }
