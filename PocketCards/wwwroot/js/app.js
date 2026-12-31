@@ -136,11 +136,20 @@ const prepareMega = async () => {
     } catch { return false; }
 };
 
+// 다이맥스 연출을 그래픽 카드로 그릴 수 있는지. 처음 부를 때 dynamax.js를 받아 준비합니다.
+const prepareDynamax = async () => {
+    try {
+        if (!window.dynamax) await script(`js/dynamax.js${version}`);
+        return dynamax.prepare();
+    } catch { return false; }
+};
+
 const scrollPage = window.scrollTo;
 
 window.pocketCards = {
     // 메가 진화 버튼이 있는 상세 창을 열면 미리 준비해 두어, 눌렀을 때 바로 시작합니다.
     prepareMega: () => { if (!matchMedia('(prefers-reduced-motion: reduce)').matches) prepareMega(); },
+    prepareDynamax: () => { if (!matchMedia('(prefers-reduced-motion: reduce)').matches) prepareDynamax(); },
     // 메가진화 연출을 시작하고 끝날 때까지 기다립니다. data-mega를 적기 전에는 CSS 애니메이션이 첫 장면에서 멈춰 있습니다.
     evolve: async art => {
         if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -149,6 +158,16 @@ window.pocketCards = {
         art.dataset.mega = drawn ? 'gl' : 'css';
         const clock = art.querySelector('.mega').getAnimations()[0];
         if (drawn && clock) await megaEvolution.play(art, clock);
+        else await clock?.finished.catch(() => { });
+    },
+    // 포켓몬 VMAX의 다이맥스 연출. 메가진화 연출과 같은 방식이고 js/dynamax.js가 그립니다.
+    dynamax: async art => {
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const drawn = await prepareDynamax();
+        if (!art?.isConnected) return;
+        art.dataset.mega = drawn ? 'gl' : 'css';
+        const clock = art.querySelector('.dmax').getAnimations()[0];
+        if (drawn && clock) await dynamax.play(art, clock);
         else await clock?.finished.catch(() => { });
     },
     // 터치 화면에서는 키보드가 창을 가리므로 마우스를 쓸 때만 검색창(data-focus)에 바로 입력하게 합니다.

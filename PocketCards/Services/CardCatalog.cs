@@ -71,6 +71,10 @@ public sealed class CardCatalog(HttpClient http, CardTexts texts, UiText T, Card
     public IReadOnlyList<IReadOnlyList<Card>> MegaEvolutions(Card card) =>
         Cards.Where(c => c.IsMega && !c.IsReprint && c.Info.EvolvesFrom == card.Name).GroupBy(c => c.Name).Select(g => g.ToList()).ToList();
 
+    /// <summary>이 포켓몬 V에서 다이맥스하는 포켓몬 VMAX. TCG 데이터에는 진화 전 이름이 없어 "리자몽 V" → "리자몽 VMAX"처럼 이름으로 찾습니다.</summary>
+    public IReadOnlyList<IReadOnlyList<Card>> Dynamaxes(Card card) => !card.Name.EndsWith(" V", StringComparison.Ordinal) ? [] :
+        Cards.Where(c => c.Name == card.Name + "MAX").GroupBy(c => c.Name).Select(g => g.ToList()).ToList();
+
     // Pocket은 영문 이름과 "Psychic attack" 같은 기술 이름으로, TCG는 한국어 카드 이름으로 지목합니다.
     private static bool Mentions(Card from, Card to) => from.Info.Mentions?.Any(m =>
         m == Plain(to.Info.EnglishName) || (to.Game.UsesLanguageData ? to.Info.Attacks?.Any(a => m == $"{Plain(a.Name)} attack") == true : m == to.Name)) == true;

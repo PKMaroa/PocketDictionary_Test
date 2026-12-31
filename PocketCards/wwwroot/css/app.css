@@ -533,6 +533,56 @@ select:hover, .search input:hover, .keyword-panel [type=search]:hover, .range in
 @keyframes mega-shock { from { opacity: 0; transform: scale(.4); } 15% { opacity: 1; } to { opacity: 0; transform: scale(1.55); } }
 @keyframes mega-flash { from { opacity: 0; transform: scale(.7); } 25% { opacity: 1; } to { opacity: 0; transform: scale(1.35); } }
 @keyframes mega-mark { from { opacity: 0; transform: scale(1.7) rotate(-20deg); } 25% { opacity: 1; transform: none; } 65% { opacity: 1; } to { opacity: 0; transform: scale(1.12); } }
+
+/* 다이맥스 연출. 포켓몬 VMAX(IsVmax)의 상세 창을 열면 한 번 나옵니다(CardArt.razor).
+   카드가 붉은 그림자 모습으로 세 번에 걸쳐 커지고(dmax-grow), 1.6초에 다 커지면서 섬광과 함께 본래 색으로 돌아온 뒤, 붉은 구름 3개가 카드 위쪽을 맴돌다 사라집니다.
+   빛과 구름은 js/dynamax.js가 그래픽 카드로 그립니다(data-mega="gl"). 그릴 수 없는 기기에서는 아래의 간단한 연출(data-mega="css")이 대신 나옵니다.
+   간단한 연출: 카드 뒤의 붉은 기운(.dmax-back::before) → 섬광(.dmax::before) → 앞뒤로 도는 구름 3개(.dmax i, 뒤로 갈 때는 z-index로 카드 뒤에 둠) */
+.dmax-art { --dmax-time: 3.6s; }
+.dmax-card { display: block; position: relative; transform-origin: 50% 88%; animation: dmax-grow var(--dmax-time) linear; }
+.dmax, .dmax-back { position: absolute; inset: 0; pointer-events: none; }
+.dmax { animation: mega-clock var(--dmax-time) linear; } /* js/dynamax.js가 이 애니메이션의 시간을 읽습니다. */
+.dmax canvas, .dmax-back canvas { position: absolute; }
+.card-stage:has(.dmax-art)::before { background: radial-gradient(circle at 50% 230px, #4d0814, #1c0207 62%, #0b0103); }
+.card-stage:has(.dmax-art[data-mega])::before { animation: dmax-dark 3.6s linear; }
+.dmax-art[data-mega=gl] .dmax::before, .dmax-art[data-mega=gl] .dmax i, .dmax-art[data-mega=gl] .dmax-back::before { display: none; }
+.dmax-back::before, .dmax::before, .dmax i { content: ""; position: absolute; opacity: 0; }
+.dmax-back::before { inset: -9% -12%; border-radius: 12%; background: radial-gradient(closest-side, rgb(255 40 70 / .85), rgb(170 0 25 / .55) 62%, transparent); filter: blur(10px); transform-origin: 50% 88%; animation: dmax-aura var(--dmax-time) linear; }
+.dmax::before { z-index: 2; left: 50%; top: 50%; width: 170%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: radial-gradient(closest-side, #fff 18%, rgb(255 140 150 / .85) 42%, rgb(255 25 60 / .45) 68%, transparent); animation: dmax-flash var(--dmax-time) linear; }
+.dmax i { left: 30%; top: 20%; width: 40%; aspect-ratio: 1.6; background: radial-gradient(circle at 28% 62%, #8a0018 0 10%, #e0142f 20%, rgb(255 60 70 / .9) 26%, transparent 33%), radial-gradient(circle at 52% 42%, #8a0018 0 13%, #e0142f 25%, rgb(255 60 70 / .9) 32%, transparent 39%), radial-gradient(circle at 74% 62%, #8a0018 0 9%, #e0142f 19%, rgb(255 60 70 / .9) 25%, transparent 32%); filter: drop-shadow(0 0 7px #ff1e3c); animation: dmax-cloud var(--dmax-time) linear, dmax-orbit 1.4s linear 1.8s 3; }
+.dmax i:nth-of-type(2) { animation-delay: 0s, 1.333s; }
+.dmax i:nth-of-type(3) { animation-delay: 0s, .867s; }
+@keyframes dmax-grow {
+    from { opacity: 0; transform: scale(.3); filter: brightness(.24) sepia(1) hue-rotate(-45deg) saturate(7) drop-shadow(0 0 14px rgb(255 30 60 / .9)); }
+    3% { opacity: 1; }
+    9.7% { transform: scale(.3); animation-timing-function: cubic-bezier(.3, 1.5, .5, 1); }
+    16.7% { transform: scale(.52); }
+    23.6% { transform: scale(.5); animation-timing-function: cubic-bezier(.3, 1.5, .5, 1); }
+    30.6% { transform: scale(.74); }
+    37.5% { transform: scale(.72); animation-timing-function: cubic-bezier(.3, 1.3, .5, 1); }
+    44.4% { transform: scale(1.09); filter: brightness(.24) sepia(1) hue-rotate(-45deg) saturate(7) drop-shadow(0 0 14px rgb(255 30 60 / .9)); }
+    48.6% { filter: brightness(2.4) sepia(0) hue-rotate(0deg) saturate(.3) drop-shadow(0 0 18px rgb(255 50 80 / .9)); }
+    54.2% { transform: scale(1); }
+    66% { filter: brightness(1) sepia(0) hue-rotate(0deg) saturate(1) drop-shadow(0 0 0 transparent); }
+    to { opacity: 1; transform: none; filter: none; }
+}
+@keyframes dmax-dark { 6% { opacity: 1; } 80% { opacity: 1; } to { opacity: 0; } }
+@keyframes dmax-aura { from { transform: scale(.3); } 5% { opacity: .7; } 16.7% { transform: scale(.52); } 30.6% { transform: scale(.74); } 44.4% { opacity: 1; transform: scale(1.1); } 60% { opacity: .6; transform: scale(1); } 85% { opacity: .35; } to { opacity: 0; transform: scale(1); } }
+@keyframes dmax-flash { from, 43% { opacity: 0; transform: scale(.5); } 46% { opacity: 1; } 62% { opacity: 0; transform: scale(1.3); } to { opacity: 0; } }
+@keyframes dmax-cloud { from, 50% { opacity: 0; } 64% { opacity: 1; } 87% { opacity: 1; } to { opacity: 0; } }
+@keyframes dmax-orbit {
+    from { translate: 152% 0; scale: 1; z-index: 1; }
+    12.5% { translate: 107% 19%; scale: 1.08; }
+    25% { translate: 0 27%; scale: 1.15; }
+    37.5% { translate: -107% 19%; scale: 1.08; }
+    49.9% { z-index: 1; }
+    50% { translate: -152% 0; scale: 1; z-index: -1; }
+    62.5% { translate: -107% -19%; scale: .92; }
+    75% { translate: 0 -27%; scale: .85; }
+    87.5% { translate: 107% -19%; scale: .92; }
+    99.9% { z-index: -1; }
+    to { translate: 152% 0; scale: 1; z-index: 1; }
+}
 .tile-meta { display: flex; margin-top: 10px; justify-content: space-between; gap: 6px; color: var(--muted); font-size: .8125rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .set-name { overflow: hidden; text-overflow: ellipsis; }
 
@@ -599,6 +649,8 @@ select:hover, .search input:hover, .keyword-panel [type=search]:hover, .range in
 .mega-button.btn:hover:not(:disabled) { border-color: transparent; box-shadow: 0 0 0 3px rgb(0 181 238 / .18), 0 4px 16px rgb(234 63 143 / .3); }
 .mega-button img { width: auto; height: 22px; }
 .mega-button small { color: var(--muted); font-weight: 500; }
+.dmax-button { background: linear-gradient(var(--surface), var(--surface)) padding-box, linear-gradient(110deg, #7a0014, #e8132f, #ff7a5c, #e8132f) border-box; }
+.dmax-button.btn:hover:not(:disabled) { box-shadow: 0 0 0 3px rgb(232 19 47 / .16), 0 4px 16px rgb(232 19 47 / .35); }
 .hp { flex: none; font-size: 1.5rem; font-weight: 700; }
 .hp small { color: var(--muted); font-size: .8125rem; }
 

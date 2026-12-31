@@ -601,5 +601,8 @@
   "TCG 카드는 한국판 카드만 있어 나라를 바꿔도 카드 이름과 설명은 한국어로 나옵니다. 카드 그림은 포켓몬코리아 공식 사이트의 이미지를 보여 줍니다.": "Es gibt nur koreanische TCG-Karten, daher bleiben Kartennamen und -texte in jeder Sprache koreanisch. Die Kartenbilder stammen von der offiziellen Website von Pokémon Korea.",
   "TCG 덱 빌드는 준비 중입니다.": "Der TCG-Deckbau ist in Vorbereitung.",
   "포켓몬의 약점 타입으로 찾는 \"약점\" 필터를 추가했습니다. \"없음\"을 고르면 약점이 없는 포켓몬이 나옵니다.": "Neuer Filter „Schwäche“ zur Suche nach dem Schwächetyp eines Pokémon. Wähle „Keine“ für Pokémon ohne Schwäche.",
-  "위쪽 메뉴를 \"포켓몬 카드 게임 Pocket\"과 \"포켓몬 카드 게임(TCG)\"으로 나누고, 각각 카드 사전과 덱 빌드를 고를 수 있게 바꿨습니다.": "Das obere Menü ist jetzt in „Pokémon-Sammelkartenspiel-Pocket“ und „Pokémon-Sammelkartenspiel“ aufgeteilt, jeweils mit Kartenlexikon und Deckbau."
+  "위쪽 메뉴를 \"포켓몬 카드 게임 Pocket\"과 \"포켓몬 카드 게임(TCG)\"으로 나누고, 각각 카드 사전과 덱 빌드를 고를 수 있게 바꿨습니다.": "Das obere Menü ist jetzt in „Pokémon-Sammelkartenspiel-Pocket“ und „Pokémon-Sammelkartenspiel“ aufgeteilt, jeweils mit Kartenlexikon und Deckbau.",
+  "다이맥스": "Dynamax",
+  "포켓몬 VMAX의 상세 창을 열면 다이맥스 연출이 나옵니다. 카드가 붉은 빛 속에서 점점 커지고, 다 커지면 붉은 구름 3개가 카드 위쪽을 맴돕니다.": "Beim Öffnen einer Pokémon-VMAX-Karte läuft jetzt eine Dynamax-Animation: Die Karte wächst in rotem Licht, danach kreisen drei rote Wolken über ihr.",
+  "포켓몬 V의 상세 창에 \"다이맥스\" 버튼을 추가했습니다. 누르면 다이맥스 연출과 함께 그 포켓몬의 VMAX 카드로 넘어갑니다.": "Neue Schaltfläche „Dynamax“ bei Pokémon-V-Karten: Sie startet die Dynamax-Animation und wechselt zur VMAX-Karte dieses Pokémon."
 }

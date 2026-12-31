@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 32">
+  <!-- 다이맥스 버튼의 붉은 구름 그림 -->
+  <defs>
+    <radialGradient id="c" cx="50%" cy="65%" r="65%">
+      <stop offset="0" stop-color="#ff7a5c"/>
+      <stop offset=".45" stop-color="#e8132f"/>
+      <stop offset="1" stop-color="#7a0014"/>
+    </radialGradient>
+  </defs>
+  <g fill="url(#c)" stroke="#5a000e" stroke-width="1.2">
+    <path d="M9 27a7 7 0 0 1-.6-14 9.5 9.5 0 0 1 17.8-4.4A8 8 0 0 1 38.5 13 7 7 0 0 1 39 27Z"/>
+  </g>
+  <g fill="none" stroke="#ffd2c2" stroke-width="1.4" stroke-linecap="round" opacity=".85">
+    <path d="M14 21c3-2 6-2 9 0s6 2 9 0"/>
+    <path d="M18 15c2-1.5 4-1.5 6 0"/>
+  </g>
+</svg>

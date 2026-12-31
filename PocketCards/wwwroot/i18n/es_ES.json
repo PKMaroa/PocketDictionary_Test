@@ -601,5 +601,8 @@
   "TCG 카드는 한국판 카드만 있어 나라를 바꿔도 카드 이름과 설명은 한국어로 나옵니다. 카드 그림은 포켓몬코리아 공식 사이트의 이미지를 보여 줍니다.": "Solo hay cartas coreanas del JCC, así que los nombres y textos siguen en coreano en todos los idiomas. Las imágenes proceden del sitio oficial de Pokémon Corea.",
   "TCG 덱 빌드는 준비 중입니다.": "La creación de barajas JCC llegará pronto.",
   "포켓몬의 약점 타입으로 찾는 \"약점\" 필터를 추가했습니다. \"없음\"을 고르면 약점이 없는 포켓몬이 나옵니다.": "Se ha añadido el filtro «Debilidad» para buscar por el tipo de Debilidad del Pokémon. Elige «Ninguna» para los Pokémon sin Debilidad.",
-  "위쪽 메뉴를 \"포켓몬 카드 게임 Pocket\"과 \"포켓몬 카드 게임(TCG)\"으로 나누고, 각각 카드 사전과 덱 빌드를 고를 수 있게 바꿨습니다.": "El menú superior se divide ahora en «JCC Pokémon Pocket» y «JCC Pokémon», cada uno con su diccionario de cartas y su creación de barajas."
+  "위쪽 메뉴를 \"포켓몬 카드 게임 Pocket\"과 \"포켓몬 카드 게임(TCG)\"으로 나누고, 각각 카드 사전과 덱 빌드를 고를 수 있게 바꿨습니다.": "El menú superior se divide ahora en «JCC Pokémon Pocket» y «JCC Pokémon», cada uno con su diccionario de cartas y su creación de barajas.",
+  "다이맥스": "Dinamax",
+  "포켓몬 VMAX의 상세 창을 열면 다이맥스 연출이 나옵니다. 카드가 붉은 빛 속에서 점점 커지고, 다 커지면 붉은 구름 3개가 카드 위쪽을 맴돕니다.": "Al abrir una carta de Pokémon VMAX se reproduce un efecto Dinamax: la carta crece envuelta en luz roja y, al terminar, tres nubes rojas giran sobre ella.",
+  "포켓몬 V의 상세 창에 \"다이맥스\" 버튼을 추가했습니다. 누르면 다이맥스 연출과 함께 그 포켓몬의 VMAX 카드로 넘어갑니다.": "Se ha añadido el botón «Dinamax» a las cartas de Pokémon V: reproduce el efecto Dinamax y abre la carta VMAX de ese Pokémon."
 }

@@ -18,7 +18,7 @@
             {
                 <p class="korean" lang="ko">@Card.Name</p>
             }
-            @if (_megas.Count > 0)
+            @if (_megas.Count + _dynamaxes.Count > 0)
             {
                 <div class="mega-buttons">
                     @foreach (var megas in _megas)
@@ -26,6 +26,12 @@
                         <button type="button" class="btn mega-button" @key="megas[0].Name" aria-label="@T["메가 진화"]: @Texts.Name(megas[0])" @onclick="() => EvolveAsync(megas)">
                             <img src="images/mega-mark.svg" alt="" width="370" height="450" />@T["메가 진화"]
                             @if (_megas.Count > 1) { <small>@Texts.Name(megas[0])</small> }
+                        </button>
+                    }
+                    @foreach (var vmaxes in _dynamaxes)
+                    {
+                        <button type="button" class="btn mega-button dmax-button" @key="vmaxes[0].Name" aria-label="@T["다이맥스"]: @Texts.Name(vmaxes[0])" @onclick="() => EvolveAsync(vmaxes)">
+                            <img src="images/dynamax-mark.svg" alt="" width="48" height="32" />@T["다이맥스"]
                         </button>
                     }
                 </div>
@@ -144,7 +150,7 @@
     private IReadOnlyList<(Card Card, string Note)> _others = [], _sameName = [], _related = [];
     private IReadOnlyList<KeywordDto> _keywords = [];
     private Card? _shown;
-    private IReadOnlyList<IReadOnlyList<Card>> _megas = [];
+    private IReadOnlyList<IReadOnlyList<Card>> _megas = [], _dynamaxes = [];
     private Card? _evolved, _evolvedFrom;
 
     private CardTextDto? _text;
@@ -160,6 +166,7 @@
         _sameName = WithRarity(Catalog.SameName(Card));
         _related = Catalog.Related(Card);
         _megas = Catalog.MegaEvolutions(Card);
+        _dynamaxes = Catalog.Dynamaxes(Card);
         _keywords = Catalog.KeywordsOf(Card).ToList();
 
         static List<(Card, string)> WithRarity(IEnumerable<Card> cards) => cards.Select(c => (c, c.Game.RaritySymbol(c.Rarity))).ToList();
@@ -195,6 +202,7 @@
         // 아래쪽 목록에서 다른 카드를 고르면 그 카드의 처음부터 보여 줍니다.
         else if (_shown != Card) await JS.InvokeVoidAsync("pocketCards.scrollToTop", _dialog);
         if (_shown != Card && Effects.On && _megas.Count > 0) await JS.InvokeVoidAsync("pocketCards.prepareMega");
+        if (_shown != Card && Effects.On && _dynamaxes.Count > 0) await JS.InvokeVoidAsync("pocketCards.prepareDynamax");
         _shown = Card;
     }
 
@@ -208,7 +216,7 @@
         _ => Task.CompletedTask,
     };
 
-    // 일러스트가 여럿이면 그중 하나를 무작위로 보여 줍니다.
+    // 메가 진화와 다이맥스 버튼이 같이 씁니다. 일러스트가 여럿이면 그중 하나를 무작위로 보여 줍니다.
     // 누른 버튼이 사라지므로, 방향키가 계속 듣도록 초점을 그림 쪽으로 옮깁니다.
     private async Task EvolveAsync(IReadOnlyList<Card> megas)
     {

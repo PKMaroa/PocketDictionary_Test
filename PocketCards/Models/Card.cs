@@ -55,6 +55,9 @@ public sealed class Card
     /// <summary>메가진화 포켓몬 ex인지. 이름이 "메가"로 시작하는 메가니움은 메가진화가 아닙니다.</summary>
     public bool IsMega => IsEx && Name.StartsWith("메가", StringComparison.Ordinal) && !Name.StartsWith("메가니움", StringComparison.Ordinal);
 
+    /// <summary>포켓몬 VMAX(다이맥스)인지. TCG 카드에만 있습니다.</summary>
+    public bool IsVmax => Name.EndsWith(" VMAX", StringComparison.Ordinal);
+
     /// <summary>종류 코드(CardGame.Types). 포켓몬 ex는 일반 포켓몬과 나눕니다. TCG는 데이터에 적힌 값을 씁니다.</summary>
     public string? Kind => Info.Kind ?? (IsEx ? "ex" : Info.Type);
 
