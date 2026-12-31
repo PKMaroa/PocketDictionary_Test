@@ -18,7 +18,8 @@ public sealed class CardTexts(HttpClient http)
     /// <summary><see cref="LoadAsync"/>로 받아 둔 언어로 바꿉니다.</summary>
     public void Use(string language) => _current = _texts[language];
 
-    public CardTextDto? Find(Card card) => _current.GetValueOrDefault(card.Info.Id);
+    /// <summary>TCG 카드는 한국판만 있어 언어별 글이 없으므로 null입니다. 이름은 한국어 이름을 씁니다.</summary>
+    public CardTextDto? Find(Card card) => card.Game.UsesLanguageData ? _current.GetValueOrDefault(card.Info.Id) : null;
 
     public string Name(Card card) => Find(card)?.Name ?? card.Name;
 }

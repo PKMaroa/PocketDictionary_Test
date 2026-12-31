@@ -1,9 +1,10 @@
 # 포켓 카드 사전
 
-포켓몬 카드 게임 포켓의 카드를 검색하는 Blazor WebAssembly 웹사이트입니다. 서버 없이 Cloudflare Pages(정식)와 GitHub Pages(테스트)에서 동작합니다.
+포켓몬 카드 게임 포켓과 포켓몬 카드 게임(TCG)의 카드를 검색하는 Blazor WebAssembly 웹사이트입니다. 서버 없이 Cloudflare Pages(정식)와 GitHub Pages(테스트)에서 동작합니다.
 
+- 위쪽 메뉴에서 게임(Pocket / TCG)을 고르고 그 아래의 카드 사전과 덱 빌드로 이동. 주소는 Pocket이 `/`, `/deck`, TCG가 `/tcg`, `/tcg/deck`(준비 중)
 - 한국어와 영문 이름, 카드 번호(`A1-36`)로 검색
-- 팩(시리즈 > 세트 > 팩 트리), 종류(포켓몬·트레이너스 묶음), 타입, 진화 단계, 레어도, 후퇴 에너지, 특성 유무를 여러 개씩 골라 거르고, HP와 기술 데미지는 최소값과 최대값으로 거르기 (기술이 여러 개면 가장 약한 기술을 최소값과, 가장 강한 기술을 최대값과 비교)
+- 팩(시리즈 > 세트 > 팩 트리), 종류(포켓몬·트레이너스 묶음), 타입, 진화 단계, 레어도, 약점, 후퇴 에너지, 특성 유무를 여러 개씩 골라 거르고, HP와 기술 데미지는 최소값과 최대값으로 거르기 (기술이 여러 개면 가장 약한 기술을 최소값과, 가장 강한 기술을 최대값과 비교)
 - 기술에 필요한 에너지의 종류와 개수 조합(예: 불꽃 2 + 무색 1)을 여러 개 만들어 거르고, 필요한 에너지의 전체 개수(0~4개, 5개 이상)로 거르기
 - 효과 키워드 130개와 효과가 지목하는 특정 카드·기술 이름을 팝업에서 검색해 고르기
 - 상세 창에서 키워드, 이름이 같은 카드, 관련 카드(진화, 효과에서 서로 지목하는 카드) 보기
@@ -11,6 +12,7 @@
 - 하이클래스팩에 같은 일러스트로 다시 실린 카드 빼고 보기
 - 메뉴, 필터, 도움말 같은 화면 글과 카드 그림, 이름을 9개 언어로 표시. 기술과 효과 글은 자료가 있는 언어만 표시
 - 검색 조건과 선택한 카드가 주소에 담겨 링크로 공유 가능
+- TCG 카드 사전: 한국판 카드 약 2만 장을 같은 화면과 필터로 검색. 세트(시리즈 > 세트), 레귤레이션 필터와 상세 창의 저항력·레귤레이션이 더 있음. 카드 글은 언어를 바꿔도 한국어
 
 ## 배포
 
@@ -60,6 +62,26 @@ dotnet run --project DataBuilder
 - 새 팩이 나오면 `image-map.json`에 추가하기 전까지 새 카드는 예비 이미지로 표시됩니다.
 
 `image-map.json`은 `.gitignore`로 저장소에서 제외되어 있습니다. 배포에는 저장소에 포함된 `wwwroot/data/images`의 언어별 목록을 쓰므로, `image-map.json`을 바꿨다면 위 명령으로 목록을 다시 만들어 함께 커밋하세요.
+
+### TCG 카드 데이터
+
+| 내용 | 출처 |
+|---|---|
+| 한국판 카드 정보(이름, 세트, 번호, 레어도, HP, 타입, 약점, 저항력, 후퇴, 기술, 특성, 효과, 레귤레이션) | [PTCG-database](https://github.com/type-null/PTCG-database) (MIT)의 `data_ko` |
+| 카드 이미지 | 포켓몬코리아 공식 사이트(pokemoncard.co.kr)의 이미지를 직접 표시 |
+
+PTCG-database는 커서 `data_ko`만 받은 뒤 `DataBuilder`로 `PocketCards/wwwroot/data/tcg`의 JSON을 만듭니다. 배포할 때도 GitHub Actions가 같은 방법으로 새로 만들고, 실패하면 저장소에 있는 파일로 배포합니다.
+
+```
+git clone --depth 1 --filter=blob:none --sparse https://github.com/type-null/PTCG-database ptcg-database
+git -C ptcg-database sparse-checkout set data_ko
+dotnet run --project DataBuilder -- --tcg ptcg-database
+```
+
+- 파일 구성은 Pocket과 같습니다(`cards.json`, `prints.json`, `sets.json`, `keywords.json`). 언어별 파일은 없습니다.
+- 효과 키워드는 `PocketCards/json/tcg-keywords.json`의 한국어 규칙으로 붙입니다. Pocket과 같은 키워드는 같은 번호(K…)를 쓰고, TCG에만 있는 키워드는 T…입니다.
+- 원본에 출시일이 없어 세트 순서는 카드 ID(`ko_id`)로 정하고, 상세 창에는 출시 연도만 보여 줍니다.
+- 기본 정보가 빠졌거나 카드 수가 2% 넘게 줄면 기존 파일을 바꾸지 않습니다.
 
 ## 화면 글 번역
 

@@ -28,6 +28,7 @@ public sealed class Pack(string id)
 /// <summary>세트에 수록된 카드 한 장. HP나 기술처럼 일러스트와 무관한 정보는 <see cref="Info"/>에 있습니다.</summary>
 public sealed class Card
 {
+    public required CardGame Game { get; init; }
     public required string Id { get; init; }
     public required CardSet Set { get; init; }
     public required int Number { get; init; }
@@ -41,6 +42,12 @@ public sealed class Card
     /// <summary>공백을 없애고 소문자로 바꾼 검색용 문자열.</summary>
     public required string SearchKey { get; init; }
 
+    /// <summary>TCG 카드 이미지의 경로(<see cref="PrintDto.Image"/>). Pocket은 null입니다.</summary>
+    public string? Image { get; init; }
+
+    /// <summary>TCG 레귤레이션 마크. Pocket과 마크가 없는 카드는 null입니다.</summary>
+    public string? Regulation { get; init; }
+
     public string Name => Info.Name;
     public bool HasDetails => Info.Type is not null;
     public bool IsEx => Name.EndsWith(" ex", StringComparison.Ordinal);
@@ -48,8 +55,8 @@ public sealed class Card
     /// <summary>메가진화 포켓몬 ex인지. 이름이 "메가"로 시작하는 메가니움은 메가진화가 아닙니다.</summary>
     public bool IsMega => IsEx && Name.StartsWith("메가", StringComparison.Ordinal) && !Name.StartsWith("메가니움", StringComparison.Ordinal);
 
-    /// <summary>종류 코드(Labels.Types). 포켓몬 ex는 일반 포켓몬과 나눕니다.</summary>
-    public string? Kind => IsEx ? "ex" : Info.Type;
+    /// <summary>종류 코드(CardGame.Types). 포켓몬 ex는 일반 포켓몬과 나눕니다. TCG는 데이터에 적힌 값을 씁니다.</summary>
+    public string? Kind => Info.Kind ?? (IsEx ? "ex" : Info.Type);
 
     /// <summary>기술 데미지 중 가장 작은 값과 가장 큰 값. 기술이 없으면 null입니다.</summary>
     public (int Min, int Max)? DamageRange => _damageRange ??= Info.Attacks is { Length: > 0 } attacks

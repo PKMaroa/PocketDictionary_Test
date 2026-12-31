@@ -20,6 +20,10 @@ public sealed class CardFilter
     public IReadOnlySet<string> Keywords { get; set; } = None;
     /// <summary>후퇴에 필요한 에너지 수.</summary>
     public IReadOnlySet<string> Retreats { get; set; } = None;
+    /// <summary>약점 타입. 약점이 없는 포켓몬은 <see cref="Labels.NoWeakness"/>입니다.</summary>
+    public IReadOnlySet<string> Weaknesses { get; set; } = None;
+    /// <summary>TCG 레귤레이션 마크.</summary>
+    public IReadOnlySet<string> Regulations { get; set; } = None;
     /// <summary>특성이 있으면 "yes", 없으면 "no".</summary>
     public IReadOnlySet<string> Abilities { get; set; } = None;
     /// <summary>기술 에너지 조건(<see cref="EnergyCost"/> 형식). 하나라도 맞는 기술이 있으면 됩니다.</summary>
@@ -40,7 +44,7 @@ public sealed class CardFilter
     private bool SortsByDetails => Sort is "hp" or "hplow" or "dmg" or "dmglow";
 
     /// <summary>값을 고른 항목 수.</summary>
-    public int ActiveCount => new[] { Packs, Types, Elements, Stages, Rarities, Keywords, Retreats, Abilities, CostTotals }.Count(s => s.Count > 0)
+    public int ActiveCount => new[] { Packs, Types, Elements, Stages, Rarities, Keywords, Retreats, Weaknesses, Regulations, Abilities, CostTotals }.Count(s => s.Count > 0)
         + (HasHp ? 1 : 0) + (HasDamage ? 1 : 0) + (Costs.Count > 0 ? 1 : 0) + (HideReprints ? 1 : 0) + (NameLength > 0 ? 1 : 0);
 
     private bool HasHp => HpMin is not null || HpMax is not null;
@@ -49,7 +53,7 @@ public sealed class CardFilter
     public bool IsEmpty => string.IsNullOrWhiteSpace(Query) && ActiveCount == 0;
 
     /// <summary>상세 정보가 있어야만 판단할 수 있는 조건을 쓰고 있는지 여부.</summary>
-    private bool NeedsDetails => Types.Count + Elements.Count + Stages.Count + Keywords.Count + Retreats.Count + Abilities.Count + Costs.Count + CostTotals.Count > 0 || HasHp || HasDamage || SortsByDetails;
+    private bool NeedsDetails => Types.Count + Elements.Count + Stages.Count + Keywords.Count + Retreats.Count + Weaknesses.Count + Abilities.Count + Costs.Count + CostTotals.Count > 0 || HasHp || HasDamage || SortsByDetails;
 
     public static string Normalize(string text) =>
         string.Concat(text.Where(c => !char.IsWhiteSpace(c))).ToLowerInvariant();
@@ -73,6 +77,7 @@ public sealed class CardFilter
             && (NameLength == 0 || CountLetters(localName(c), c.IsEx) == NameLength)
             && (Packs.Count == 0 || Packs.Contains(c.Set.Series) || Packs.Contains(c.Set.Code) || c.PackIds.Any(Packs.Contains))
             && (Rarities.Count == 0 || Rarities.Contains(c.Rarity))
+            && (Regulations.Count == 0 || (c.Regulation is { } regulation && Regulations.Contains(regulation)))
             && !(HideReprints && c.IsReprint)).ToList();
 
         missingDetails = NeedsDetails ? basic.Count(c => !c.HasDetails) : 0;
@@ -86,6 +91,7 @@ public sealed class CardFilter
             && (!HasHp || (c.Info.Hp is { } hp && hp >= (HpMin ?? 0) && hp <= (HpMax ?? int.MaxValue)))
             && (!HasDamage || (c.DamageRange is { } damage && damage.Min >= (DamageMin ?? 0) && damage.Max <= (DamageMax ?? int.MaxValue)))
             && (Retreats.Count == 0 || (c.Info.Type == "pokemon" && Retreats.Contains((c.Info.RetreatCost ?? 0).ToString())))
+            && (Weaknesses.Count == 0 || (c.Info.Type == "pokemon" && Weaknesses.Contains(c.Info.Weakness ?? Labels.NoWeakness)))
             && (Abilities.Count == 0 || (c.Info.Type == "pokemon" && Abilities.Contains(c.Info.Ability is null ? "no" : "yes")))
             && (Costs.Count + CostTotals.Count == 0 || c.Info.Attacks?.Any(a =>
                 (Costs.Count == 0 || costs.Any(p => EnergyCost.Matches(a, p)))

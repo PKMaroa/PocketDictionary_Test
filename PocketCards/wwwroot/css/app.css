@@ -19,6 +19,7 @@
 .fighting { --element: #b0622f; }
 .darkness { --element: #3c485c; }
 .metal { --element: #71808f; }
+.fairy { --element: #d0569a; }
 .dragon { --element: #978427; }
 .colorless { --element: #8c95a3; }
 
@@ -95,9 +96,48 @@ select:hover, .search input:hover, .keyword-panel [type=search]:hover, .range in
 .topbar h1 { flex: none; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 1.25rem; font-weight: 800; letter-spacing: -.02em; white-space: nowrap; }
 .topbar h1 a { text-decoration: none; }
 
-/* 상단 바의 페이지 메뉴(카드 검색 / 덱 빌드). 지금 보고 있는 페이지는 검게 칠합니다. */
+/* 상단 바의 페이지 메뉴. 게임(Pocket / TCG) 버튼을 누르면 카드 사전과 덱 빌드가 펼쳐집니다. 지금 보고 있는 게임과 페이지는 검게 칠합니다. */
 .main-nav { display: flex; gap: 4px; margin: 0 auto 0 12px; }
-.main-nav a {
+.main-nav .short { display: none; }
+.main-nav .nav-game {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 40px;
+    padding: 0 12px 0 16px;
+    border: 0;
+    border-radius: 10px;
+    background: none;
+    color: var(--muted);
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background-color .15s, color .15s;
+}
+.nav-game svg { flex: none; width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.main-nav .nav-game:hover { background: var(--page); color: var(--ink); }
+.main-nav .nav-game.active { background: var(--ink); color: #fff; }
+.nav-menu {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    padding: 6px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+    box-shadow: 0 12px 32px rgba(21, 23, 28, .14);
+}
+.nav-menu p { margin: 4px 10px 6px; color: var(--muted); font-size: .8125rem; font-weight: 600; white-space: nowrap; }
+.nav-menu a { display: flex; align-items: center; min-height: 40px; padding: 0 12px; border-radius: 8px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.nav-menu a:hover { background: var(--page); }
+.nav-menu a.active { background: var(--ink); color: #fff; }
+
+/* TCG 덱 빌드처럼 아직 만들지 않은 페이지 */
+.coming-soon { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.coming-soon-title { font-size: 1.25rem; font-weight: 800; }
+.coming-soon .btn { display: inline-flex; align-items: center; margin-top: 16px; text-decoration: none; }
+
+.main-nav > a {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -110,8 +150,8 @@ select:hover, .search input:hover, .keyword-panel [type=search]:hover, .range in
     white-space: nowrap;
     transition: background-color .15s, color .15s;
 }
-.main-nav a:hover { background: var(--page); color: var(--ink); }
-.main-nav a.active { background: var(--ink); color: #fff; }
+.main-nav > a:hover { background: var(--page); color: var(--ink); }
+.main-nav > a.active { background: var(--ink); color: #fff; }
 
 /* 업데이트 내역 */
 .updates { max-width: 860px; min-height: calc(100dvh - var(--bar)); margin: 0 auto; padding: 36px 28px 64px; }
@@ -726,20 +766,27 @@ footer { position: relative; padding: 24px 32px 32px; border-top: 1px solid var(
     .summary { margin-bottom: 14px; }
     footer { padding: 20px 16px 28px; }
 }
+@media (min-width: 821px) and (max-width: 1140px) {
+    /* 메뉴가 사이트 이름, 언어 선택과 한 줄에 있는 동안은 게임 이름을 줄여 씁니다. */
+    .main-nav .full { display: none; }
+    .main-nav .short { display: inline; }
+}
 @media (max-width: 820px) {
     /* 좁은 화면: 첫 줄에 사이트 이름, 이펙트 효과, 언어 선택을, 둘째 줄에 페이지 메뉴를 둡니다. */
     .topbar { flex-wrap: wrap; height: auto; padding: 8px 16px; gap: 8px 12px; }
     .topbar h1 { flex: 0 1 auto; }
     .effects-switch { margin-left: auto; }
     .main-nav { order: 3; width: 100%; margin: 0; }
-    .main-nav a { flex: 1 1 auto; padding: 0 8px; }
+    .main-nav > a, .main-nav .nav-game { flex: 1 1 auto; padding: 0 8px; }
 }
 @media (max-width: 640px) {
     /* 휴대폰: 언어 이름이 잘리지 않게 "이펙트 효과"를 둘째 줄 메뉴 옆으로 옮기고 글자는 그림으로 줄입니다. 글자는 화면 낭독기만 읽습니다. */
     .topbar > .language { flex: 1 1 140px; max-width: 206px; margin-left: auto; }
     .topbar { row-gap: 4px; }
     .main-nav { flex: 1 1 0; gap: 2px; width: auto; }
-    .main-nav a { padding: 0 4px; }
+    .main-nav > a, .main-nav .nav-game { gap: 4px; padding: 0 4px; }
+    .main-nav .full { display: none; }
+    .main-nav .short { display: inline; }
     .effects-switch { order: 4; gap: 4px; margin: 0; }
     .topbar::after { content: ""; order: 2; width: 100%; }
     .effects-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

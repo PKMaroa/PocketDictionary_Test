@@ -53,7 +53,7 @@
     private RenderFragment<(string Value, string Name)> Choice => option =>
         @<label @key="option.Value" class="@(IsPartial(option.Value) ? "partial" : null)">
             <input type="checkbox" value="@option.Value" checked="@Selected.Contains(option.Value)" @onchange="() => Toggle(option.Value)" />
-            @if (ShowElementIcon) { <ElementIcon Element="@option.Value" /> }
+            @if (ShowElementIcon && Labels.IsElement(option.Value)) { <ElementIcon Element="@option.Value" /> }
             @option.Name
             @if (IsPartial(option.Value)) { <span class="sr-only">@T["(일부 선택)"]</span> }
         </label>;

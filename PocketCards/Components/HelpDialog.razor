@@ -1,4 +1,4 @@
-@* 카드 검색 화면의 사용 방법. *@
+@* 카드 검색 화면의 사용 방법. Pocket과 TCG가 함께 씁니다. *@
 <HelpFrame Title="@T["사용 방법"]" OnClose="OnClose">
     <section>
         <h3>@T["빠르게 시작하기"]</h3>
@@ -9,21 +9,30 @@
         </ol>
     </section>
 
-    <FilterHelp />
+    <FilterHelp Game="Game" />
 
     <section>
         <h3>@T["카드 목록과 상세 창"]</h3>
         <dl class="help-filters">
             <ListHelp />
             <HelpItem Title="@T["상세 창"]"
-                      Lines="@([T["다른 일러스트, 이름이 같은 카드, 관련 카드의 그림을 누르면 그 카드로 넘어갑니다. 관련 카드는 진화로 이어지거나 효과에서 서로 지목하는 카드입니다."]])"
+                      Lines="@([Game.UsesLanguageData ? T["다른 일러스트, 이름이 같은 카드, 관련 카드의 그림을 누르면 그 카드로 넘어갑니다. 관련 카드는 진화로 이어지거나 효과에서 서로 지목하는 카드입니다."] : T["다른 일러스트, 이름이 같은 카드, 관련 카드의 그림을 누르면 그 카드로 넘어갑니다. 관련 카드는 효과에서 「」로 서로 지목하는 카드입니다."]])"
                       Tip="@T["키보드의 ← → 키로 앞뒤 카드를 볼 수 있습니다."]" />
-            <HelpItem Title="@T["국가(언어)"]" Lines="@([T["오른쪽 위에서 나라를 바꾸면 화면의 글과 카드 그림, 설명이 모두 그 나라 말로 바뀝니다. 카드 설명이 아직 없는 언어도 있습니다."]])" />
+            @if (Game.UsesLanguageData)
+            {
+                <HelpItem Title="@T["국가(언어)"]" Lines="@([T["오른쪽 위에서 나라를 바꾸면 화면의 글과 카드 그림, 설명이 모두 그 나라 말로 바뀝니다. 카드 설명이 아직 없는 언어도 있습니다."]])" />
+            }
+            else
+            {
+                <HelpItem Title="@T["국가(언어)"]" Lines="@([T["TCG 카드는 한국판 카드만 있습니다. 나라를 바꾸면 화면의 글은 그 나라 말로 바뀌지만 카드 그림과 설명은 한국어로 나옵니다."]])" />
+                <HelpItem Title="@T["카드 그림"]" Lines="@([T["TCG 카드 그림은 포켓몬코리아 공식 사이트의 이미지를 보여 줍니다. 공식 사이트 사정으로 그림이 나오지 않을 수 있습니다."]])" />
+            }
             <HelpItem Title="@T["공유"]" Lines="@([T["고른 조건과 열어 둔 카드가 주소에 담깁니다. 주소를 복사해 보내면 같은 화면이 열립니다."]])" />
         </dl>
     </section>
 </HelpFrame>
 
 @code {
+    [Parameter] public CardGame Game { get; set; } = CardGame.Pocket;
     [Parameter] public EventCallback OnClose { get; set; }
 }

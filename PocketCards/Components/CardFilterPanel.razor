@@ -1,7 +1,6 @@
 @implements IDisposable
-@inject CardCatalog Catalog
 
-@* 카드 이름 검색창과 모든 필터. 카드 검색과 덱 빌드가 함께 씁니다. *@
+@* 카드 이름 검색창과 모든 필터. 카드 검색과 덱 빌드, Pocket과 TCG가 함께 씁니다. 게임마다 없는 필터는 보이지 않습니다. *@
 <div class="filter-panel @(Collapsible ? "collapsible" : null)">
     <div class="search-row">
         <label class="search">
@@ -22,15 +21,22 @@
             <span class="range"><input type="number" inputmode="numeric" min="0" max="@MaxNameLength" step="1" data-digits @bind:get="(int?)Filter.NameLength" @bind:set="SetNameLength" @bind:event="oninput" /></span>
             <small>@T["0이면 거르지 않습니다. 띄어쓰기와 ex는 세지 않습니다."]</small>
         </label>
-        <FilterMultiSelect Label="@T["타입"]" Options="T.Options(Labels.Elements)" ShowElementIcon="true" Selected="Filter.Elements" SelectedChanged="v => { Filter.Elements = v; return Notify(); }" />
-        <FilterMultiSelect Label="@T["팩"]" Options="Options.Packs" Parent="Options.PackParent" Selected="Filter.Packs" SelectedChanged="v => { Filter.Packs = v; return Notify(); }" />
-        <FilterMultiSelect Label="@T["레어도"]" Options="Options.Rarities" Parent="Labels.RarityParent" Selected="Filter.Rarities" SelectedChanged="v => { Filter.Rarities = v; return Notify(); }" />
-        <label class="check-field">
-            <input type="checkbox" checked="@Filter.HideReprints" @onchange="() => { Filter.HideReprints = !Filter.HideReprints; return Notify(); }" />
-            @T["하이클래스팩 중복 카드 제외"]
-        </label>
-        <FilterMultiSelect Label="@T["종류"]" Options="T.Options(Labels.Types)" Parent="Labels.TypeParent" Selected="Filter.Types" SelectedChanged="v => { Filter.Types = v; return Notify(); }" />
-        <FilterMultiSelect Label="@T["진화 단계"]" Options="T.Options(Labels.Stages)" Selected="Filter.Stages" SelectedChanged="v => { Filter.Stages = v; return Notify(); }" />
+        <FilterMultiSelect Label="@T["타입"]" Options="Options.Elements" ShowElementIcon="true" Selected="Filter.Elements" SelectedChanged="v => { Filter.Elements = v; return Notify(); }" />
+        <FilterMultiSelect Label="@T[Game.UsesLanguageData ? "팩" : "세트"]" Options="Options.Packs" Parent="Options.PackParent" Selected="Filter.Packs" SelectedChanged="v => { Filter.Packs = v; return Notify(); }" />
+        <FilterMultiSelect Label="@T["레어도"]" Options="Options.Rarities" Parent="Options.RarityParent" Selected="Filter.Rarities" SelectedChanged="v => { Filter.Rarities = v; return Notify(); }" />
+        @if (Game.HasRegulations)
+        {
+            <FilterMultiSelect Label="@T["레귤레이션"]" Options="Options.Regulations" Selected="Filter.Regulations" SelectedChanged="v => { Filter.Regulations = v; return Notify(); }" />
+        }
+        @if (Game.HasReprints)
+        {
+            <label class="check-field">
+                <input type="checkbox" checked="@Filter.HideReprints" @onchange="() => { Filter.HideReprints = !Filter.HideReprints; return Notify(); }" />
+                @T["하이클래스팩 중복 카드 제외"]
+            </label>
+        }
+        <FilterMultiSelect Label="@T["종류"]" Options="Options.Types" Parent="Options.TypeParent" Selected="Filter.Types" SelectedChanged="v => { Filter.Types = v; return Notify(); }" />
+        <FilterMultiSelect Label="@T["진화 단계"]" Options="Options.Stages" Selected="Filter.Stages" SelectedChanged="v => { Filter.Stages = v; return Notify(); }" />
         <div class="field hp-field" role="group" aria-label="@T["HP"]">
             <span>@T["HP"]</span>
             <button type="button" class="link" disabled="@(Filter.HpMin is null && Filter.HpMax is null)" @onclick="() => { Filter.HpMin = Filter.HpMax = null; return Notify(); }">@T["선택 해제"]</button>
@@ -51,12 +57,13 @@
             </div>
             @if (Filter.DamageMin > Filter.DamageMax) { <small role="alert">@T["최소값이 최대값보다 큽니다."]</small> }
         </div>
+        <FilterMultiSelect Label="@T["약점"]" Options="Options.Weaknesses" ShowElementIcon="true" Selected="Filter.Weaknesses" SelectedChanged="v => { Filter.Weaknesses = v; return Notify(); }" />
         <div class="filter-pair">
             <FilterMultiSelect Label="@T["후퇴 에너지"]" Options="Options.Retreats" Selected="Filter.Retreats" SelectedChanged="v => { Filter.Retreats = v; return Notify(); }" />
             <FilterMultiSelect Label="@T["특성"]" Options="T.Options(Labels.Abilities)" Selected="Filter.Abilities" SelectedChanged="v => { Filter.Abilities = v; return Notify(); }" />
         </div>
         <FilterMultiSelect Label="@T["기술 에너지(개수)"]" Options="Options.CostTotals" Selected="Filter.CostTotals" SelectedChanged="v => { Filter.CostTotals = v; return Notify(); }" />
-        <EnergyCostFilter Selected="Filter.Costs" SelectedChanged="v => { Filter.Costs = v; return Notify(); }" />
+        <EnergyCostFilter Elements="Game.EnergyElements" Selected="Filter.Costs" SelectedChanged="v => { Filter.Costs = v; return Notify(); }" />
     </div>
 </div>
 
@@ -69,6 +76,9 @@
     /// <summary>바꿀 조건. 이 컴포넌트가 직접 고칩니다.</summary>
     [Parameter, EditorRequired] public required CardFilter Filter { get; set; }
 
+    /// <summary>필터의 선택지를 가진 카드 목록(Pocket 또는 TCG).</summary>
+    [Parameter, EditorRequired] public required CardCatalog Catalog { get; set; }
+
     /// <summary>조건이 바뀐 뒤 부릅니다. 글자 입력은 잠깐 멈췄을 때 한 번만 부릅니다.</summary>
     [Parameter] public EventCallback Changed { get; set; }
 
@@ -79,6 +89,7 @@
     [Parameter] public bool Collapsible { get; set; }
 
     private FilterOptions Options => Catalog.Options;
+    private CardGame Game => Catalog.Game;
 
     protected override void OnParametersSet()
     {

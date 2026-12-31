@@ -1,6 +1,7 @@
 // GitHub의 카드 데이터와 image-map.json(구글 드라이브 이미지)을 합쳐 사이트용 JSON을 만듭니다.
 // 실행: dotnet run --project DataBuilder
 //       dotnet run --project DataBuilder -- --images   (한국어 외 언어의 드라이브 이미지 목록도 새로 만들기)
+//       dotnet run --project DataBuilder -- --tcg <폴더> (TCG 카드 사전 데이터만 만들기. 폴더는 type-null/PTCG-database를 받은 곳: TcgBuilder.cs)
 // 검사를 하나라도 통과하지 못하면 기존 파일을 건드리지 않고 종료 코드 1로 끝납니다.
 
 using System.Formats.Tar;
@@ -12,6 +13,16 @@ using PocketCards.Models;
 
 const string NamesUrl = "https://raw.githubusercontent.com/flibustier/pokemon-tcg-pocket-database/main/dist";
 const string DetailsUrl = "https://codeload.github.com/Vociferix/ptcgp-data/tar.gz/refs/heads/master";
+
+if (Array.IndexOf(args, "--tcg") is var tcg and >= 0)
+{
+    if (tcg + 1 >= args.Length)
+    {
+        Console.Error.WriteLine("--tcg 뒤에 PTCG-database를 받은 폴더를 적어 주세요.");
+        return 1;
+    }
+    return TcgBuilder.Run(FindRoot(), args[tcg + 1]);
+}
 
 try
 {

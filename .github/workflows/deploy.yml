@@ -40,6 +40,17 @@ jobs:
           # 받기나 검사에 실패하면 기존 파일이 그대로 남으므로 저장소의 데이터로 배포합니다.
           dotnet run --project DataBuilder || echo "::warning::최신 카드 데이터를 만들지 못해 저장소에 있는 데이터로 배포합니다."
           [ -f PocketCards/wwwroot/data/images/ko_KR.json ] || echo "::warning::드라이브 이미지 목록이 없어 구글 드라이브 이미지 대신 GitHub의 영문 이미지로 표시됩니다."
+      # TCG 카드 사전 데이터. 저장소가 커서 한국판 카드(data_ko)만 받습니다. 실패하면 저장소에 있는 TCG 데이터로 배포합니다.
+      - name: TCG 카드 데이터 받기
+        uses: actions/checkout@v7
+        continue-on-error: true
+        with:
+          repository: type-null/PTCG-database
+          path: ptcg-database
+          sparse-checkout: data_ko
+
+      - name: TCG 카드 데이터로 사이트용 JSON 만들기
+        run: dotnet run --project DataBuilder -- --tcg ptcg-database || echo "::warning::최신 TCG 카드 데이터를 만들지 못해 저장소에 있는 데이터로 배포합니다."
 
       # 사이트가 주소 맨 앞(/)에 오므로 <base href="/" />를 그대로 씁니다.
       # 404.html이 없으면 Cloudflare Pages가 없는 주소에도 index.html을 돌려주므로 따로 만들지 않습니다.
@@ -88,6 +99,17 @@ jobs:
         run: |
           dotnet run --project DataBuilder || echo "::warning::최신 카드 데이터를 만들지 못해 저장소에 있는 데이터로 배포합니다."
           [ -f PocketCards/wwwroot/data/images/ko_KR.json ] || echo "::warning::드라이브 이미지 목록이 없어 구글 드라이브 이미지 대신 GitHub의 영문 이미지로 표시됩니다."
+      # TCG 카드 사전 데이터. 저장소가 커서 한국판 카드(data_ko)만 받습니다. 실패하면 저장소에 있는 TCG 데이터로 배포합니다.
+      - name: TCG 카드 데이터 받기
+        uses: actions/checkout@v7
+        continue-on-error: true
+        with:
+          repository: type-null/PTCG-database
+          path: ptcg-database
+          sparse-checkout: data_ko
+
+      - name: TCG 카드 데이터로 사이트용 JSON 만들기
+        run: dotnet run --project DataBuilder -- --tcg ptcg-database || echo "::warning::최신 TCG 카드 데이터를 만들지 못해 저장소에 있는 데이터로 배포합니다."
 
       - run: dotnet publish PocketCards -c Release -o publish
 

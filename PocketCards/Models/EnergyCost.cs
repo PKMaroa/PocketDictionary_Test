@@ -14,7 +14,7 @@ public static class EnergyCost
 
     public const int MaxCount = 5;
 
-    /// <summary>기술에 쓰이는 에너지 종류. 드래곤 에너지는 없습니다.</summary>
+    /// <summary>기술에 쓰이는 에너지 종류. 드래곤 에너지는 없고, 페어리는 TCG에만 있습니다. 필터 창의 선택지는 CardGame.EnergyElements입니다.</summary>
     public static readonly IReadOnlyList<(string Code, string Name)> Elements = Labels.Elements.Where(e => e.Code != "dragon").ToArray();
 
     public static string Format(IEnumerable<(string Element, int Count)> parts)

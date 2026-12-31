@@ -5,9 +5,11 @@ using PocketCards.Models;
 
 namespace PocketCards.Services;
 
-/// <summary>DataBuilder가 만든 wwwroot/data의 JSON을 읽어 카드 목록을 만듭니다.</summary>
-public sealed class CardCatalog(HttpClient http, CardTexts texts, UiText T)
+/// <summary>DataBuilder가 만든 JSON(Pocket은 wwwroot/data, TCG는 wwwroot/data/tcg)을 읽어 카드 목록을 만듭니다. 게임마다 하나씩 있습니다(<see cref="CardCatalogs"/>).</summary>
+public sealed class CardCatalog(HttpClient http, CardTexts texts, UiText T, CardGame game)
 {
+    public CardGame Game => game;
+
     private Dictionary<string, Card> _byId = [];
     private ILookup<string, Card> _byCardId = Array.Empty<Card>().ToLookup(c => c.Info.Id);
     private ILookup<string, Card> _byName = Array.Empty<Card>().ToLookup(c => c.Name);
@@ -22,7 +24,7 @@ public sealed class CardCatalog(HttpClient http, CardTexts texts, UiText T)
     public IReadOnlyList<CardSet> Sets { get; private set; } = [];
 
     /// <summary>검색 필터의 선택지(팩 트리, 레어도 트리, 키워드, 후퇴 에너지, HP·데미지 범위).</summary>
-    public FilterOptions Options { get; private set; } = FilterOptions.Empty;
+    public FilterOptions Options { get; private set; } = new() { Game = game };
 
     public Card? Find(string? id) => id is null ? null : _byId.GetValueOrDefault(id);
 
@@ -69,8 +71,9 @@ public sealed class CardCatalog(HttpClient http, CardTexts texts, UiText T)
     public IReadOnlyList<IReadOnlyList<Card>> MegaEvolutions(Card card) =>
         Cards.Where(c => c.IsMega && !c.IsReprint && c.Info.EvolvesFrom == card.Name).GroupBy(c => c.Name).Select(g => g.ToList()).ToList();
 
+    // Pocket은 영문 이름과 "Psychic attack" 같은 기술 이름으로, TCG는 한국어 카드 이름으로 지목합니다.
     private static bool Mentions(Card from, Card to) => from.Info.Mentions?.Any(m =>
-        m == Plain(to.Info.EnglishName) || to.Info.Attacks?.Any(a => m == $"{Plain(a.Name)} attack") == true) == true;
+        m == Plain(to.Info.EnglishName) || (to.Game.UsesLanguageData ? to.Info.Attacks?.Any(a => m == $"{Plain(a.Name)} attack") == true : m == to.Name)) == true;
 
     private static string? Plain(string? name) => name?.Replace('’', '\'');
 
@@ -79,20 +82,21 @@ public sealed class CardCatalog(HttpClient http, CardTexts texts, UiText T)
         if (Cards.Count > 0) return;
 
         var json = SiteJsonContext.Default;
-        var infosTask = http.GetFromJsonAsync("data/cards.json", json.ListCardDto);
-        var printsTask = http.GetFromJsonAsync("data/prints.json", json.ListPrintDto);
-        var setsTask = http.GetFromJsonAsync("data/sets.json", json.DictionaryStringListSetDto);
-        var keywordsTask = http.GetFromJsonAsync("data/keywords.json", json.ListKeywordDto);
+        var path = game.DataPath;
+        var infosTask = http.GetFromJsonAsync($"{path}cards.json", json.ListCardDto);
+        var printsTask = http.GetFromJsonAsync($"{path}prints.json", json.ListPrintDto);
+        var setsTask = http.GetFromJsonAsync($"{path}sets.json", json.DictionaryStringListSetDto);
+        var keywordsTask = http.GetFromJsonAsync($"{path}keywords.json", json.ListKeywordDto);
         await Task.WhenAll(infosTask, printsTask, setsTask, keywordsTask);
 
         var infos = (await infosTask)!.ToDictionary(c => c.Id);
 
         var source = (await setsTask)!;
-        var starts = source.Where(s => IsSeries(s.Key)).Select(s => (Series: s.Key, Date: s.Value.Min(ReleaseDate))).OrderBy(s => s.Date).ToList();
+        var starts = source.Where(s => game.IsSeries(s.Key)).Select(s => (Series: s.Key, Date: s.Value.Min(ReleaseDate))).OrderBy(s => s.Date).ToList();
         // "첫 파트너"처럼 시리즈에 속하지 않은 세트는 나올 당시의 시리즈에 넣습니다.
         string SeriesAt(DateOnly date) => starts.LastOrDefault(s => s.Date <= date, starts[0]).Series;
 
-        var sets = source.SelectMany(g => g.Value.Select(s => ToSet(s, IsSeries(g.Key) ? g.Key : SeriesAt(ReleaseDate(s)))))
+        var sets = source.SelectMany(g => g.Value.Select(s => ToSet(s, game.IsSeries(g.Key) ? g.Key : SeriesAt(ReleaseDate(s)))))
             .OrderByDescending(s => s.ReleaseDate).ThenBy(s => s.Code, StringComparer.Ordinal).ToList();
         var setByCode = sets.ToDictionary(s => s.Code);
 
@@ -107,10 +111,13 @@ public sealed class CardCatalog(HttpClient http, CardTexts texts, UiText T)
                 sets.Insert(0, set);
             }
 
-            var id = $"{print.Set}-{print.Number}";
+            var id = print.Key ?? $"{print.Set}-{print.Number}";
             var info = infos[print.CardId];
             cards.Add(new Card
             {
+                Game = game,
+                Image = print.Image,
+                Regulation = print.Regulation,
                 Id = id,
                 Set = set,
                 Number = print.Number,
@@ -139,6 +146,12 @@ public sealed class CardCatalog(HttpClient http, CardTexts texts, UiText T)
     {
         foreach (var set in Sets)
         {
+            // TCG는 한국판 카드만 있어 세트 이름도 한국어 하나뿐입니다.
+            if (!game.UsesLanguageData)
+            {
+                set.Name = set.Names.GetValueOrDefault("ko", set.Code);
+                continue;
+            }
             var english = set.Names.GetValueOrDefault("en", set.Code);
             set.Name = set.IsPromo && T.IsKorean ? $"프로모 {set.Code[CardSet.PromoPrefix.Length..]}" : set.Names.GetValueOrDefault(T.Language[..2], english);
             // 팩이 하나뿐인 세트는 팩 이름이 세트 이름과 같습니다.
@@ -149,11 +162,11 @@ public sealed class CardCatalog(HttpClient http, CardTexts texts, UiText T)
         // 카드 이름 키워드는 한국어 가나다순으로 저장돼 있어 다른 언어에서는 다시 늘어놓습니다.
         if (!T.IsKorean) keywords = [.. keywords.Where(k => IsNumbered(k.Id)), .. keywords.Where(k => !IsNumbered(k.Id)).OrderBy(k => k.Name, StringComparer.Ordinal)];
         _keywordById = keywords.ToDictionary(k => k.Id);
-        Options = FilterOptions.Build(Cards, Sets, keywords, T);
+        Options = FilterOptions.Build(game, Cards, Sets, keywords, T);
     }
 
-    // "K001"처럼 번호가 있는 효과 키워드인지 여부. 나머지는 영문 카드 이름이나 "Psychic attack" 같은 기술 이름입니다.
-    private static bool IsNumbered(string id) => Regex.IsMatch(id, @"^K\d+$");
+    // "K001"처럼 번호가 있는 효과 키워드인지 여부(TCG에만 있는 키워드는 "T001"). 나머지는 영문 카드 이름이나 "Psychic attack" 같은 기술 이름입니다.
+    private static bool IsNumbered(string id) => Regex.IsMatch(id, @"^[KT]\d+$");
 
     private string KeywordName(KeywordDto keyword)
     {
@@ -165,8 +178,6 @@ public sealed class CardCatalog(HttpClient http, CardTexts texts, UiText T)
         return _distinct.Select(c => texts.Find(c)?.Attacks?.ElementAtOrDefault(Array.FindIndex(c.Info.Attacks ?? [], a => Plain(a.Name) == attack))?.Name)
             .FirstOrDefault(name => name is not null) ?? attack;
     }
-
-    private static bool IsSeries(string key) => key.Length == 1;
 
     private static DateOnly ReleaseDate(SetDto dto) => DateOnly.Parse(dto.ReleaseDate, CultureInfo.InvariantCulture);
 

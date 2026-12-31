@@ -4,7 +4,7 @@
     <TargetFramework>net9.0</TargetFramework>
     <Nullable>enable</Nullable>
     <!-- 사이트 바닥글에 표시됩니다. 올릴 때 wwwroot/updates.json에도 내역을 적습니다. -->
-    <Version>1.0.0.4</Version>
+    <Version>1.0.0.5</Version>
     <ImplicitUsings>enable</ImplicitUsings>
     <!-- 날짜와 숫자를 언어별로 다르게 적지 않으므로 문화권 데이터를 빼서 내려받는 크기를 줄입니다. -->
     <InvariantGlobalization>true</InvariantGlobalization>

@@ -10,7 +10,9 @@ builder.RootComponents.Add<HeadOutlet>("head::after");
 
 builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri(builder.HostEnvironment.BaseAddress) });
 builder.Services.AddScoped<UiText>();
-builder.Services.AddScoped<CardCatalog>();
+builder.Services.AddScoped<CardCatalogs>();
+// 덱 빌드처럼 Pocket 카드만 쓰는 곳은 CardCatalog를 바로 받습니다.
+builder.Services.AddScoped(sp => sp.GetRequiredService<CardCatalogs>().Pocket);
 builder.Services.AddScoped<CardImages>();
 builder.Services.AddScoped<CardTexts>();
 builder.Services.AddScoped<SiteLanguage>();

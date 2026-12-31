@@ -323,6 +323,26 @@ window.pocketCards = {
     }, true);
 })();
 
+// 상단 바의 게임 메뉴(카드 사전 / 덱 빌드)를 그 게임 버튼 바로 아래에 펼치고, 메뉴를 고르면 닫습니다.
+(() => {
+    const gap = 6, edge = 8;
+    document.addEventListener('toggle', e => {
+        const menu = e.target;
+        if (!menu.classList?.contains('nav-menu') || e.newState !== 'open') return;
+        const box = document.querySelector(`[popovertarget="${menu.id}"]`)?.getBoundingClientRect();
+        if (!box) return;
+        menu.style.minWidth = `${box.width}px`;
+        menu.style.top = `${box.bottom + gap}px`;
+        menu.style.left = `${Math.max(edge, Math.min(box.left, document.documentElement.clientWidth - edge - menu.offsetWidth))}px`;
+    }, true);
+    document.addEventListener('click', e => {
+        const menu = e.target.closest?.('.nav-menu');
+        if (menu && e.target.closest('a')) menu.hidePopover();
+    });
+    // 화면을 굴리면 버튼과 어긋나므로 닫습니다.
+    addEventListener('scroll', () => document.querySelectorAll('.nav-menu:popover-open').forEach(m => m.hidePopover()), { passive: true });
+})();
+
 // 빛 효과가 있는 카드는 마우스가 있는 쪽으로 기웁니다. 카드 안에서의 위치(0~1)만 넣고, 모양은 app.css의 .fx가 정합니다.
 (() => {
     const still = matchMedia('(prefers-reduced-motion: reduce)');

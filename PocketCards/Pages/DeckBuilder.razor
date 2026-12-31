@@ -26,7 +26,7 @@ else
         @* 왼쪽: 카드를 찾아 누르면 덱에 넣습니다. *@
         <section class="deck-search" aria-label="@T["덱에 넣을 카드 찾기"]">
             @* 카드 검색과 같은 필터. 카드 목록을 가리지 않게 "필터" 단추로 펼칩니다. *@
-            <CardFilterPanel Filter="_filter" Changed="Search" Reset="Reset" Collapsible="true" />
+            <CardFilterPanel Filter="_filter" Catalog="Catalog" Changed="Search" Reset="Reset" Collapsible="true" />
             <div class="summary deck-summary">
                 <p role="status"><Rich Text="@T["**{0:N0}**장", _results.Count]" /> <span class="deck-hint">· @T["카드를 누르면 덱에 넣습니다."]</span></p>
                 <FilterSelect Label="@T["정렬"]" Options="T.Options(Labels.Sorts)" Value="@_filter.Sort" ValueChanged="v => { _filter.Sort = v; Search(); }" />

@@ -16,10 +16,10 @@
     private static readonly Dictionary<char, string> Elements = new()
     {
         ['G'] = "grass", ['R'] = "fire", ['W'] = "water", ['L'] = "lightning", ['P'] = "psychic",
-        ['F'] = "fighting", ['D'] = "darkness", ['M'] = "metal", ['N'] = "dragon", ['C'] = "colorless",
+        ['F'] = "fighting", ['D'] = "darkness", ['M'] = "metal", ['Y'] = "fairy", ['N'] = "dragon", ['C'] = "colorless",
     };
 
     [Parameter, EditorRequired] public required string Text { get; set; }
 
-    private static readonly Regex Symbol = new(@"\[([GRWLPFDMNC])\]");
+    private static readonly Regex Symbol = new(@"\[([GRWLPFDMYNC])\]");
 }

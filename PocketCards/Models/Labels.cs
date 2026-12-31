@@ -3,14 +3,21 @@ namespace PocketCards.Models;
 /// <summary>데이터 코드값과 한국어 이름. 화면에는 UiText로 번역해 보여 줍니다. 모르는 코드는 그대로 표시합니다.</summary>
 public static class Labels
 {
+    /// <summary>모든 타입. 페어리는 TCG에만 있습니다. 게임마다 쓰는 타입은 CardGame.Elements입니다.</summary>
     public static readonly IReadOnlyList<(string Code, string Name)> Elements =
     [
         ("grass", "풀"), ("fire", "불꽃"), ("water", "물"), ("lightning", "번개"), ("psychic", "초"),
-        ("fighting", "격투"), ("darkness", "악"), ("metal", "강철"), ("dragon", "드래곤"), ("colorless", "무색"),
+        ("fighting", "격투"), ("darkness", "악"), ("metal", "강철"), ("fairy", "페어리"), ("dragon", "드래곤"), ("colorless", "무색"),
     ];
 
+    public static bool IsElement(string code) => Elements.Any(e => e.Code == code);
+
+    /// <summary>약점·저항력 필터에서 약점이 없는 카드를 고르는 값.</summary>
+    public const string NoWeakness = "none";
+
+    // 아래는 Pocket의 선택지입니다(CardGame.Pocket). TCG의 선택지는 CardGame.Tcg에 있습니다.
     // 묶음(pokemons, trainers)은 필터의 트리에서만 씁니다. "pokemon"은 예전 주소와 맞추려고 일반 포켓몬으로 그대로 둡니다.
-    private static readonly (string Code, string Name, string? Parent)[] TypeTree =
+    public static readonly (string Code, string Name, string? Parent)[] TypeTree =
     [
         ("pokemons", "포켓몬", null),
         ("pokemon", "포켓몬(일반)", "pokemons"), ("ex", "포켓몬 ex", "pokemons"),
@@ -31,7 +38,7 @@ public static class Labels
     public static readonly IReadOnlyList<(string Code, string Name)> Abilities = [("yes", "있음"), ("no", "없음")];
 
     // 묶음(normal, special, shiny)은 필터의 트리에서만 쓰고, 카드에는 그 아래 값만 들어 있습니다.
-    private static readonly (string Code, string Name, string? Parent)[] RarityTree =
+    public static readonly (string Code, string Name, string? Parent)[] RarityTree =
     [
         ("normal", "일반 일러스트", null),
         ("C", "◇", "normal"), ("U", "◇◇", "normal"), ("R", "◇◇◇", "normal"), ("RR", "◇◇◇◇", "normal"),
@@ -61,8 +68,20 @@ public static class Labels
         ("es_ES", "스페인", "Español"), ("it_IT", "이탈리아", "Italiano"), ("pt_BR", "브라질", "Português"),
     ];
 
-    /// <summary>카드 목록에서 빛 효과가 있는 레어도인지. ◇~◇◇◇만 없습니다.</summary>
-    public static bool HasGlow(string rarity) => rarity is "RR" or "AR" or "SR" or "SAR" or "IM" or "UR" or "S" or "SSR" or "AN";
+    /// <summary>카드 목록에서 빛 효과가 있는 레어도인지. Pocket은 ◇~◇◇◇, TCG는 C·U·R 같은 기본 레어도와 레어도가 없는 카드만 없습니다.</summary>
+    public static bool HasGlow(string rarity) => rarity is "RR" or "AR" or "SR" or "SAR" or "IM" or "UR" or "S" or "SSR" or "AN"
+        or "RRR" or "HR" or "MUR" or "MA" or "BWR" or "CHR" or "CSR" or "ACE" or "PR" or "K" or "A" or "(빛)";
+
+    /// <summary>빛 효과의 CSS 이름(app.css의 fx-*). TCG에만 있는 레어도는 가장 비슷한 Pocket 레어도의 효과를 씁니다.</summary>
+    public static string GlowClass(string rarity) => "fx-" + (rarity switch
+    {
+        "RRR" or "CHR" or "PR" or "K" or "A" or "(빛)" => "rr",
+        "CSR" => "ar",
+        "HR" or "MA" or "BWR" => "sar",
+        "MUR" => "ur",
+        "ACE" => "sr",
+        _ => rarity,
+    }).ToLowerInvariant();
 
     /// <summary>"☆☆ 슈퍼 레어"에서 기호만 돌려줍니다.</summary>
     public static string RaritySymbol(string rarity) => rarity == "AN" ? "" : Find(Rarities, rarity).Split(' ')[0];

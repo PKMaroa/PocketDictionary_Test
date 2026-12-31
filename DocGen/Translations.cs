@@ -53,12 +53,19 @@ static class Translations
     private static IEnumerable<string> LabelTexts() =>
         new[] { Labels.Elements, Labels.Types, Labels.Stages, Labels.Abilities, Labels.Rarities, Labels.Sorts }.SelectMany(l => l).Select(l => l.Name)
             .Concat(Labels.Languages.Select(l => l.Country))
+            // TCG 카드 사전의 선택지와 시리즈 이름
+            .Concat(new[] { CardGame.Tcg.Types, CardGame.Tcg.Rarities, CardGame.Tcg.Stages }.SelectMany(l => l).Select(l => l.Name))
+            .Concat(CardGame.Tcg.SeriesNames.Values).Append(CardGame.Pocket.SeriesName)
             .Where(name => name.Any(c => c is >= '가' and <= '힣')); // "◇◇"처럼 기호뿐인 이름은 번역하지 않습니다.
 
+    // Pocket과 TCG 키워드. TCG 키워드는 Pocket과 같은 번호를 다시 쓰므로 Id로 한 번만 셉니다.
     private static List<KeywordDto> Keywords(string site) =>
-        JsonSerializer.Deserialize(File.ReadAllText(Path.Combine(site, "wwwroot", "data", "keywords.json")), SiteJsonContext.Default.ListKeywordDto)!;
+        new[] { "keywords.json", Path.Combine("tcg", "keywords.json") }
+            .Select(f => Path.Combine(site, "wwwroot", "data", f)).Where(File.Exists)
+            .SelectMany(f => JsonSerializer.Deserialize(File.ReadAllText(f), SiteJsonContext.Default.ListKeywordDto)!)
+            .DistinctBy(k => (k.Id, k.Name)).ToList();
 
-    private static bool IsNumbered(KeywordDto keyword) => Regex.IsMatch(keyword.Id, @"^K\d+$");
+    private static bool IsNumbered(KeywordDto keyword) => Regex.IsMatch(keyword.Id, @"^[KT]\d+$");
 
     private static IEnumerable<string> KeywordTexts(string site) =>
         Keywords(site).SelectMany(k => IsNumbered(k) ? [k.Category, k.Name] : new[] { k.Category });

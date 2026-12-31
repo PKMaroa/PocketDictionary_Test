@@ -1,12 +1,27 @@
 @inherits LayoutComponentBase
+@implements IDisposable
+@inject NavigationManager Navigation
 
 @* 모든 페이지가 같이 쓰는 상단 바와 바닥글. *@
 <header class="topbar">
     <h1><a href="">@T["포켓 카드 사전"]</a></h1>
+    @* 게임마다 카드 사전과 덱 빌드가 있습니다. 게임 버튼을 누르면 그 아래에 펼쳐지고(app.js), 보고 있는 게임의 버튼은 검게 칠합니다. *@
     <nav class="main-nav" aria-label="@T["주 메뉴"]">
-        <NavLink href="" Match="NavLinkMatch.All">@T["카드 검색"]</NavLink>
-        <NavLink href="deck">@T["덱 빌드"]</NavLink>
-        <NavLink href="updates">@T["업데이트 내역"]</NavLink>
+        @foreach (var (game, shortName) in Games)
+        {
+            var menuId = $"nav-{game.Key}";
+            var name = GameName(game);
+            <button type="button" class="nav-game @(CurrentGame == game ? "active" : null)" popovertarget="@menuId" aria-label="@name">
+                <span class="full">@name</span><span class="short">@shortName</span>
+                <svg viewBox="0 0 12 12" aria-hidden="true"><path d="m2.500 4.500 3.500 3.500 3.500-3.500" /></svg>
+            </button>
+            <div id="@menuId" class="nav-menu" popover>
+                <p>@name</p>
+                <NavLink href="@game.PagePath()" Match="NavLinkMatch.All">@T["카드 사전"]</NavLink>
+                <NavLink href="@game.PagePath("deck")" Match="NavLinkMatch.All">@T["덱 빌드"]</NavLink>
+            </div>
+        }
+        <NavLink href="updates"><span class="full">@T["업데이트 내역"]</span><span class="short">@T["업데이트"]</span></NavLink>
     </nav>
     <label class="effects-switch" title="@T["카드에 마우스를 올렸을 때의 빛 효과와 메가진화 연출을 켜고 끕니다."]">
         <input type="checkbox" checked="@Effects.On" @onchange="e => Effects.ChangeAsync(e.Value is true)" />
@@ -22,8 +37,10 @@
     <p>
         @T["카드 데이터"]: <a href="https://github.com/flibustier/pokemon-tcg-pocket-database">pokemon-tcg-pocket-database</a> (MIT) ·
         <a href="https://github.com/Vociferix/ptcgp-data">ptcgp-data</a> (MIT) ·
-        <a href="https://github.com/tcgdex/cards-database">TCGdex</a> (MIT)
+        <a href="https://github.com/tcgdex/cards-database">TCGdex</a> (MIT) ·
+        <a href="https://github.com/type-null/PTCG-database">PTCG-database</a> (MIT)
     </p>
+    <p>@T["TCG 카드 이미지"]: <a href="https://pokemoncard.co.kr/cards">@T["포켓몬코리아 공식 사이트"]</a></p>
     <p>@T["버전"] @Version</p>
 </footer>
 
@@ -33,4 +50,26 @@
 
     // PocketCards.csproj의 <Version> 값입니다.
     private static readonly string? Version = typeof(MainLayout).Assembly.GetName().Version?.ToString();
+
+    // 좁은 화면에서 쓰는 짧은 이름은 게임 이름 그대로라 번역하지 않습니다.
+    private static readonly (CardGame Game, string ShortName)[] Games = [(CardGame.Pocket, "Pocket"), (CardGame.Tcg, "TCG")];
+
+    // 번역 검사(DocGen --translations)가 찾을 수 있게 T["..."]로 적습니다.
+    private string GameName(CardGame game) => game == CardGame.Tcg ? T["포켓몬 카드 게임(TCG)"] : T["포켓몬 카드 게임 Pocket"];
+
+    /// <summary>지금 보고 있는 페이지의 게임. 업데이트 내역처럼 게임과 상관없는 페이지는 null입니다.</summary>
+    private CardGame? CurrentGame
+    {
+        get
+        {
+            var path = Navigation.ToBaseRelativePath(Navigation.Uri).Split('?', '#')[0].TrimEnd('/');
+            return path is "" or "deck" ? CardGame.Pocket : path is "tcg" or "tcg/deck" ? CardGame.Tcg : null;
+        }
+    }
+
+    protected override void OnInitialized() => Navigation.LocationChanged += OnLocationChanged;
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e) => InvokeAsync(StateHasChanged);
+
+    public void Dispose() => Navigation.LocationChanged -= OnLocationChanged;
 }

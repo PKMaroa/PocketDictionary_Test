@@ -20,7 +20,7 @@
             <form @onsubmit="AddPart">
                 <fieldset class="energy-types">
                     <legend>@T["에너지 종류"]</legend>
-                    @foreach (var (element, name) in EnergyCost.Elements)
+                    @foreach (var (element, name) in Elements)
                     {
                         <label @key="element">
                             <input type="radio" name="energy-type" value="@element" checked="@(_element == element)" @onchange="() => _element = element" />
@@ -82,10 +82,13 @@
     [Parameter, EditorRequired] public required IReadOnlyList<string> Selected { get; set; }
     [Parameter] public EventCallback<IReadOnlyList<string>> SelectedChanged { get; set; }
 
+    /// <summary>고를 수 있는 에너지 종류(CardGame.EnergyElements). 페어리는 TCG에만 있습니다.</summary>
+    [Parameter, EditorRequired] public required IReadOnlyList<(string Code, string Name)> Elements { get; set; }
+
     private ElementReference _dialog;
     private readonly Dictionary<string, int> _parts = [];
     private List<string> _costs = [];
-    private string _element = EnergyCost.Elements[0].Code;
+    private string _element = "grass";
     private int _count = 1;
 
     private async Task Open()

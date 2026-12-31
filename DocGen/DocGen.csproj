@@ -14,6 +14,7 @@
   <ItemGroup>
     <Compile Include="..\PocketCards\Models\SiteData.cs" Link="SiteData.cs" />
     <Compile Include="..\PocketCards\Models\Labels.cs" Link="Labels.cs" />
+    <Compile Include="..\PocketCards\Models\CardGame.cs" Link="CardGame.cs" />
   </ItemGroup>
 
 </Project>
