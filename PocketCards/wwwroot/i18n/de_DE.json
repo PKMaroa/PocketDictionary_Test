@@ -604,8 +604,8 @@
   "포켓몬 VMAX의 상세 창을 열면 다이맥스 연출이 나옵니다. 카드가 붉은 빛 속에서 점점 커지고, 다 커지면 붉은 구름 3개가 카드 위쪽을 맴돕니다.": "Beim Öffnen einer Pokémon-VMAX-Karte läuft jetzt eine Dynamax-Animation: Die Karte wächst in rotem Licht, danach kreisen drei rote Wolken über ihr.",
   "포켓몬 V의 상세 창에 \"다이맥스\" 버튼을 추가했습니다. 누르면 다이맥스 연출과 함께 그 포켓몬의 VMAX 카드로 넘어갑니다.": "Neue Schaltfläche „Dynamax“ bei Pokémon-V-Karten: Sie startet die Dynamax-Animation und wechselt zur VMAX-Karte dieses Pokémon.",
   "메가진화 포켓몬 ex": "Mega-Entwicklungs-Pokémon-ex",
-  "테라스탈 포켓몬의 상세 창을 열면 테라스탈 연출이 나옵니다. 타입 색의 보석 결정이 카드를 감쌌다가 부서지고, 카드 위에 테라스탈 보석관이 나타납니다.": "Beim Öffnen der Details eines Terakristall-Pokémon wird jetzt ein Terakristallisierungs-Effekt abgespielt: Ein Edelsteinkristall in der Typfarbe umhüllt die Karte, zerspringt, und eine Tera-Juwelenkrone erscheint auf der Karte.",
   "포켓몬 카드 게임 Pocket의 카드 사전과 덱 빌드에서 종류 필터에 \"메가진화 포켓몬 ex\"를 따로 나눴습니다.": "Im Kartenlexikon und Deck-Editor von Pokémon-Sammelkartenspiel-Pocket ist „Mega-Entwicklungs-Pokémon-ex“ jetzt eine eigene Option im Art-Filter.",
   "**포켓몬**(일반, ex, 메가진화 ex)과 **트레이너스**(서포트, 아이템, 포켓몬의 도구, 스타디움, 화석)로 묶여 있고, 팩처럼 **+**를 누르면 하나씩 고를 수 있습니다.": "Gruppiert in **Pokémon** (ohne ex, ex, Mega-Entwicklungs-ex) und **Trainer** (Unterstützer, Item, Pokémon-Ausrüstung, Stadion, Fossil). Wie bei den Packs kannst du mit **+** einzeln wählen.",
-  "[[포켓몬(일반)]]에는 ex가, [[포켓몬 ex]]에는 메가진화 포켓몬 ex가 들어 있지 않습니다. 모두 보려면 [[포켓몬]]을 체크하세요.": "[[Pokémon (ohne ex)]] enthält keine ex, und [[Pokémon-ex]] enthält keine Mega-Entwicklungs-Pokémon-ex. Um alle Pokémon zu sehen, hake [[Pokémon]] an."
+  "[[포켓몬(일반)]]에는 ex가, [[포켓몬 ex]]에는 메가진화 포켓몬 ex가 들어 있지 않습니다. 모두 보려면 [[포켓몬]]을 체크하세요.": "[[Pokémon (ohne ex)]] enthält keine ex, und [[Pokémon-ex]] enthält keine Mega-Entwicklungs-Pokémon-ex. Um alle Pokémon zu sehen, hake [[Pokémon]] an.",
+  "테라스탈 포켓몬의 상세 창을 열면 테라스탈 연출이 나옵니다. 카드 위에 타입 문양이 든 테라스탈 문양이 생기면서 수정 결정이 카드를 덮었다가 흩어집니다.": "Beim Öffnen der Details eines Terakristall-Pokémon wird jetzt ein Terakristallisierungs-Effekt abgespielt: Über der Karte erscheint ein Tera-Emblem mit dem Typ-Symbol, und Kristall überzieht die Karte, bevor er zerstiebt."
 }

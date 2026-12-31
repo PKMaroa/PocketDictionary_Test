@@ -3,7 +3,7 @@
 @* 레어도별 빛 효과가 있는 카드 그림. 카드 목록(Large=false)과 상세 창(Large=true)에서 마우스를 올리면 효과가 나옵니다.
    상세 창의 메가진화 포켓몬은 메가진화 연출이 먼저 나오고 그 뒤에 카드가 나타납니다. 모양은 app.css의 "레어도별 빛 효과", "메가진화 연출"과 js/mega.js에 있습니다.
    상세 창의 포켓몬 VMAX는 카드가 붉은 빛 속에서 점점 커지고, 다 커지면 붉은 구름 3개가 카드 위쪽을 맴도는 다이맥스 연출이 나옵니다(app.css의 "다이맥스 연출", js/dynamax.js).
-   상세 창의 테라스탈 포켓몬은 타입 색의 보석 결정이 카드를 감쌌다가 부서지고, 카드 위에 테라스탈 보석관이 나타나는 연출이 나옵니다(app.css의 "테라스탈 연출", js/tera.js).
+   상세 창의 테라스탈 포켓몬은 카드 위(포켓몬의 머리 위)에 타입 문양이 든 테라스탈 문양이 생기면서 수정 결정이 카드를 덮었다가 흩어지는 연출이 나옵니다(app.css의 "테라스탈 연출", js/tera.js).
    상단 바의 "이펙트 효과"를 끄면 모두 나오지 않습니다. *@
 <span class="card-art @(ShowsGlow ? $"fx {Labels.GlowClass(Card.Rarity)}" : null) @(_effect is not null ? "evolving" : null) @(_effect == Effect.Dynamax ? "dmax-art" : null) @(_effect == Effect.Tera ? "tera-art" : null)"
       style="@(_effect == Effect.Tera ? $"--tera: {TeraColor}" : null)" data-tera="@(_effect == Effect.Tera ? (Card.IsStellar ? "stellar" : TeraColor) : null)" @ref="_art">
@@ -22,10 +22,22 @@
     }
     else if (_effect == Effect.Tera)
     {
-        @* 빛은 카드 뒤(.tera-back), 결정과 조각과 보석관은 카드 앞(.tera)에 그립니다. i는 간단한 연출의 결정 조각, b는 보석관입니다. *@
+        @* 빛은 카드 뒤(.tera-back), 수정 결정과 문양은 카드 앞(.tera)에 그립니다. i는 간단한 연출의 결정 조각, b는 문양의 결정, .tera-mark는 문양 가운데의 타입 문양입니다. *@
         <span class="tera-back" aria-hidden="true"></span>
         <span class="tera-card"><CardImage Card="Card" Large="true" /></span>
-        <span class="tera" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><b></b></span>
+        <span class="tera" aria-hidden="true">
+            <i></i><i></i><i></i><i></i><i></i><i></i><b></b>
+            <span class="tera-mark">
+                @if (Card.IsStellar)
+                {
+                    <span class="energy"><svg viewBox="0 0 24 24"><path d="M12 1.5l2.7 7.3h7.8l-6.3 4.7 2.4 7.5L12 16.4l-6.6 4.6 2.4-7.5L1.5 8.8h7.8z" /></svg></span>
+                }
+                else
+                {
+                    <ElementIcon Element="@(Card.Info.Elements?.FirstOrDefault() ?? "colorless")" />
+                }
+            </span>
+        </span>
     }
     else
     {
